@@ -4,7 +4,10 @@ Status: accepted
 
 Date: 2026-05-25
 
-Refined by: [ADR 0017](0017-rules-pack-compiler-and-executable-curation-architecture.md).
+Refined by: [ADR 0017](0017-rules-pack-compiler-and-executable-curation-architecture.md);
+§2 further refined by [ADR 0021](0021-prose-intent-is-llm-decided-into-reviewed-census-tables.md)
+(a model may decide source-grounded interpretive values recorded in a reviewed census
+table; §3 is unchanged).
 The source-authority and model-assistance boundary below (§2–§4) remains in
 force. ADR 0017 refines the §1 goal statement: the pack must be a semantic
 substrate for the model/engine execution boundary, not only a reference

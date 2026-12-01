@@ -5,6 +5,9 @@
 - **Bead:** eshyra-q5d2
 - **Refines:** [ADR 0007](0007-rules-pack-ingestion-policy.md) (rules-pack
   ingestion policy and model-assistance boundary)
+- **§4 narrowed by:** [ADR 0021](0021-prose-intent-is-llm-decided-into-reviewed-census-tables.md)
+  (prose intent is decided by an LLM into reviewed census tables; shared
+  semantic grammars no longer decide intent)
 - **Relates to:** [ADR 0001](0001-product-model-deployment-content-strategy.md),
   [ADR 0005](0005-dnd-srd-pack-versions.md),
   [ADR 0006](0006-pathfinder-source-policy.md),
