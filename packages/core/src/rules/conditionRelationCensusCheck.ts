@@ -16,13 +16,15 @@ import {
   deepFreeze,
 } from './conditionRelationCensus.js';
 import {
-  CONDITION_RELATION_VALUES,
-  MECHANICS_CONDITION_NAMES,
+  lexicalConditionNames,
+  relationVocabulary,
 } from './conditionRelations.js';
 import type { RulesRecord } from './types.js';
 
-const CONDITION_NAMES: ReadonlySet<string> = new Set(MECHANICS_CONDITION_NAMES);
-const RELATIONS: ReadonlySet<string> = new Set(CONDITION_RELATION_VALUES);
+// Built once at module load from module-private frozen lists, so no exported
+// alias can change what the importer or audit accepts (eshyra-rv4f.9, S7).
+const CONDITION_NAMES: ReadonlySet<string> = lexicalConditionNames();
+const RELATIONS: ReadonlySet<string> = relationVocabulary();
 const MECHANICS_POINTER_RE = /^(?:\/[^/~]+)*\/mechanics$/;
 
 function compareStrings(a: string, b: string): number {
@@ -118,7 +120,9 @@ export interface ConditionSite {
  * against a reconstruction from final data, so later rewriting of the record
  * (option re-identification, table-span splices, dropped optional fields)
  * cannot widen or narrow the admitted span (eshyra-rv4f.7, S4). The committed
- * pack audit has no producer to ask and keeps reconstructing via `ownerProse`.
+ * pack audit has no producer to ask: it validates against prose reconstructed
+ * from the FINAL record (`ownerProse`), which is sound for the shipped pack
+ * (verified over all 398 sites) but is NOT producer-time evidence.
  */
 export class ConditionProseWitness {
   readonly #prose = new Map<string, string>();
@@ -390,12 +394,18 @@ export class ConditionCensusIndex {
   }
 }
 
-let defaultIndex: ConditionCensusIndex | undefined;
+// The class and its prototype are frozen so no method can be replaced through
+// the export or `Object.getPrototypeOf(index)` (eshyra-rv4f.9, S7).
+Object.freeze(ConditionCensusIndex.prototype);
+Object.freeze(ConditionCensusIndex);
 
-/** The index over the committed census (validated once, on first use). */
+// Private deep-frozen rows, captured at module load: the genuine import and
+// audit resolve against this index, never a later read of an exported alias.
+const DEFAULT_INDEX = new ConditionCensusIndex(CONDITION_RELATION_CENSUS);
+
+/** The index over the committed census (validated once, at module load). */
 export function conditionCensusIndex(): ConditionCensusIndex {
-  defaultIndex ??= new ConditionCensusIndex(CONDITION_RELATION_CENSUS);
-  return defaultIndex;
+  return DEFAULT_INDEX;
 }
 
 export type ConditionCensusProblemCode =

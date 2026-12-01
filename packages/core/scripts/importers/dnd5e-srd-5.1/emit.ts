@@ -2227,8 +2227,12 @@ export function buildPackWithFieldProvenance(input: BuildPackInput): BuiltPack {
     records = [...attachMagicItemExecutionReadiness(records, readiness)];
   }
   // Resolve every mechanics.conditions leaf's relation from the reviewed census
-  // and prove pack == census (fail closed; eshyra-rv4f). Runs on the final
-  // record prose so each row's sourceText is checked against what ships.
+  // and prove pack == census (fail closed; eshyra-rv4f). The importer validates
+  // each row's sourceText against the prose each producer RECORDED when it
+  // derived the conditions (`proseWitness`), not against the final record
+  // prose, which later rewrites (table splices, option re-identification) may
+  // have changed. The standalone audit has no producers and validates against
+  // final-record prose instead (eshyra-rv4f.9, S4).
   records = [
     // Always the committed census: a build has no way to substitute another
     // table, so a complete build against the vendored source digest is bound

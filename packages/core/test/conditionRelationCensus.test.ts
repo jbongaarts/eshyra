@@ -22,6 +22,11 @@ import {
   validateConditionRelationCensus,
   witnessConditionProse,
 } from '../src/rules/conditionRelationCensusCheck.js';
+import {
+  CONDITION_RELATION_VALUES,
+  MECHANICS_CONDITION_NAMES,
+  namedConditions,
+} from '../src/rules/conditionRelations.js';
 import type { RulesRecord } from '../src/rules/types.js';
 
 const PACK_DIR = join(
@@ -1096,5 +1101,73 @@ describe('condition-relation census: canonical authority exposes no writable ali
     expect(index.row('spell:test', '/mechanics', 'charmed')?.relation).toBe(
       'applies',
     );
+  });
+
+  it('every exported surface the lookup or ordering reads rejects mutation, and genuine resolution and audit are unchanged', () => {
+    const dodgeRecord = recordOf('action', 'action:dodge', {
+      description:
+        'You lose this benefit if you are incapacitated (as explained in appendix PH-A) or if your speed drops to 0.',
+      mechanics: { conditions: [{ condition: 'incapacitated' }] },
+    });
+    const genuine = () =>
+      JSON.stringify(applyConditionRelationCensus([dodgeRecord]));
+    const lexical = () =>
+      JSON.stringify(namedConditions('invisible, charmed and blinded'));
+    const before = { resolved: genuine(), lexical: lexical() };
+    const index = conditionCensusIndex();
+    const proto = Object.getPrototypeOf(index) as Record<string, unknown>;
+    expect(proto).toBe(ConditionCensusIndex.prototype);
+    const attempts: Array<() => unknown> = [
+      // the exported array, a row, and the lexical / vocabulary lists
+      () => (CONDITION_RELATION_CENSUS as unknown as unknown[]).reverse(),
+      () => (CONDITION_RELATION_CENSUS as unknown as unknown[]).pop(),
+      () => (MECHANICS_CONDITION_NAMES as unknown as string[]).reverse(),
+      () => (MECHANICS_CONDITION_NAMES as unknown as string[]).push('x'),
+      () => ((MECHANICS_CONDITION_NAMES as unknown as string[])[0] = 'prone'),
+      () => (CONDITION_RELATION_VALUES as unknown as string[]).push('x'),
+      () => ((CONDITION_RELATION_VALUES as unknown as string[])[0] = 'mention'),
+      // index results
+      () =>
+        ((
+          index.row('action:dodge', '/mechanics', 'incapacitated') as never as {
+            relation: string;
+          }
+        ).relation = 'applies'),
+      () => (index.rowsFor('action:dodge') as unknown[]).pop(),
+      () => (index.recordKeys() as string[]).reverse(),
+      // methods, prototype and class
+      () => {
+        proto.row = () => ({ relation: 'applies' });
+      },
+      () => Object.defineProperty(proto, 'row', { value: () => undefined }),
+      () =>
+        Reflect.deleteProperty(proto, 'rowsFor') ||
+        (() => {
+          throw new TypeError('frozen');
+        })(),
+      () => Object.setPrototypeOf(ConditionCensusIndex.prototype, {}),
+      () => {
+        (ConditionCensusIndex as unknown as Record<string, unknown>).extra = 1;
+      },
+      () => Object.setPrototypeOf(index, {}),
+    ];
+    for (const attempt of attempts) expect(attempt).toThrow(TypeError);
+    expect(Object.isFrozen(ConditionCensusIndex.prototype)).toBe(true);
+    expect(Object.isFrozen(ConditionCensusIndex)).toBe(true);
+    expect(genuine()).toBe(before.resolved);
+    expect(lexical()).toBe(before.lexical);
+    expect(JSON.parse(before.resolved)[0].data.mechanics.conditions).toEqual([
+      { condition: 'incapacitated', relation: 'exclusion' },
+    ]);
+    expect(JSON.parse(before.lexical)).toEqual([
+      'blinded',
+      'charmed',
+      'invisible',
+    ]);
+    expect(
+      auditSrdStructure(loadRulesPackFromDirectory(PACK_DIR)).filter(
+        (f) => f.category === 'condition-relation-safety',
+      ),
+    ).toEqual([]);
   });
 });

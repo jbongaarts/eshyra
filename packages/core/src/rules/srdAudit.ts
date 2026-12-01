@@ -1568,7 +1568,11 @@ function checkCreatureStatlineFidelity(record: RulesRecord): SrdAuditFinding[] {
  * (Branding Smite's "can't become invisible" is the census row `prevents`).
  *
  * Prose pairing is `conditionSites`: `description` (+ `higherLevels` for
- * spells) on the record data, `text` on nested creature entries.
+ * spells) on the record data, `text` on nested creature entries. Scope: this
+ * audit sees only FINAL-record prose, reconstructed from the shipped data, so
+ * it cannot see what a producer read before later rewrites. The importer
+ * validates against producer-recorded prose (`ConditionProseWitness`); this
+ * audit is sound for the shipped pack given that importer check (eshyra-rv4f.9).
  */
 function checkConditionRelationSafety(
   record: RulesRecord,

@@ -55,8 +55,13 @@
  * mentions=`mention`.
  */
 
-/** Closed relation vocabulary; `kindSchemas` validates against this list. */
-export const CONDITION_RELATION_VALUES = [
+/**
+ * The closed vocabulary and the lexical condition-name list are frozen, and the
+ * importer, census checker and audit read module-private frozen copies rather
+ * than the exports below, so no consumer can reorder or extend what a genuine
+ * build resolves against through an exported alias (eshyra-rv4f.9, S7).
+ */
+const RELATION_VALUES = Object.freeze([
   'applies',
   'removes',
   'prevents',
@@ -67,9 +72,19 @@ export const CONDITION_RELATION_VALUES = [
   'exclusion',
   'gates',
   'mention',
-] as const;
+] as const);
 
-export type ConditionRelation = (typeof CONDITION_RELATION_VALUES)[number];
+/** Closed relation vocabulary; `kindSchemas` validates against this list. */
+export const CONDITION_RELATION_VALUES = Object.freeze([
+  ...RELATION_VALUES,
+]) as typeof RELATION_VALUES;
+
+/** Module-private frozen copy for the census checker (never exported). */
+export function relationVocabulary(): ReadonlySet<string> {
+  return new Set(RELATION_VALUES);
+}
+
+export type ConditionRelation = (typeof RELATION_VALUES)[number];
 
 /**
  * The 14 SRD 5.1 condition names that appear as adjectives in effect prose
@@ -79,7 +94,7 @@ export type ConditionRelation = (typeof CONDITION_RELATION_VALUES)[number];
  * the adjectives, and its relation is a reviewed census row like any other;
  * eshyra-o9bd.18.7.5, eshyra-rv4f.)
  */
-export const MECHANICS_CONDITION_NAMES = [
+const CONDITION_NAMES = Object.freeze([
   'blinded',
   'charmed',
   'deafened',
@@ -95,7 +110,17 @@ export const MECHANICS_CONDITION_NAMES = [
   'restrained',
   'stunned',
   'unconscious',
-] as const;
+] as const);
+
+/** Frozen public view of the lexical list; `namedConditions` reads the private one. */
+export const MECHANICS_CONDITION_NAMES = Object.freeze([
+  ...CONDITION_NAMES,
+]) as typeof CONDITION_NAMES;
+
+/** The lexical condition names as a fresh set, for the census checker. */
+export function lexicalConditionNames(): ReadonlySet<string> {
+  return new Set(CONDITION_NAMES);
+}
 
 /**
  * The SRD condition names a text contains, in `MECHANICS_CONDITION_NAMES`
@@ -103,7 +128,7 @@ export const MECHANICS_CONDITION_NAMES = [
  * the relation each named condition carries comes from the census.
  */
 export function namedConditions(text: string): readonly string[] {
-  return MECHANICS_CONDITION_NAMES.filter((condition) =>
+  return CONDITION_NAMES.filter((condition) =>
     new RegExp(`\\b${condition}\\b`, 'i').test(text),
   );
 }

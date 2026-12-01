@@ -160,8 +160,15 @@ one reviewed row per `mechanics.conditions` leaf (record key, concrete
 `sourceText`). The importer detects only which condition names a text contains
 (a lexical fact), emits the relation from the census, and **fails closed** on a
 named condition with no row, a row whose leaf is no longer emitted, or a
-`sourceText` that is not verbatim in the owning prose. `srdAudit.ts` asserts
-pack == census and the quotes, so the check is non-circular (eshyra-rv4f).
+`sourceText` that is not verbatim in the owning prose. The two checks scope the
+"owning prose" differently: the importer validates against the prose each
+producer recorded when it derived the conditions (so later rewrites such as
+table splices cannot widen the admitted span), while `srdAudit.ts` has no
+producers and validates pack == census and the quotes against prose
+reconstructed from the final records, which is sound for the shipped pack given
+the importer check. Neither checks a rewritten record it never saw, so the
+census authority itself is frozen and not reachable through writable exported
+aliases (eshyra-rv4f).
 
 A curated spec that meets this bar is as reproducible and auditable as parser
 code. A hand-edited `records.json` is neither. **They are not the same act** —
