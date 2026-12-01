@@ -5,6 +5,9 @@
 - **Bead:** eshyra-q5d2
 - **Refines:** [ADR 0007](0007-rules-pack-ingestion-policy.md) (rules-pack
   ingestion policy and model-assistance boundary)
+- **§4 narrowed by:** [ADR 0021](0021-prose-intent-is-llm-decided-into-reviewed-census-tables.md)
+  (prose intent is decided by an LLM into reviewed census tables; shared
+  semantic grammars no longer decide intent)
 - **Relates to:** [ADR 0001](0001-product-model-deployment-content-strategy.md),
   [ADR 0005](0005-dnd-srd-pack-versions.md),
   [ADR 0006](0006-pathfinder-source-policy.md),
@@ -157,8 +160,11 @@ Because the compiler now owns semantics, agents need a decision hierarchy for
    annotations, consistent headings).
 2. **Shared semantic grammars** for recurring mechanical language (recurring
    effect forms, usage/recharge phrasing, damage/healing/save/modifier
-   structures).
-3. **Declarative source-grounded curation** for irregular semantic families —
+   structures). *Narrowed by ADR 0021: notation only. No rung infers prose
+   intent; every intent decision is a census-table row (rung 3).*
+3. **Declarative source-grounded curation** for irregular semantic families,
+   *and (ADR 0021) for every prose-intent decision however regular, as a census
+   table* —
    especially where an engineer or agent must already read and classify each
    clause individually. A declarative curated specification is often clearer
    and more trustworthy than increasingly elaborate natural-language inference
