@@ -36,9 +36,11 @@
  */
 
 import {
-  classifyConditionRelation,
-  splitConditionSentences,
-} from './conditionRelations.js';
+  type ConditionCensusIndex,
+  censusRecordsMissingFrom,
+  checkRecordAgainstCensus,
+  conditionCensusIndex,
+} from './conditionRelationCensusCheck.js';
 import type { RulesPack, RulesRecord } from './types.js';
 
 // ---------------------------------------------------------------------------
@@ -1554,93 +1556,60 @@ function checkCreatureStatlineFidelity(record: RulesRecord): SrdAuditFinding[] {
 // ---------------------------------------------------------------------------
 
 /**
- * Re-derive every `mechanics.conditions[].relation` from the record's own
- * source text via the shared classifier in `conditionRelations.ts` and flag
- * any disagreement. Because the classifier is the single implementation used
- * by the importer projection, this is a drift/hand-edit guard with one
- * safety-critical corollary: prevention, removal, suppression, and
- * immunity-gate phrasings can never survive in the pack as
- * `relation: "applies"` (the class of defect where a deterministic tool would
- * apply the opposite of the SRD effect — e.g. Branding Smite's "can't become
- * invisible" recorded as applying Invisible).
+ * Assert the pack agrees with the reviewed condition-relation census
+ * (`conditionRelationCensus.ts`), which is NOT derived from the pack or from
+ * any classifier, so the check is non-circular: each `mechanics.conditions`
+ * leaf must have a census row and carry exactly that row's relation, each row's
+ * `sourceText` must occur verbatim in the prose paired with the leaf, and each
+ * row of a present record must still have an emitted leaf. This keeps the
+ * safety corollary of eshyra-o9bd.18.3: a prevention, removal, suppression, or
+ * immunity-gate phrasing can only ship as `relation: "applies"` if a reviewer
+ * wrote `applies` against a verbatim quote, never by drift or hand edit
+ * (Branding Smite's "can't become invisible" is the census row `prevents`).
  *
- * The walk pairs each `mechanics` object with the sibling prose it was
- * derived from: `description` (+ `higherLevels` for spells) on the record
- * data, `text` on nested creature trait/action/reaction/legendary entries.
- * A conditions array with no sibling prose is skipped — there is nothing to
- * re-derive against, and no SRD record shape emits one.
+ * Prose pairing is `conditionSites`: `description` (+ `higherLevels` for
+ * spells) on the record data, `text` on nested creature entries. Scope: this
+ * audit sees only FINAL-record prose, reconstructed from the shipped data, so
+ * it cannot see what a producer read before later rewrites. The importer
+ * validates against producer-recorded prose (`ConditionProseWitness`); this
+ * audit is sound for the shipped pack given that importer check (eshyra-rv4f.9).
  */
-function checkConditionRelationSafety(record: RulesRecord): SrdAuditFinding[] {
-  const findings: SrdAuditFinding[] = [];
-  const data = dataObject(record);
-  if (data === null) return findings;
+function checkConditionRelationSafety(
+  record: RulesRecord,
+  census: ConditionCensusIndex,
+): SrdAuditFinding[] {
+  return checkRecordAgainstCensus(record, census).map((problem) => ({
+    category: 'condition-relation-safety',
+    key: record.key,
+    kind: record.kind,
+    name: record.name,
+    detail: problem.detail,
+  }));
+}
 
-  const checkMechanics = (
-    mechanics: Record<string, unknown>,
-    text: string,
-    path: string,
-  ): void => {
-    const conditions = mechanics.conditions;
-    if (!Array.isArray(conditions)) return;
-    const sentences = splitConditionSentences(text);
-    for (const entry of conditions) {
-      if (typeof entry !== 'object' || entry === null) continue;
-      const { condition, relation } = entry as Record<string, unknown>;
-      if (typeof condition !== 'string' || typeof relation !== 'string') {
-        continue;
-      }
-      const derived = classifyConditionRelation(sentences, condition);
-      if (derived !== relation) {
-        findings.push({
-          category: 'condition-relation-safety',
-          key: record.key,
-          kind: record.kind,
-          name: record.name,
-          detail: `${path}.conditions has ${condition} relation "${relation}" but the source text derives "${derived}"`,
-        });
-      }
-    }
-  };
-
-  const visit = (node: unknown, path: string): void => {
-    if (typeof node !== 'object' || node === null) return;
-    if (Array.isArray(node)) {
-      for (const [index, item] of node.entries()) {
-        visit(item, `${path}[${index}]`);
-      }
-      return;
-    }
-    const obj = node as Record<string, unknown>;
-    const prose = [obj.description, obj.text, obj.higherLevels]
-      .filter((value): value is string => typeof value === 'string')
-      .join(' ');
-    const mechanics = obj.mechanics;
-    if (
-      prose.length > 0 &&
-      typeof mechanics === 'object' &&
-      mechanics !== null &&
-      !Array.isArray(mechanics)
-    ) {
-      checkMechanics(
-        mechanics as Record<string, unknown>,
-        prose,
-        `${path}.mechanics`,
-      );
-    }
-    for (const [key, value] of Object.entries(obj)) {
-      if (key !== 'mechanics') visit(value, `${path}.${key}`);
-    }
-  };
-
-  visit(data, 'data');
-  return findings;
+export interface SrdStructureAuditOptions {
+  /** Census to audit against; defaults to the committed census. */
+  readonly conditionRelationCensus?: ConditionCensusIndex;
+  /**
+   * Whether every census record must be present in the pack (the full-pack
+   * bijection). Defaults to true for the committed census and false for an
+   * explicit fixture census, which partial audit fixtures supply.
+   */
+  readonly requireCompleteConditionCensus?: boolean;
 }
 
 /**
  * Run every structure-aware check over a loaded SRD pack. Output is sorted for
  * diffable reports.
  */
-export function auditSrdStructure(pack: RulesPack): readonly SrdAuditFinding[] {
+export function auditSrdStructure(
+  pack: RulesPack,
+  options: SrdStructureAuditOptions = {},
+): readonly SrdAuditFinding[] {
+  const census = options.conditionRelationCensus ?? conditionCensusIndex();
+  const requireComplete =
+    options.requireCompleteConditionCensus ??
+    options.conditionRelationCensus === undefined;
   const findings: SrdAuditFinding[] = [];
   for (const record of pack.records) {
     findings.push(...checkClassProficiencyBleed(record));
@@ -1652,7 +1621,18 @@ export function auditSrdStructure(pack: RulesPack): readonly SrdAuditFinding[] {
     findings.push(...checkSpellConcentrationFlag(record));
     findings.push(...checkCreatureCrXp(record));
     findings.push(...checkCreatureStatlineFidelity(record));
-    findings.push(...checkConditionRelationSafety(record));
+    findings.push(...checkConditionRelationSafety(record, census));
+  }
+  if (requireComplete) {
+    for (const key of censusRecordsMissingFrom(pack.records, census)) {
+      findings.push({
+        category: 'condition-relation-safety',
+        key,
+        kind: 'condition-relation-census',
+        name: key,
+        detail: `condition-relation census has rows for ${key} but the pack has no such record`,
+      });
+    }
   }
   findings.push(...checkSpellTableLinks(pack));
   findings.push(...checkTableOwnerLinks(pack));
@@ -1741,8 +1721,9 @@ export function auditSrdCoverage(
 export function auditSrd(
   pack: RulesPack,
   expectations?: SrdCoverageExpectations,
+  structureOptions?: SrdStructureAuditOptions,
 ): SrdStructureAudit {
-  const structure = auditSrdStructure(pack);
+  const structure = auditSrdStructure(pack, structureOptions);
   const coverage =
     expectations === undefined ? [] : auditSrdCoverage(pack, expectations);
   return {
