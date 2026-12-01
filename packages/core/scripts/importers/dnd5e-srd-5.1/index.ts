@@ -3591,6 +3591,9 @@ export async function runImporter(
     ancestries,
     backgrounds,
     sourceHash,
+    ...(input.validateCrossReferences === true
+      ? { requireCompleteConditionCensus: true as const }
+      : {}),
     ...(input.allowSyntheticSpellSourceBindings === true
       ? { allowSyntheticSpellSourceBindings: true as const }
       : {}),

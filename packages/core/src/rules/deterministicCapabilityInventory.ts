@@ -3020,6 +3020,8 @@ const NOT_A_DETERMINISTIC_COMMITMENT: Readonly<Record<string, string>> = {
   [core('persistence/sql.ts')]: INFRASTRUCTURE,
   [core('rules/audit.ts')]: AUDIT,
   [core('rules/bundledSrdPack.ts')]: PACK_DATA,
+  [core('rules/conditionRelationCensus.ts')]: PACK_DATA,
+  [core('rules/conditionRelationCensusCheck.ts')]: PACK_DATA,
   [core('rules/conditionRelations.ts')]: PACK_DATA,
   [core('rules/deterministicCapabilityContract.ts')]:
     'capability contract types and the magic-item readiness contract text; the preflight itself is derived-magic-item-clauses-v1',

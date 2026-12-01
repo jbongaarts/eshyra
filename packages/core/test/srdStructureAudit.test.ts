@@ -34,6 +34,8 @@ import {
   formatSrdAuditReport,
   srdAuditHasFindings,
 } from '../src/internal.js';
+import { ConditionCensusIndex } from '../src/rules/conditionRelationCensusCheck.js';
+import type { ConditionRelation } from '../src/rules/conditionRelations.js';
 
 const SOURCE_URL = 'https://example.test/srd/5.1';
 
@@ -1511,7 +1513,10 @@ describe('creature statline fidelity (eshyra-o9bd.18.6.4)', () => {
 // Condition relation safety
 // ---------------------------------------------------------------------------
 
-describe('condition relation safety (eshyra-o9bd.18.3)', () => {
+describe('condition relation safety (eshyra-rv4f census contract; eshyra-o9bd.18.3)', () => {
+  const PREVENTS =
+    "The target becomes visible if it's invisible, and can't become invisible until the spell ends.";
+
   function spellRec(
     description: string,
     conditions: readonly { condition: string; relation: string }[],
@@ -1530,22 +1535,40 @@ describe('condition relation safety (eshyra-o9bd.18.3)', () => {
     });
   }
 
-  function relationFindings(rec: RulesRecord) {
-    return auditSrdStructure(pack([rec])).filter(
-      (f) => f.category === 'condition-relation-safety',
-    );
+  const census = (
+    rows: readonly {
+      recordKey: string;
+      path: string;
+      condition: string;
+      relation: ConditionRelation;
+      sourceText: string;
+    }[],
+  ) => new ConditionCensusIndex(rows);
+
+  const branding = census([
+    {
+      recordKey: 'spell:test-spell',
+      path: '/mechanics',
+      condition: 'invisible',
+      relation: 'prevents',
+      sourceText: "can't become invisible until the spell ends.",
+    },
+  ]);
+
+  function relationFindings(rec: RulesRecord, index: ConditionCensusIndex) {
+    return auditSrdStructure(pack([rec]), {
+      conditionRelationCensus: index,
+    }).filter((f) => f.category === 'condition-relation-safety');
   }
 
   it('flags a prevention phrase recorded as relation "applies" (the Branding Smite defect)', () => {
     const findings = relationFindings(
-      spellRec(
-        "The target becomes visible if it's invisible, and can't become invisible until the spell ends.",
-        [{ condition: 'invisible', relation: 'applies' }],
-      ),
+      spellRec(PREVENTS, [{ condition: 'invisible', relation: 'applies' }]),
+      branding,
     );
     expect(findings).toHaveLength(1);
     expect(findings[0].detail).toContain(
-      'invisible relation "applies" but the source text derives "prevents"',
+      'invisible relation "applies" but the census row says "prevents"',
     );
   });
 
@@ -1554,45 +1577,78 @@ describe('condition relation safety (eshyra-o9bd.18.3)', () => {
       spellRec('The condition can be blinded, deafened, or poisoned.', [
         { condition: 'blinded', relation: 'applies' },
       ]),
+      census([
+        {
+          recordKey: 'spell:test-spell',
+          path: '/mechanics',
+          condition: 'blinded',
+          relation: 'removes',
+          sourceText: 'The condition can be blinded, deafened, or poisoned.',
+        },
+      ]),
     );
     expect(findings).toHaveLength(1);
-    expect(findings[0].detail).toContain('derives "removes"');
+    expect(findings[0].detail).toContain('census row says "removes"');
   });
 
   it('checks nested creature entry mechanics against the entry text', () => {
-    const findings = auditSrdStructure(
-      pack([
-        record({
-          kind: 'creature',
-          key: 'creature:test-devil',
-          name: 'Test Devil',
-          data: {
-            traits: [
-              {
-                name: 'Steadfast',
-                text: 'The devil can’t be frightened while it can see an allied creature within 30 feet of it.',
-                mechanics: {
-                  conditions: [
-                    { condition: 'frightened', relation: 'applies' },
-                  ],
-                },
+    const text =
+      'The devil can’t be frightened while it can see an allied creature within 30 feet of it.';
+    const findings = relationFindings(
+      record({
+        kind: 'creature',
+        key: 'creature:test-devil',
+        name: 'Test Devil',
+        data: {
+          traits: [
+            {
+              name: 'Steadfast',
+              text,
+              mechanics: {
+                conditions: [{ condition: 'frightened', relation: 'applies' }],
               },
-            ],
-          },
-        }),
+            },
+          ],
+        },
+      }),
+      census([
+        {
+          recordKey: 'creature:test-devil',
+          path: '/traits/0/mechanics',
+          condition: 'frightened',
+          relation: 'prevents',
+          sourceText: text,
+        },
       ]),
-    ).filter((f) => f.category === 'condition-relation-safety');
+    );
     expect(findings).toHaveLength(1);
-    expect(findings[0].detail).toContain('derives "prevents"');
+    expect(findings[0].detail).toContain('census row says "prevents"');
   });
 
-  it('is silent when every stored relation matches the source text', () => {
+  it('flags a leaf with no census row, a row with no leaf, and a non-verbatim quote', () => {
+    const noRow = relationFindings(
+      spellRec(PREVENTS, [{ condition: 'invisible', relation: 'prevents' }]),
+      census([]),
+    );
+    expect(noRow.map((f) => f.detail).join('\n')).toContain('no row for it');
+    const noLeaf = relationFindings(spellRec(PREVENTS, []), branding);
+    expect(noLeaf.map((f) => f.detail).join('\n')).toContain('no emitted leaf');
+    const drift = relationFindings(
+      spellRec('The spell no longer says that.', [
+        { condition: 'invisible', relation: 'prevents' },
+      ]),
+      branding,
+    );
+    expect(drift.map((f) => f.detail).join('\n')).toContain(
+      'not a verbatim substring',
+    );
+  });
+
+  it('is silent when every stored relation matches the census and quotes the source', () => {
     expect(
       relationFindings(
-        spellRec(
-          'The target must succeed on a Wisdom saving throw or be paralyzed for the duration.',
-          [{ condition: 'paralyzed', relation: 'applies' }],
-        ),
+        spellRec(PREVENTS, [{ condition: 'invisible', relation: 'prevents' }]),
+        branding,
       ),
     ).toEqual([]);
   });

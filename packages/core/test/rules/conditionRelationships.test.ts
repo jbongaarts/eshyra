@@ -302,13 +302,16 @@ describe('condition-name leaves outside condition records (eshyra-o9bd.19.3.5)',
     );
 
   it('resolves a creature action, an ancestry trait, and the magic-item shapes against the printed clause', () => {
-    // Aboleth Enslave: "... or be magically charmed by the aboleth."
+    // Aboleth Enslave: "... or be magically charmed by the aboleth." — the
+    // printed clause inflicts the condition on a failed save, so the reviewed
+    // census row (eshyra-rv4f) is `applies`; it was `mention` before the 47
+    // source-verified relation corrections (eshyra-mx0d.2 S6).
     expect(
       resolvedEdge(
         'creature:aboleth',
         '/actions/*/mechanics/conditions/*/condition',
       ),
-    ).toContainEqual(['mention', 'condition:charmed']);
+    ).toContainEqual(['applies', 'condition:charmed']);
     // Elf Fey Ancestry: advantage on saving throws against being charmed.
     expect(
       resolvedEdge(
@@ -513,7 +516,7 @@ describe('condition-name leaves outside condition records (eshyra-o9bd.19.3.5)',
     expect(trace.traversals).toContainEqual({
       sourceRecordKey: 'creature:aboleth',
       linkField: 'data.actions[].mechanics.conditions',
-      relation: 'mention',
+      relation: 'applies',
       targetRecordKey: 'condition:charmed',
     });
   });

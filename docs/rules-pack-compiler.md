@@ -151,6 +151,18 @@ A curated semantic specification may be treated as a legitimate compiler input
 - [ ] source drift fails loudly rather than silently preserving stale semantics;
 - [ ] the generated artifact is still produced by the compiler round trip.
 
+**Worked example: the condition-relation census.** Which relation a sentence
+asserts about a condition (`applies`, `removes`, `prevents`, `gates`,
+`mention`, ...) is a judgment about prose intent, so it is not computed by a
+pattern classifier. `packages/core/src/rules/conditionRelationCensus.ts` holds
+one reviewed row per `mechanics.conditions` leaf (record key, concrete
+`/.../mechanics` pointer, condition, relation, and the verbatim printed
+`sourceText`). The importer detects only which condition names a text contains
+(a lexical fact), emits the relation from the census, and **fails closed** on a
+named condition with no row, a row whose leaf is no longer emitted, or a
+`sourceText` that is not verbatim in the owning prose. `srdAudit.ts` asserts
+pack == census and the quotes, so the check is non-circular (eshyra-rv4f).
+
 A curated spec that meets this bar is as reproducible and auditable as parser
 code. A hand-edited `records.json` is neither. **They are not the same act** —
 do not use "curation is allowed now" to justify editing emitted JSON.

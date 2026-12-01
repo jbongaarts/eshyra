@@ -15,6 +15,7 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { applyConditionRelationCensus } from '../../../src/rules/conditionRelationCensusCheck.js';
 import {
   assertFieldProvenanceCoverage,
   buildFieldProvenanceManifest,
@@ -1968,6 +1969,12 @@ export interface BuildPackInput {
   readonly sourceHash: string;
   /** Explicit test-fixture escape hatch; canonical compiler calls stay strict. */
   readonly allowSyntheticSpellSourceBindings?: true;
+  /**
+   * The complete real import: every condition-relation census row must belong
+   * to an emitted record. Reduced fixture imports omit records and leave this
+   * unset (rows for absent records are not enforced).
+   */
+  readonly requireCompleteConditionCensus?: true;
 }
 
 export function buildPack(input: BuildPackInput): RulesPack {
@@ -2188,6 +2195,14 @@ export function buildPackWithFieldProvenance(input: BuildPackInput): BuiltPack {
     });
     records = [...attachMagicItemExecutionReadiness(records, readiness)];
   }
+  // Resolve every mechanics.conditions leaf's relation from the reviewed census
+  // and prove pack == census (fail closed; eshyra-rv4f). Runs on the final
+  // record prose so each row's sourceText is checked against what ships.
+  records = [
+    ...applyConditionRelationCensus(records, undefined, {
+      requireCompleteCensus: input.requireCompleteConditionCensus === true,
+    }),
+  ];
   const includedKinds = uniqueKindsOf(records);
   const pack: RulesPack = {
     meta: buildMeta(input.sourceHash, includedKinds),
