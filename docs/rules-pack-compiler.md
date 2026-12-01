@@ -188,21 +188,43 @@ progression tables, regular usage annotations, and consistent heading structures
 This is the bulk of `parse*.ts`. A repeated grammar deserves a parser, not
 hand-curated data per record.
 
-### 4.2 Shared semantic grammars — for recurring mechanical language
+### 4.2 Shared semantic grammars — for recurring mechanical notation
 
-Use them for recurring effect forms, repeated usage / recharge phrasing, common
-damage / healing / save / modifier structures — genuinely repeated *semantics*,
-not just repeated typography. The creature `mechanicsProjections` grammar and the
-magic-item `effects` vocabulary are examples: reviewed grammars that match many
-records and **fail closed** (prose outside the reviewed shape contributes no
-projection).
+> **Narrowed by [ADR 0021](adr/0021-prose-intent-is-llm-decided-into-reviewed-census-tables.md).**
+> A grammar may parse recurring *notation*: dice and damage terms, "DC 14 Wisdom
+> saving throw", recharge annotations, ranges, durations. It must **not** decide
+> the *intent* of prose: whether a sentence applies, removes, prevents, gates,
+> grants or limits something, or who holds an advantage and on what. Complete
+> enumeration of the SRD families whose typed data this produced found
+> substantial wrong-entry rates (from about 2.5% for proficiency grants to over
+> 40% for saving throws, counting incomplete typing, across all emitters of each
+> family), plus omissions. These were residual defects outside what earlier
+> bounded audits had established (ADR 0021, Context). Prose intent is decided by an
+> LLM into a reviewed census table (§4.3).
+
+Use grammars for repeated notation, not just repeated typography. They are
+reviewed grammars that match many records and **fail closed** (prose outside the
+reviewed shape contributes no projection).
 
 Prefer an existing shared grammar over a new one when it fits. Extending a proven
 grammar is cheaper and safer than a parallel one.
 
-### 4.3 Declarative source-grounded curation — for irregular semantic families
+### 4.3 Declarative source-grounded curation — for irregular semantic families and all prose intent
 
-Use it when the semantics are irregular and an engineer or agent **already has to
+**Census tables (ADR 0021).** Prose intent is always curated, in a census table.
+There is one row per typed entry, holding the verbatim justifying sentence from
+the owning prose field, the typed value, and the model that decided it. Every
+row is an explicit LLM decision. Lighter models may decide unambiguous rows;
+ambiguous rows go to the strongest reviewer in use. The importer emits from the
+table and fails closed, and the audit checks pack == table and every quote; it
+never re-derives values with the code that produced them. Identified omissions
+are typed: faithful-or-absent bounds the search for missing material, it does
+not license ignoring what has been found. `conditionRelationCensus.ts` is the
+first such table.
+
+Use it in two cases: **(a) every prose-intent decision, however regular the
+phrasing** (ADR 0021; the clause's notation may still be parsed under §4.1–§4.2),
+and **(b)** irregular semantics where an engineer or agent **already has to
 read and classify each clause individually** before any extraction logic could be
 written. In that situation a declarative curated specification (a reviewed
 registry of clauses with stable ids, each bound to its representation and its
@@ -216,6 +238,9 @@ parseable grammar. Curating the clauses is honest; forcing them through a generi
 prose inferencer would hide the human judgment inside brittle heuristics.
 
 ### 4.4 Procedural record-name dispatch / one-off code — for genuine exceptions
+
+An exceptional procedure may handle structure, but it may not infer prose
+intent either. That belongs in a census table (ADR 0021).
 
 Acceptable where justified (a single item with a bespoke `custom` state shape;
 one table whose columns are irrecoverably interleaved). It must **not** silently
@@ -478,8 +503,8 @@ semantics**, decide among six outcomes — and attach the required evidence:
 | Outcome | Choose when | Required evidence |
 |---|---|---|
 | **Write a structural parser** | The source has repeated *typographic/structural* grammar across many records — stat blocks, rows, tables, headings (§4.1). | The grammar; representative records; fail-closed behavior on non-matching prose; regeneration diff explained. |
-| **Use a shared semantic grammar** | Recurring mechanical *language* appears across multiple records and can be bounded by a reviewed fail-closed grammar — recurring effect/usage/damage/save forms (§4.2). | Corpus / membership review where practical; representative positive cases; meaningful near-miss negatives; fail-closed behavior for unmatched prose; source grounding; generated-diff review. Prefer extending a proven grammar over a parallel one. |
-| **Add a declarative curated specification** | The semantics are genuinely irregular and each clause already requires individual classification before any extraction logic could be written (§4.3). | The §3 curated-input checklist: source grounding + locator/clause id, determinism, schema validation, resolving references, parity/conservation for exhaustive sets, loud source-drift failure, round-trip regeneration. |
+| **Use a shared semantic grammar** | Recurring mechanical *notation* appears across multiple records and can be bounded by a reviewed fail-closed grammar (§4.2). Never for prose intent: that is a census table (ADR 0021). | Corpus / membership review where practical; representative positive cases; meaningful near-miss negatives; fail-closed behavior for unmatched prose; source grounding; generated-diff review. Prefer extending a proven grammar over a parallel one. |
+| **Add a declarative curated specification** | **Any prose-intent decision, regular or irregular (a census table, ADR 0021)**, or semantics that are genuinely irregular and need per-clause classification before any extraction logic could be written (§4.3). | The §3 curated-input checklist: source grounding + locator/clause id, determinism, schema validation, resolving references, parity/conservation for exhaustive sets, loud source-drift failure, round-trip regeneration. For a census table also, per row: the verbatim justifying sentence from the owning prose field, the deciding model (`decidedBy`), the ambiguity marking (ambiguous rows adjudicated by the strongest reviewer), pack == table and verbatim-quote checks, and identified omissions typed. |
 | **Write an exceptional procedural projection** | A genuine one-off no rule or spec can cover cleanly (§4.4). | Why it is a true exception, not a hidden default; the single record/table it applies to; a note so a reviewer sees the seam. |
 | **Leave it for model adjudication** | The remaining work is contextual judgment and the required deterministic primitives already exist (§6). | A reviewed `model-adjudicated-supported` disposition: the tool primitives relied on (checked against the registered tool surface) and the context requirement (what must be retrievable/structured at play time). Never left implicit. |
 | **Identify an engine dependency** | Correct behavior needs a deterministic owner that does not yet exist — a state machine, invariant, dice-grammar extension, derived-math primitive, or reset hook (§5.3). | The pack-side representation *plus* an explicit engine-hook binding (which family / owner). The clause stays `engine-pending` until the owner lands; bead closure alone never upgrades it — new runtime evidence in a reviewed diff does. |
