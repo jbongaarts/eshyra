@@ -130,7 +130,7 @@ export const PREMIUM_DM_CAPABILITY_FLOOR =
  * Default, provider-neutral profile registry.
  *
  * Only `premium_dm` ships with a configured default (Anthropic +
- * claude-opus-4-8). The provider can be overridden with `openai` and an OpenAI
+ * claude-opus-5-5). The provider can be overridden with `openai` and an OpenAI
  * model id; released gameplay selects its concrete adapter separately from the
  * auth-resolved provider. All other profiles are declared
  * (`configured: false`) — they carry capability metadata but have no
@@ -143,7 +143,7 @@ export const DEFAULT_PROFILE_REGISTRY: ProfileRegistry = {
   premium_dm: {
     configured: true,
     provider: 'anthropic',
-    model: 'claude-opus-4-8',
+    model: 'claude-opus-5-5',
     tier: 'premium',
     canonChanging: true,
     capabilityFloor: PREMIUM_DM_CAPABILITY_FLOOR,
