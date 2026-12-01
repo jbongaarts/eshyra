@@ -8,6 +8,9 @@ import { CONDITION_RELATION_CENSUS } from '../src/rules/conditionRelationCensus.
 import {
   applyConditionRelationCensus,
   ConditionCensusIndex,
+  censusRecordsMissingFrom,
+  checkRecordAgainstCensus,
+  conditionCensusIndex,
   conditionSites,
   validateConditionRelationCensus,
 } from '../src/rules/conditionRelationCensusCheck.js';
@@ -37,36 +40,43 @@ function fixture(description: string, conditions: unknown[]): RulesRecord {
   } as unknown as RulesRecord;
 }
 
+function recordOf(
+  kind: string,
+  key: string,
+  data: Record<string, unknown>,
+): RulesRecord {
+  return { systemId: 'dnd5e-srd', kind, key, name: 'Test', data } as never;
+}
+
 describe('condition-relation census: pack == census', () => {
   const pack = loadRulesPackFromDirectory(PACK_DIR);
 
-  it('is schema-valid and covers exactly the pack leaves, relation for relation', () => {
+  it('is schema-valid and is a bijection with the pack leaves, relation for relation', () => {
     validateConditionRelationCensus(CONDITION_RELATION_CENSUS);
-    const leaves = new Map<string, string>();
+    // Arrays, not a Map: a second emitted leaf with the same identity must
+    // show up as a cardinality difference instead of overwriting the first.
+    const leaves: string[] = [];
     for (const record of pack.records) {
-      for (const site of conditionSites(record.data)) {
+      for (const site of conditionSites(record.data, record.kind)) {
         for (const leaf of site.mechanics.conditions as {
           condition: string;
           relation: string;
         }[]) {
-          leaves.set(
-            `${record.key} ${site.path} ${leaf.condition}`,
-            leaf.relation,
+          leaves.push(
+            `${record.key} ${site.path} ${leaf.condition} = ${leaf.relation}`,
           );
         }
       }
     }
-    const rows = new Map(
-      CONDITION_RELATION_CENSUS.map((r) => [
-        `${r.recordKey} ${r.path} ${r.condition}`,
-        r.relation,
-      ]),
+    const rows = CONDITION_RELATION_CENSUS.map(
+      (r) => `${r.recordKey} ${r.path} ${r.condition} = ${r.relation}`,
     );
-    expect(rows.size).toBe(CONDITION_RELATION_CENSUS.length);
-    expect(Object.fromEntries(rows)).toEqual(Object.fromEntries(leaves));
+    expect(leaves).toHaveLength(rows.length);
+    expect(new Set(leaves).size).toBe(leaves.length);
+    expect([...leaves].sort()).toEqual([...rows].sort());
   });
 
-  it('the audit finds no census disagreement or non-verbatim quote in the pack', () => {
+  it('the full-pack audit finds no census disagreement, orphan row or non-verbatim quote', () => {
     expect(
       auditSrdStructure(pack).filter(
         (f) => f.category === 'condition-relation-safety',
@@ -92,12 +102,14 @@ describe('condition-relation census: pack == census', () => {
       'mention',
       'An invisible barrier of magical force',
     ],
+    // Existing immunity to charmed decides whether Sleep works; Sleep grants
+    // no immunity (compare the Suggestion-family gates below).
     [
       'spell:sleep',
       '/mechanics',
       'charmed',
-      'immune',
-      'immune to being charmed',
+      'gates',
+      'creatures immune to being charmed aren’t affected by this spell',
     ],
     [
       'spell:sleep',
@@ -141,7 +153,15 @@ describe('condition-relation census: pack == census', () => {
       'applies',
       'The swallowed target is blinded and restrained',
     ],
-    ['spell:contagion', '/mechanics', 'blinded', 'disadvantage', 'is blinded'],
+    // Blinding Sickness inflicts blindness; the Wisdom-roll disadvantage in the
+    // same sentence is a separate effect.
+    [
+      'spell:contagion',
+      '/mechanics',
+      'blinded',
+      'applies',
+      'disadvantage on Wisdom checks and Wisdom saving throws and is blinded',
+    ],
     [
       'spell:hold-person',
       '/mechanics',
@@ -163,12 +183,119 @@ describe('condition-relation census: pack == census', () => {
       'removes',
       'no longer charmed, frightened, or possessed',
     ],
+    // Scoped prevention on reversion: the knockout is blocked only while the
+    // normal form stays above 0 hit points.
     [
       'spell:polymorph',
       '/mechanics',
       'unconscious',
+      'prevents',
+      'As long as the excess damage doesn’t reduce the creature’s normal form to 0 hit points, it isn’t knocked unconscious',
+    ],
+    [
+      'spell:shapechange',
+      '/mechanics',
+      'unconscious',
+      'prevents',
+      'you aren’t knocked unconscious',
+    ],
+    [
+      'spell:silence',
+      '/mechanics',
+      'deafened',
+      'applies',
+      'creatures are deafened while entirely inside it',
+    ],
+    [
+      'creature:cloaker',
+      '/actions/1/mechanics',
+      'blinded',
+      'applies',
+      'the target is blinded and unable to breathe while the cloaker is attached',
+    ],
+    [
+      'spell:faithful-hound',
+      '/mechanics',
+      'invisible',
       'mention',
-      'isn’t knocked unconscious',
+      'The hound is invisible to all creatures except you',
+    ],
+    [
+      'spell:freedom-of-movement',
+      '/mechanics',
+      'grappled',
+      'removes',
+      'automatically escape from nonmagical restraints',
+    ],
+    [
+      'spell:freedom-of-movement',
+      '/mechanics',
+      'paralyzed',
+      'prevents',
+      'can neither reduce the target’s speed nor cause the target to be paralyzed or restrained',
+    ],
+    [
+      'spell:faerie-fire',
+      '/mechanics',
+      'invisible',
+      'suppresses',
+      'can’t benefit from being invisible',
+    ],
+    [
+      'creature:mummy-lord',
+      '/legendaryActions/entries/4/mechanics',
+      'stunned',
+      'prevents',
+      'it can’t be grappled, petrified, knocked prone, restrained, or stunned',
+    ],
+    [
+      'creature:wolf',
+      '/traits/1/mechanics',
+      'incapacitated',
+      'gates',
+      'the ally isn’t incapacitated',
+    ],
+    [
+      'feature:rogue:elusive',
+      '/mechanics',
+      'incapacitated',
+      'exclusion',
+      'while you aren’t incapacitated',
+    ],
+    [
+      'creature:vampire',
+      '/actions/2/mechanics',
+      'restrained',
+      'gates',
+      'a creature that is grappled by the vampire, incapacitated, or restrained',
+    ],
+    [
+      'creature:bat',
+      '/traits/0/mechanics',
+      'deafened',
+      'exclusion',
+      'can’t use its blindsight while deafened',
+    ],
+    [
+      'feature:ranger:feral-senses',
+      '/mechanics',
+      'invisible',
+      'gates',
+      'aware of the location of any invisible creature',
+    ],
+    [
+      'creature:duergar',
+      '/actions/3/mechanics',
+      'invisible',
+      'applies',
+      'The duergar magically turns invisible',
+    ],
+    [
+      'spell:lesser-restoration',
+      '/mechanics',
+      'poisoned',
+      'removes',
+      'You touch a creature and can end either one disease or one condition afflicting it.',
     ],
     [
       'creature:kraken',
@@ -357,7 +484,7 @@ describe('condition-relation census: fail-closed importer resolution', () => {
 
   it('sets the relation from the census row', () => {
     const [out] = applyConditionRelationCensus([fixture(text, leaf)], [row()]);
-    const sites = conditionSites(out.data);
+    const sites = conditionSites(out.data, out.kind);
     expect(sites[0].mechanics.conditions).toEqual([
       { condition: 'charmed', relation: 'applies' },
     ]);
@@ -410,5 +537,177 @@ describe('condition-relation census: fail-closed importer resolution', () => {
     expect(
       () => new ConditionCensusIndex([row({ recordKey: 'spell:z' }), row()]),
     ).toThrow(/not sorted/);
+  });
+});
+
+describe('condition-relation census: prose is bound by the owning producer field', () => {
+  const quote = 'The target is charmed.';
+  const entryRow = row({
+    recordKey: 'creature:test',
+    path: '/actions/1/mechanics',
+    sourceText: quote,
+  });
+  const leaf = [{ condition: 'charmed', relation: 'applies' }];
+  const creature = (actions: unknown[], extra: Record<string, unknown> = {}) =>
+    recordOf('creature', 'creature:test', { actions, ...extra });
+  const problemsOf = (record: RulesRecord, census = entryRow) =>
+    checkRecordAgainstCensus(record, new ConditionCensusIndex([census])).map(
+      (p) => p.code,
+    );
+
+  it('accepts the quote in the nested entry text and in nothing else', () => {
+    expect(
+      problemsOf(
+        creature([
+          { name: 'A', text: 'Unrelated.' },
+          { name: 'B', text: quote, mechanics: { conditions: leaf } },
+        ]),
+      ),
+    ).toEqual([]);
+  });
+
+  it('rejects the quote when it sits in a neighbouring entry or the parent prose', () => {
+    expect(
+      problemsOf(
+        creature(
+          [
+            { name: 'A', text: quote },
+            {
+              name: 'B',
+              text: 'Nothing relevant.',
+              mechanics: { conditions: leaf },
+            },
+          ],
+          { description: quote },
+        ),
+      ),
+    ).toEqual(['quote-not-verbatim']);
+  });
+
+  it('rejects an inadmissible same-site field on a nested entry', () => {
+    expect(
+      problemsOf(
+        creature([
+          { name: 'A' },
+          {
+            name: 'B',
+            text: 'Nothing relevant.',
+            description: quote,
+            higherLevels: quote,
+            mechanics: { conditions: leaf },
+          },
+        ]),
+      ),
+    ).toEqual(['quote-not-verbatim']);
+  });
+
+  it('binds a non-spell record to description only, and a spell to description + higherLevels', () => {
+    const spellRow = row({ sourceText: quote });
+    const featRow = row({ recordKey: 'feat:test', sourceText: quote });
+    const mechanics = { conditions: leaf };
+    // Hold-Person shape: clause moved out of description into data.text.
+    expect(
+      problemsOf(
+        recordOf('spell', 'spell:test', {
+          description: 'Nothing relevant.',
+          text: quote,
+          mechanics,
+        }),
+        spellRow,
+      ),
+    ).toEqual(['quote-not-verbatim']);
+    expect(
+      problemsOf(
+        recordOf('spell', 'spell:test', {
+          description: 'Nothing relevant.',
+          higherLevels: quote,
+          mechanics,
+        }),
+        spellRow,
+      ),
+    ).toEqual([]);
+    expect(
+      problemsOf(
+        recordOf('feat', 'feat:test', {
+          description: 'Nothing relevant.',
+          higherLevels: quote,
+          mechanics,
+        }),
+        featRow,
+      ),
+    ).toEqual(['quote-not-verbatim']);
+    expect(
+      problemsOf(
+        recordOf('feat', 'feat:test', { description: quote, mechanics }),
+        featRow,
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe('condition-relation census: one emitted leaf per row, complete reverse membership', () => {
+  const pack = loadRulesPackFromDirectory(PACK_DIR);
+  const censusFindings = (records: readonly RulesRecord[]) =>
+    auditSrdStructure({ ...pack, records }).filter(
+      (f) => f.category === 'condition-relation-safety',
+    );
+  const holdPerson = pack.records.find((r) => r.key === 'spell:hold-person');
+
+  it('control: the committed pack is clean under the full-pack audit', () => {
+    expect(holdPerson).toBeDefined();
+    expect(censusFindings(pack.records)).toEqual([]);
+  });
+
+  it('flags a second identical emitted leaf', () => {
+    const data = structuredClone(holdPerson?.data) as {
+      mechanics: { conditions: { condition: string }[] };
+    };
+    const paralyzed = data.mechanics.conditions.find(
+      (c) => c.condition === 'paralyzed',
+    );
+    data.mechanics.conditions.push({ ...paralyzed } as never);
+    const duplicated = { ...holdPerson, data } as RulesRecord;
+    const findings = censusFindings(
+      pack.records.map((r) => (r === holdPerson ? duplicated : r)),
+    );
+    expect(findings).toHaveLength(1);
+    expect(findings[0].detail).toMatch(/more than once/);
+    expect(() =>
+      applyConditionRelationCensus([duplicated], undefined, {}),
+    ).toThrow(/more than once/);
+  });
+
+  it('flags a census record that is missing from the pack', () => {
+    const findings = censusFindings(
+      pack.records.filter((r) => r !== holdPerson),
+    );
+    expect(findings).toHaveLength(1);
+    expect(findings[0].key).toBe('spell:hold-person');
+    expect(findings[0].detail).toMatch(/pack has no such record/);
+    expect(
+      censusRecordsMissingFrom(
+        pack.records.filter((r) => r !== holdPerson),
+        conditionCensusIndex(),
+      ),
+    ).toEqual(['spell:hold-person']);
+  });
+
+  it('keeps an explicit fixture census partial: rows for absent records are not enforced', () => {
+    const fixtureCensus = new ConditionCensusIndex([row()]);
+    expect(
+      auditSrdStructure(
+        { ...pack, records: [] },
+        { conditionRelationCensus: fixtureCensus },
+      ).filter((f) => f.category === 'condition-relation-safety'),
+    ).toEqual([]);
+    expect(
+      auditSrdStructure(
+        { ...pack, records: [] },
+        {
+          conditionRelationCensus: fixtureCensus,
+          requireCompleteConditionCensus: true,
+        },
+      ).filter((f) => f.category === 'condition-relation-safety'),
+    ).toHaveLength(1);
   });
 });

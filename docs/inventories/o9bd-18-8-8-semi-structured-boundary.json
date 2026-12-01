@@ -5449,10 +5449,10 @@
       "fieldPath": "data.actions[].mechanics.conditions[].relation",
       "representativeValues": [
         "applies",
-        "mention",
+        "gates",
         "exclusion",
-        "advantage",
-        "immune"
+        "immune",
+        "removes"
       ],
       "population": 218,
       "valueClass": "scalar-like",
@@ -7140,9 +7140,9 @@
       ],
       "fieldPath": "data.legendaryActions.entries[].mechanics.conditions[].relation",
       "representativeValues": [
-        "mention",
+        "gates",
         "applies",
-        "immune"
+        "prevents"
       ],
       "population": 30,
       "valueClass": "scalar-like",
@@ -8038,10 +8038,10 @@
       "fieldPath": "data.traits[].mechanics.conditions[].relation",
       "representativeValues": [
         "applies",
-        "advantage",
-        "mention",
+        "gates",
+        "exclusion",
         "prevents",
-        "gates"
+        "advantage"
       ],
       "population": 110,
       "valueClass": "scalar-like",
@@ -13579,7 +13579,7 @@
       ],
       "fieldPath": "data.mechanics.conditions[].relation",
       "representativeValues": [
-        "mention",
+        "gates",
         "applies"
       ],
       "population": 2,
@@ -14712,10 +14712,10 @@
       "fieldPath": "data.mechanics.conditions[].relation",
       "representativeValues": [
         "exclusion",
-        "mention",
+        "gates",
         "advantage",
         "prevents",
-        "immune"
+        "applies"
       ],
       "population": 33,
       "valueClass": "scalar-like",
@@ -16838,7 +16838,7 @@
       "fieldPath": "data.mechanics.conditions[].relation",
       "representativeValues": [
         "applies",
-        "mention"
+        "gates"
       ],
       "population": 27,
       "valueClass": "scalar-like",
@@ -29275,8 +29275,8 @@
       "fieldPath": "data.mechanics.conditions[].relation",
       "representativeValues": [
         "applies",
-        "mention",
         "prevents",
+        "mention",
         "suppresses",
         "exclusion"
       ],

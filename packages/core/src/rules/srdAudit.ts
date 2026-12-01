@@ -37,6 +37,7 @@
 
 import {
   type ConditionCensusIndex,
+  censusRecordsMissingFrom,
   checkRecordAgainstCensus,
   conditionCensusIndex,
 } from './conditionRelationCensusCheck.js';
@@ -1582,15 +1583,29 @@ function checkConditionRelationSafety(
   }));
 }
 
+export interface SrdStructureAuditOptions {
+  /** Census to audit against; defaults to the committed census. */
+  readonly conditionRelationCensus?: ConditionCensusIndex;
+  /**
+   * Whether every census record must be present in the pack (the full-pack
+   * bijection). Defaults to true for the committed census and false for an
+   * explicit fixture census, which partial audit fixtures supply.
+   */
+  readonly requireCompleteConditionCensus?: boolean;
+}
+
 /**
  * Run every structure-aware check over a loaded SRD pack. Output is sorted for
  * diffable reports.
  */
 export function auditSrdStructure(
   pack: RulesPack,
-  options: { readonly conditionRelationCensus?: ConditionCensusIndex } = {},
+  options: SrdStructureAuditOptions = {},
 ): readonly SrdAuditFinding[] {
   const census = options.conditionRelationCensus ?? conditionCensusIndex();
+  const requireComplete =
+    options.requireCompleteConditionCensus ??
+    options.conditionRelationCensus === undefined;
   const findings: SrdAuditFinding[] = [];
   for (const record of pack.records) {
     findings.push(...checkClassProficiencyBleed(record));
@@ -1603,6 +1618,17 @@ export function auditSrdStructure(
     findings.push(...checkCreatureCrXp(record));
     findings.push(...checkCreatureStatlineFidelity(record));
     findings.push(...checkConditionRelationSafety(record, census));
+  }
+  if (requireComplete) {
+    for (const key of censusRecordsMissingFrom(pack.records, census)) {
+      findings.push({
+        category: 'condition-relation-safety',
+        key,
+        kind: 'condition-relation-census',
+        name: key,
+        detail: `condition-relation census has rows for ${key} but the pack has no such record`,
+      });
+    }
   }
   findings.push(...checkSpellTableLinks(pack));
   findings.push(...checkTableOwnerLinks(pack));
@@ -1691,8 +1717,9 @@ export function auditSrdCoverage(
 export function auditSrd(
   pack: RulesPack,
   expectations?: SrdCoverageExpectations,
+  structureOptions?: SrdStructureAuditOptions,
 ): SrdStructureAudit {
-  const structure = auditSrdStructure(pack);
+  const structure = auditSrdStructure(pack, structureOptions);
   const coverage =
     expectations === undefined ? [] : auditSrdCoverage(pack, expectations);
   return {

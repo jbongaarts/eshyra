@@ -28,9 +28,9 @@ import type {
   RulesRecord,
 } from '../src/internal.js';
 import {
-  auditSrd,
   auditSrdCoverage,
-  auditSrdStructure,
+  auditSrdStructure as auditSrdStructureWithOptions,
+  auditSrd as auditSrdWithOptions,
   formatSrdAuditReport,
   srdAuditHasFindings,
 } from '../src/internal.js';
@@ -38,6 +38,25 @@ import { ConditionCensusIndex } from '../src/rules/conditionRelationCensusCheck.
 import type { ConditionRelation } from '../src/rules/conditionRelations.js';
 
 const SOURCE_URL = 'https://example.test/srd/5.1';
+
+// These fixtures are partial packs: they audit one structure check at a time
+// and carry none of the committed census's records. The full-pack census
+// bijection is exercised explicitly in the condition-relation section below.
+const auditSrdStructure = (
+  pack: Parameters<typeof auditSrdStructureWithOptions>[0],
+  options: Parameters<typeof auditSrdStructureWithOptions>[1] = {},
+) =>
+  auditSrdStructureWithOptions(pack, {
+    requireCompleteConditionCensus: false,
+    ...options,
+  });
+const auditSrd = (
+  pack: Parameters<typeof auditSrdWithOptions>[0],
+  expectations?: Parameters<typeof auditSrdWithOptions>[1],
+) =>
+  auditSrdWithOptions(pack, expectations, {
+    requireCompleteConditionCensus: false,
+  });
 
 function packSource(): RulesPackSource {
   return {

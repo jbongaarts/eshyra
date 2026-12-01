@@ -97,7 +97,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:aboleth',
       path: '/legendaryActions/entries/2/mechanics',
       condition: 'charmed',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'One creature charmed by the aboleth takes 10 (3d6) psychic damage, and the aboleth regains hit points equal to the damage the creature takes.',
     },
@@ -529,7 +529,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:ankheg',
       path: '/actions/1/mechanics',
       condition: 'grappled',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'The ankheg spits acid in a line that is 30 feet long and 5 feet wide, provided that it has no creature grappled.',
     },
@@ -537,7 +537,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:assassin',
       path: '/traits/2/mechanics',
       condition: 'incapacitated',
-      relation: 'advantage',
+      relation: 'gates',
       sourceText:
         'Once per turn, the assassin deals an extra 14 (4d6) damage when it hits a target with a weapon attack and has advantage on the attack roll, or when the target is within 5 feet of an ally of the assassin that isn’t incapacitated and the assassin doesn’t have disadvantage on the attack roll.',
     },
@@ -545,7 +545,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:baboon',
       path: '/traits/0/mechanics',
       condition: 'incapacitated',
-      relation: 'advantage',
+      relation: 'gates',
       sourceText:
         'The baboon has advantage on an attack roll against a creature if at least one of the baboon’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     },
@@ -553,7 +553,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:basilisk',
       path: '/traits/0/mechanics',
       condition: 'incapacitated',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'If a creature starts its turn within 30 feet of the basilisk and the two of them can see each other, the basilisk can force the creature to make a DC 12 Constitution saving throw if the basilisk isn’t incapacitated.',
     },
@@ -577,7 +577,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:bat',
       path: '/traits/0/mechanics',
       condition: 'deafened',
-      relation: 'mention',
+      relation: 'exclusion',
       sourceText: 'The bat can’t use its blindsight while deafened.',
     },
     {
@@ -640,7 +640,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:blood-hawk',
       path: '/traits/1/mechanics',
       condition: 'incapacitated',
-      relation: 'advantage',
+      relation: 'gates',
       sourceText:
         'The hawk has advantage on an attack roll against a creature if at least one of the hawk’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     },
@@ -720,7 +720,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:chuul',
       path: '/actions/2/mechanics',
       condition: 'grappled',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'One creature grappled by the chuul must succeed on a DC 13 Constitution saving throw or be poisoned for 1 minute.',
     },
@@ -743,7 +743,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:cloaker',
       path: '/actions/1/mechanics',
       condition: 'blinded',
-      relation: 'advantage',
+      relation: 'applies',
       sourceText:
         'If the cloaker has advantage against the target, the cloaker attaches to the target’s head, and the target is blinded and unable to breathe while the cloaker is attached.',
     },
@@ -869,7 +869,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:darkmantle',
       path: '/actions/0/mechanics',
       condition: 'blinded',
-      relation: 'advantage',
+      relation: 'applies',
       sourceText:
         'If the target is Medium or smaller and the darkmantle has advantage on the attack roll, it attaches by engulfing the target’s head, and the target is also blinded and unable to breathe while the darkmantle is attached in this way.',
     },
@@ -877,7 +877,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:darkmantle',
       path: '/traits/0/mechanics',
       condition: 'deafened',
-      relation: 'mention',
+      relation: 'exclusion',
       sourceText: 'The darkmantle can’t use its blindsight while deafened.',
     },
     {
@@ -948,7 +948,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:dire-wolf',
       path: '/traits/1/mechanics',
       condition: 'incapacitated',
-      relation: 'advantage',
+      relation: 'gates',
       sourceText:
         'The wolf has advantage on an attack roll against a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     },
@@ -998,7 +998,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       condition: 'invisible',
       relation: 'applies',
       sourceText:
-        'Any equipment the duergar wears or carries is invisible with it.',
+        'The duergar magically turns invisible until it attacks, casts a spell, or uses its Enlarge, or until its concentration is broken, up to 1 hour (as if concentrating on a spell). Any equipment the duergar wears or carries is invisible with it.',
     },
     {
       recordKey: 'creature:duergar',
@@ -1036,7 +1036,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:elephant',
       path: '/actions/1/mechanics',
       condition: 'prone',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'Melee Weapon Attack: +8 to hit, reach 5 ft., one prone creature.',
     },
@@ -1076,7 +1076,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:elk',
       path: '/actions/1/mechanics',
       condition: 'prone',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'Melee Weapon Attack: +5 to hit, reach 5 ft., one prone creature.',
     },
@@ -1243,7 +1243,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:giant-bat',
       path: '/traits/0/mechanics',
       condition: 'deafened',
-      relation: 'mention',
+      relation: 'exclusion',
       sourceText: 'The bat can’t use its blindsight while deafened.',
     },
     {
@@ -1314,7 +1314,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:giant-crocodile',
       path: '/actions/2/mechanics',
       condition: 'grappled',
-      relation: 'mention',
+      relation: 'exclusion',
       sourceText:
         'Melee Weapon Attack: +8 to hit, reach 10 ft., one target not grappled by the crocodile.',
     },
@@ -1330,7 +1330,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:giant-elk',
       path: '/actions/1/mechanics',
       condition: 'prone',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'Melee Weapon Attack: +6 to hit, reach 5 ft., one prone creature.',
     },
@@ -1417,7 +1417,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:giant-rat',
       path: '/traits/1/mechanics',
       condition: 'incapacitated',
-      relation: 'advantage',
+      relation: 'gates',
       sourceText:
         'The rat has advantage on an attack roll against a creature if at least one of the rat’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     },
@@ -1504,7 +1504,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:giant-vulture',
       path: '/traits/1/mechanics',
       condition: 'incapacitated',
-      relation: 'advantage',
+      relation: 'gates',
       sourceText:
         'The vulture has advantage on an attack roll against a creature if at least one of the vulture’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     },
@@ -1560,7 +1560,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:gibbering-mouther',
       path: '/traits/1/mechanics',
       condition: 'incapacitated',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'The mouther babbles incoherently while it can see any creature and isn’t incapacitated.',
     },
@@ -1641,13 +1641,14 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       path: '/actions/2/mechanics',
       condition: 'invisible',
       relation: 'applies',
-      sourceText: 'Any equipment she wears or carries is invisible with her.',
+      sourceText:
+        'The hag magically turns invisible until she attacks or casts a spell, or until her concentration ends (as if concentrating on a spell).',
     },
     {
       recordKey: 'creature:grimlock',
       path: '/traits/0/mechanics',
       condition: 'deafened',
-      relation: 'mention',
+      relation: 'exclusion',
       sourceText:
         'The grimlock can’t use its blindsight while deafened and unable to smell.',
     },
@@ -1671,7 +1672,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:hell-hound',
       path: '/traits/1/mechanics',
       condition: 'incapacitated',
-      relation: 'advantage',
+      relation: 'gates',
       sourceText:
         'The hound has advantage on an attack roll against a creature if at least one of the hound’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     },
@@ -1687,7 +1688,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:hobgoblin',
       path: '/traits/0/mechanics',
       condition: 'incapacitated',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'Once per turn, the hobgoblin can deal an extra 7 (2d6) damage to a creature it hits with a weapon attack if that creature is within 5 feet of an ally of the hobgoblin that isn’t incapacitated.',
     },
@@ -1759,7 +1760,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:hyena',
       path: '/traits/0/mechanics',
       condition: 'incapacitated',
-      relation: 'advantage',
+      relation: 'gates',
       sourceText:
         'The hyena has advantage on an attack roll against a creature if at least one of the hyena’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     },
@@ -1777,7 +1778,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       condition: 'invisible',
       relation: 'applies',
       sourceText:
-        'Any equipment the imp wears or carries is invisible with it.',
+        'The imp magically turns invisible until it attacks or until its concentration ends (as if concentrating on a spell). Any equipment the imp wears or carries is invisible with it.',
     },
     {
       recordKey: 'creature:invisible-stalker',
@@ -1790,7 +1791,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:jackal',
       path: '/traits/1/mechanics',
       condition: 'incapacitated',
-      relation: 'advantage',
+      relation: 'gates',
       sourceText:
         'The jackal has advantage on an attack roll against a creature if at least one of the jackal’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     },
@@ -1798,7 +1799,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:killer-whale',
       path: '/traits/0/mechanics',
       condition: 'deafened',
-      relation: 'mention',
+      relation: 'exclusion',
       sourceText: 'The whale can’t use its blindsight while deafened.',
     },
     {
@@ -1820,7 +1821,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:kobold',
       path: '/traits/1/mechanics',
       condition: 'incapacitated',
-      relation: 'advantage',
+      relation: 'gates',
       sourceText:
         'The kobold has advantage on an attack roll against a creature if at least one of the kobold’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     },
@@ -1875,7 +1876,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:kraken',
       path: '/actions/3/mechanics',
       condition: 'grappled',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'One Large or smaller object held or creature grappled by the kraken is thrown up to 60 feet in a random direction and knocked prone.',
     },
@@ -1891,7 +1892,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:kraken',
       path: '/traits/1/mechanics',
       condition: 'grappled',
-      relation: 'mention',
+      relation: 'removes',
       sourceText:
         'It can spend 5 feet of movement to escape from nonmagical restraints or being grappled.',
     },
@@ -1923,7 +1924,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:lion',
       path: '/traits/1/mechanics',
       condition: 'incapacitated',
-      relation: 'advantage',
+      relation: 'gates',
       sourceText:
         'The lion has advantage on an attack roll against a creature if at least one of the lion’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     },
@@ -1939,7 +1940,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:mammoth',
       path: '/actions/1/mechanics',
       condition: 'prone',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'Melee Weapon Attack: +10 to hit, reach 5 ft., one prone creature.',
     },
@@ -1979,7 +1980,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:medusa',
       path: '/traits/0/mechanics',
       condition: 'incapacitated',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'When a creature that can see the medusa’s eyes starts its turn within 30 feet of the medusa, the medusa can force it to make a DC 14 Constitution saving throw if the medusa isn’t incapacitated and can see the creature.',
     },
@@ -2011,7 +2012,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:mimic',
       path: '/traits/3/mechanics',
       condition: 'grappled',
-      relation: 'advantage',
+      relation: 'gates',
       sourceText:
         'The mimic has advantage on attack rolls against any creature grappled by it.',
     },
@@ -2091,7 +2092,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:mummy-lord',
       path: '/legendaryActions/entries/4/mechanics',
       condition: 'grappled',
-      relation: 'immune',
+      relation: 'prevents',
       sourceText:
         'While in whirlwind form, the mummy lord is immune to all damage, and it can’t be grappled, petrified, knocked prone, restrained, or stunned.',
     },
@@ -2099,7 +2100,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:mummy-lord',
       path: '/legendaryActions/entries/4/mechanics',
       condition: 'petrified',
-      relation: 'immune',
+      relation: 'prevents',
       sourceText:
         'While in whirlwind form, the mummy lord is immune to all damage, and it can’t be grappled, petrified, knocked prone, restrained, or stunned.',
     },
@@ -2107,7 +2108,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:mummy-lord',
       path: '/legendaryActions/entries/4/mechanics',
       condition: 'prone',
-      relation: 'immune',
+      relation: 'prevents',
       sourceText:
         'While in whirlwind form, the mummy lord is immune to all damage, and it can’t be grappled, petrified, knocked prone, restrained, or stunned.',
     },
@@ -2115,7 +2116,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:mummy-lord',
       path: '/legendaryActions/entries/4/mechanics',
       condition: 'restrained',
-      relation: 'immune',
+      relation: 'prevents',
       sourceText:
         'While in whirlwind form, the mummy lord is immune to all damage, and it can’t be grappled, petrified, knocked prone, restrained, or stunned.',
     },
@@ -2123,7 +2124,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:mummy-lord',
       path: '/legendaryActions/entries/4/mechanics',
       condition: 'stunned',
-      relation: 'immune',
+      relation: 'prevents',
       sourceText:
         'While in whirlwind form, the mummy lord is immune to all damage, and it can’t be grappled, petrified, knocked prone, restrained, or stunned.',
     },
@@ -2171,7 +2172,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:otyugh',
       path: '/actions/3/mechanics',
       condition: 'grappled',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'The otyugh slams creatures grappled by it into each other or a solid surface.',
     },
@@ -2293,13 +2294,13 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       condition: 'invisible',
       relation: 'applies',
       sourceText:
-        'Any equipment the quasit wears or carries is invisible with it.',
+        'The quasit magically turns invisible until it attacks or uses Scare, or until its concentration ends (as if concentrating on a spell). Any equipment the quasit wears or carries is invisible with it.',
     },
     {
       recordKey: 'creature:reef-shark',
       path: '/traits/0/mechanics',
       condition: 'incapacitated',
-      relation: 'advantage',
+      relation: 'gates',
       sourceText:
         'The shark has advantage on an attack roll against a creature if at least one of the shark’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     },
@@ -2385,7 +2386,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:roper',
       path: '/actions/3/mechanics',
       condition: 'grappled',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'The roper pulls each creature grappled by it up to 25 feet straight toward it.',
     },
@@ -2432,7 +2433,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:rug-of-smothering',
       path: '/traits/1/mechanics',
       condition: 'grappled',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'While it is grappling a creature, the rug takes only half the damage dealt to it, and the creature grappled by the rug takes the other half.',
     },
@@ -2464,7 +2465,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:sea-hag',
       path: '/actions/1/mechanics',
       condition: 'frightened',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'The hag targets one frightened creature she can see within 30 feet of her.',
     },
@@ -2495,7 +2496,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:shambling-mound',
       path: '/actions/2/mechanics',
       condition: 'grappled',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'The shambling mound engulfs a Medium or smaller creature grappled by it.',
     },
@@ -2545,13 +2546,13 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       condition: 'invisible',
       relation: 'applies',
       sourceText:
-        'Any equipment the sprite wears or carries is invisible with it.',
+        'The sprite magically turns invisible until it attacks or casts a spell, or until its concentration ends (as if concentrating on a spell). Any equipment the sprite wears or carries is invisible with it.',
     },
     {
       recordKey: 'creature:spy',
       path: '/traits/1/mechanics',
       condition: 'incapacitated',
-      relation: 'advantage',
+      relation: 'gates',
       sourceText:
         'The spy deals an extra 7 (2d6) damage when it hits a target with a weapon attack and has advantage on the attack roll, or when the target is within 5 feet of an ally of the spy that isn’t incapacitated and the spy doesn’t have disadvantage on the attack roll.',
     },
@@ -2575,7 +2576,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:succubus-incubus',
       path: '/actions/2/mechanics',
       condition: 'charmed',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'The fiend kisses a creature charmed by it or a willing creature.',
     },
@@ -2583,7 +2584,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:succubus-incubus',
       path: '/traits/0/mechanics',
       condition: 'charmed',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'The fiend ignores the range restriction on its telepathy when communicating with a creature it has charmed.',
     },
@@ -2591,7 +2592,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:swarm-of-bats',
       path: '/traits/0/mechanics',
       condition: 'deafened',
-      relation: 'mention',
+      relation: 'exclusion',
       sourceText: 'The swarm can’t use its blindsight while deafened.',
     },
     {
@@ -2653,7 +2654,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:thug',
       path: '/traits/0/mechanics',
       condition: 'incapacitated',
-      relation: 'advantage',
+      relation: 'gates',
       sourceText:
         'The thug has advantage on an attack roll against a creature if at least one of the thug’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     },
@@ -2669,7 +2670,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:tribal-warrior',
       path: '/traits/0/mechanics',
       condition: 'incapacitated',
-      relation: 'advantage',
+      relation: 'gates',
       sourceText:
         'The warrior has advantage on an attack roll against a creature if at least one of the warrior’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     },
@@ -2677,7 +2678,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:triceratops',
       path: '/actions/1/mechanics',
       condition: 'prone',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'Melee Weapon Attack: +9 to hit, reach 5 ft., one prone creature.',
     },
@@ -2725,7 +2726,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:vampire',
       path: '/actions/2/mechanics',
       condition: 'incapacitated',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'Melee Weapon Attack: +9 to hit, reach 5 ft., one willing creature, or a creature that is grappled by the vampire, incapacitated, or restrained.',
     },
@@ -2733,7 +2734,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:vampire',
       path: '/actions/2/mechanics',
       condition: 'restrained',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'Melee Weapon Attack: +9 to hit, reach 5 ft., one willing creature, or a creature that is grappled by the vampire, incapacitated, or restrained.',
     },
@@ -2756,7 +2757,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:vampire',
       path: '/traits/2/mechanics',
       condition: 'unconscious',
-      relation: 'mention',
+      relation: 'prevents',
       sourceText:
         'When it drops to 0 hit points outside its resting place, the vampire transforms into a cloud of mist (as in the Shapechanger trait) instead of falling unconscious, provided that it isn’t in sunlight or running water.',
     },
@@ -2788,7 +2789,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:vampire-spawn',
       path: '/actions/2/mechanics',
       condition: 'incapacitated',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'Melee Weapon Attack: +6 to hit, reach 5 ft., one willing creature, or a creature that is grappled by the vampire, incapacitated, or restrained.',
     },
@@ -2796,7 +2797,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:vampire-spawn',
       path: '/actions/2/mechanics',
       condition: 'restrained',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'Melee Weapon Attack: +6 to hit, reach 5 ft., one willing creature, or a creature that is grappled by the vampire, incapacitated, or restrained.',
     },
@@ -2828,7 +2829,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:vulture',
       path: '/traits/1/mechanics',
       condition: 'incapacitated',
-      relation: 'advantage',
+      relation: 'gates',
       sourceText:
         'The vulture has advantage on an attack roll against a creature if at least one of the vulture’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     },
@@ -2892,7 +2893,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:winter-wolf',
       path: '/traits/1/mechanics',
       condition: 'incapacitated',
-      relation: 'advantage',
+      relation: 'gates',
       sourceText:
         'The wolf has advantage on an attack roll against a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     },
@@ -2908,7 +2909,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:wolf',
       path: '/traits/1/mechanics',
       condition: 'incapacitated',
-      relation: 'advantage',
+      relation: 'gates',
       sourceText:
         'The wolf has advantage on attack rolls against a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     },
@@ -2940,7 +2941,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'feat:grappler',
       path: '/mechanics',
       condition: 'grappled',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'You can use your action to try to pin a creature grappled by you.',
     },
@@ -2980,7 +2981,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'feature:barbarian:feral-instinct',
       path: '/mechanics',
       condition: 'incapacitated',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'Additionally, if you are surprised at the beginning of combat and aren’t incapacitated, you can act normally on your first turn, but only if you enter your rage before doing anything else on that turn.',
     },
@@ -3044,7 +3045,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'feature:college-of-lore:cutting-words',
       path: '/mechanics',
       condition: 'charmed',
-      relation: 'immune',
+      relation: 'gates',
       sourceText:
         'The creature is immune if it can’t hear you or if it’s immune to being charmed.',
     },
@@ -3164,7 +3165,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'feature:ranger:feral-senses',
       path: '/mechanics',
       condition: 'blinded',
-      relation: 'mention',
+      relation: 'exclusion',
       sourceText:
         'You are also aware of the location of any invisible creature within 30 feet of you, provided that the creature isn’t hidden from you and you aren’t blinded or deafened.',
     },
@@ -3172,7 +3173,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'feature:ranger:feral-senses',
       path: '/mechanics',
       condition: 'deafened',
-      relation: 'mention',
+      relation: 'exclusion',
       sourceText:
         'You are also aware of the location of any invisible creature within 30 feet of you, provided that the creature isn’t hidden from you and you aren’t blinded or deafened.',
     },
@@ -3180,7 +3181,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'feature:ranger:feral-senses',
       path: '/mechanics',
       condition: 'invisible',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'You are also aware of the location of any invisible creature within 30 feet of you, provided that the creature isn’t hidden from you and you aren’t blinded or deafened.',
     },
@@ -3188,7 +3189,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'feature:rogue:blindsense',
       path: '/mechanics',
       condition: 'invisible',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'Starting at 14th level, if you are able to hear, you are aware of the location of any hidden or invisible creature within 10 feet of you.',
     },
@@ -3196,7 +3197,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'feature:rogue:elusive',
       path: '/mechanics',
       condition: 'incapacitated',
-      relation: 'advantage',
+      relation: 'exclusion',
       sourceText:
         'No attack roll has advantage against you while you aren’t incapacitated.',
     },
@@ -3204,7 +3205,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'feature:rogue:sneak-attack',
       path: '/mechanics',
       condition: 'incapacitated',
-      relation: 'advantage',
+      relation: 'gates',
       sourceText:
         'You don’t need advantage on the attack roll if another enemy of the target is within 5 feet of it, that enemy isn’t incapacitated, and you don’t have disadvantage on the attack roll.',
     },
@@ -3244,7 +3245,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'hazard:crawler-mucus',
       path: '/mechanics',
       condition: 'incapacitated',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'This poison must be harvested from a dead or incapacitated crawler.',
     },
@@ -3360,7 +3361,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'hazard:purple-worm-poison',
       path: '/mechanics',
       condition: 'incapacitated',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'This poison must be harvested from a dead or incapacitated purple worm.',
     },
@@ -3376,7 +3377,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'hazard:serpent-venom',
       path: '/mechanics',
       condition: 'incapacitated',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'This poison must be harvested from a dead or incapacitated giant poisonous snake.',
     },
@@ -3423,7 +3424,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'hazard:wyvern-poison',
       path: '/mechanics',
       condition: 'incapacitated',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'This poison must be harvested from a dead or incapacitated wyvern.',
     },
@@ -3439,7 +3440,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'spell:animal-shapes',
       path: '/mechanics',
       condition: 'unconscious',
-      relation: 'mention',
+      relation: 'prevents',
       sourceText:
         'As long as the excess damage doesn’t reduce the creature’s normal form to 0 hit points, it isn’t knocked unconscious.',
     },
@@ -3589,7 +3590,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'spell:contagion',
       path: '/mechanics',
       condition: 'blinded',
-      relation: 'disadvantage',
+      relation: 'applies',
       sourceText:
         'The creature has disadvantage on Wisdom checks and Wisdom saving throws and is blinded.',
     },
@@ -3676,7 +3677,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'spell:enhance-ability',
       path: '/mechanics',
       condition: 'incapacitated',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'It also doesn’t take damage from falling 20 feet or less if it isn’t incapacitated.',
     },
@@ -3722,7 +3723,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'spell:faerie-fire',
       path: '/mechanics',
       condition: 'invisible',
-      relation: 'advantage',
+      relation: 'suppresses',
       sourceText:
         'Any attack roll against an affected creature or object has advantage if the attacker can see it, and the affected creature or object can’t benefit from being invisible.',
     },
@@ -3730,7 +3731,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'spell:faithful-hound',
       path: '/mechanics',
       condition: 'invisible',
-      relation: 'applies',
+      relation: 'mention',
       sourceText:
         'The hound is invisible to all creatures except you and can’t be harmed.',
     },
@@ -3770,7 +3771,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'spell:freedom-of-movement',
       path: '/mechanics',
       condition: 'grappled',
-      relation: 'mention',
+      relation: 'removes',
       sourceText:
         'The target can also spend 5 feet of movement to automatically escape from nonmagical restraints, such as manacles or a creature that has it grappled.',
     },
@@ -3778,7 +3779,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'spell:freedom-of-movement',
       path: '/mechanics',
       condition: 'paralyzed',
-      relation: 'immune',
+      relation: 'prevents',
       sourceText:
         'For the duration, the target’s movement is unaffected by difficult terrain, and spells and other magical effects can neither reduce the target’s speed nor cause the target to be paralyzed or restrained.',
     },
@@ -3786,7 +3787,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'spell:freedom-of-movement',
       path: '/mechanics',
       condition: 'restrained',
-      relation: 'immune',
+      relation: 'prevents',
       sourceText:
         'For the duration, the target’s movement is unaffected by difficult terrain, and spells and other magical effects can neither reduce the target’s speed nor cause the target to be paralyzed or restrained.',
     },
@@ -3986,7 +3987,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       condition: 'blinded',
       relation: 'removes',
       sourceText:
-        'The condition can be blinded, deafened, paralyzed, or poisoned.',
+        'You touch a creature and can end either one disease or one condition afflicting it. The condition can be blinded, deafened, paralyzed, or poisoned.',
     },
     {
       recordKey: 'spell:lesser-restoration',
@@ -3994,7 +3995,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       condition: 'deafened',
       relation: 'removes',
       sourceText:
-        'The condition can be blinded, deafened, paralyzed, or poisoned.',
+        'You touch a creature and can end either one disease or one condition afflicting it. The condition can be blinded, deafened, paralyzed, or poisoned.',
     },
     {
       recordKey: 'spell:lesser-restoration',
@@ -4002,7 +4003,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       condition: 'paralyzed',
       relation: 'removes',
       sourceText:
-        'The condition can be blinded, deafened, paralyzed, or poisoned.',
+        'You touch a creature and can end either one disease or one condition afflicting it. The condition can be blinded, deafened, paralyzed, or poisoned.',
     },
     {
       recordKey: 'spell:lesser-restoration',
@@ -4010,7 +4011,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       condition: 'poisoned',
       relation: 'removes',
       sourceText:
-        'The condition can be blinded, deafened, paralyzed, or poisoned.',
+        'You touch a creature and can end either one disease or one condition afflicting it. The condition can be blinded, deafened, paralyzed, or poisoned.',
     },
     {
       recordKey: 'spell:magic-circle',
@@ -4032,7 +4033,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'spell:magnificent-mansion',
       path: '/mechanics',
       condition: 'invisible',
-      relation: 'applies',
+      relation: 'mention',
       sourceText: 'While closed, the portal is invisible.',
     },
     {
@@ -4126,7 +4127,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'spell:polymorph',
       path: '/mechanics',
       condition: 'unconscious',
-      relation: 'mention',
+      relation: 'prevents',
       sourceText:
         'As long as the excess damage doesn’t reduce the creature’s normal form to 0 hit points, it isn’t knocked unconscious.',
     },
@@ -4242,7 +4243,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'spell:see-invisibility',
       path: '/mechanics',
       condition: 'invisible',
-      relation: 'mention',
+      relation: 'gates',
       sourceText:
         'For the duration, you see invisible creatures and objects as if they were visible, and you can see into the Ethereal Plane.',
     },
@@ -4258,7 +4259,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'spell:shapechange',
       path: '/mechanics',
       condition: 'unconscious',
-      relation: 'mention',
+      relation: 'prevents',
       sourceText:
         'As long as the excess damage doesn’t reduce your normal form to 0 hit points, you aren’t knocked unconscious.',
     },
@@ -4274,7 +4275,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'spell:silence',
       path: '/mechanics',
       condition: 'deafened',
-      relation: 'immune',
+      relation: 'applies',
       sourceText:
         'Any creature or object entirely inside the sphere is immune to thunder damage, and creatures are deafened while entirely inside it.',
     },
@@ -4282,7 +4283,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'spell:sleep',
       path: '/mechanics',
       condition: 'charmed',
-      relation: 'immune',
+      relation: 'gates',
       sourceText:
         'Undead and creatures immune to being charmed aren’t affected by this spell.',
     },
@@ -4392,7 +4393,7 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'spell:true-polymorph',
       path: '/mechanics',
       condition: 'unconscious',
-      relation: 'mention',
+      relation: 'prevents',
       sourceText:
         'As long as the excess damage doesn’t reduce the creature’s normal form to 0 hit points, it isn’t knocked unconscious.',
     },

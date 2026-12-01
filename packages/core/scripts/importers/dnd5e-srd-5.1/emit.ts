@@ -15,6 +15,7 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type { ConditionRelationCensusRow } from '../../../src/rules/conditionRelationCensus.js';
 import { applyConditionRelationCensus } from '../../../src/rules/conditionRelationCensusCheck.js';
 import {
   assertFieldProvenanceCoverage,
@@ -1975,6 +1976,8 @@ export interface BuildPackInput {
    * unset (rows for absent records are not enforced).
    */
   readonly requireCompleteConditionCensus?: true;
+  /** Test hook; production builds resolve against the committed census. */
+  readonly conditionRelationCensus?: readonly ConditionRelationCensusRow[];
 }
 
 export function buildPack(input: BuildPackInput): RulesPack {
@@ -2199,7 +2202,7 @@ export function buildPackWithFieldProvenance(input: BuildPackInput): BuiltPack {
   // and prove pack == census (fail closed; eshyra-rv4f). Runs on the final
   // record prose so each row's sourceText is checked against what ships.
   records = [
-    ...applyConditionRelationCensus(records, undefined, {
+    ...applyConditionRelationCensus(records, input.conditionRelationCensus, {
       requireCompleteCensus: input.requireCompleteConditionCensus === true,
     }),
   ];

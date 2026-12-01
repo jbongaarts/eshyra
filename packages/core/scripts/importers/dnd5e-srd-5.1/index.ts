@@ -42,6 +42,7 @@
 
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import type { ConditionRelationCensusRow } from '../../../src/rules/conditionRelationCensus.js';
 import { excludeActionOwnedRuleDuplicates } from './actionOwnedRuleDedup.js';
 import {
   enrichProvenanceFromContentSpans,
@@ -55,6 +56,7 @@ import {
 } from './emit.js';
 import { enrichProvenanceFromRegionLedger } from './enrichProvenance.js';
 import { extractPdfText } from './extract.js';
+import { FOUNDATION1_SOURCE_HASH } from './foundation1SourceObligations.js';
 import { parseActions } from './parseActions.js';
 import { parseAncestries } from './parseAncestries.js';
 import { parseBackgrounds } from './parseBackgrounds.js';
@@ -2090,6 +2092,11 @@ export interface RunImporterInput {
    */
   readonly validateCrossReferences?: boolean;
   /**
+   * Test hook: the condition-relation census to resolve against instead of the
+   * committed one. Production imports never set it.
+   */
+  readonly conditionRelationCensus?: readonly ConditionRelationCensusRow[];
+  /**
    * Explicit ignore-reason codes allowed to cover inventory items classified
    * as stat blocks. The real importer supplies none; reduced typography
    * fixtures may name a narrow synthetic exception.
@@ -3591,9 +3598,16 @@ export async function runImporter(
     ancestries,
     backgrounds,
     sourceHash,
-    ...(input.validateCrossReferences === true
+    // Reverse census parity (every row has an emitted leaf) holds whenever the
+    // source is the complete vendored PDF, whichever optional gates the caller
+    // switched on; only genuinely reduced fixture PDFs may omit rows.
+    ...(input.validateCrossReferences === true ||
+    sourceHash === FOUNDATION1_SOURCE_HASH
       ? { requireCompleteConditionCensus: true as const }
       : {}),
+    ...(input.conditionRelationCensus === undefined
+      ? {}
+      : { conditionRelationCensus: input.conditionRelationCensus }),
     ...(input.allowSyntheticSpellSourceBindings === true
       ? { allowSyntheticSpellSourceBindings: true as const }
       : {}),
