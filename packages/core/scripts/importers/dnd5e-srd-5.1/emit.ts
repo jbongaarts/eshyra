@@ -15,7 +15,11 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyConditionRelationCensus } from '../../../src/rules/conditionRelationCensusCheck.js';
+import {
+  applyConditionRelationCensus,
+  ConditionProseWitness,
+  witnessConditionProse,
+} from '../../../src/rules/conditionRelationCensusCheck.js';
 import {
   assertFieldProvenanceCoverage,
   buildFieldProvenanceManifest,
@@ -326,6 +330,8 @@ export interface SpellExtractionsToRecordsOptions {
    * `provenance.fieldLocators['/classes']` (eshyra-o9bd.19.2.2.3).
    */
   readonly classListPages?: ReadonlyMap<string, readonly number[]>;
+  /** Receives the exact prose each spell's mechanics were derived from. */
+  readonly proseWitness?: ConditionProseWitness;
 }
 
 export function spellExtractionsToRecords(
@@ -336,6 +342,12 @@ export function spellExtractionsToRecords(
   const out: RulesRecord[] = spells.map((spell) => {
     const classList = classes.get(spell.name) ?? [];
     const data = buildSpellData(spell, classList, options);
+    // The spell mechanics read description + higherLevels (deriveSpellMechanics).
+    options.proseWitness?.record(
+      spellKey(spell.name),
+      '/mechanics',
+      `${spell.description} ${spell.higherLevels ?? ''}`,
+    );
     const classListPages = options.classListPages?.get(spell.name);
     const fieldLocators =
       classList.length > 0 &&
@@ -1010,20 +1022,23 @@ export function subclassExtractionsToRecords(
 function buildFeatureData(
   feature: FeatureExtraction,
   resolveSpellGrant?: SpellGrantResolver,
+  proseWitness?: ConditionProseWitness,
 ): Record<string, unknown> {
   const source =
     feature.grantorKind === 'class'
       ? classKey(feature.grantorName)
       : subclassKey(feature.grantorName);
-  const mechanics = deriveFeatureMechanics(
-    reconstructFeatureText(feature.description, feature.sections),
-    resolveSpellGrant,
-    {
-      level: feature.level,
-      resolveFeatureKey: (name) =>
-        `feature:${slug(feature.grantorName)}:${slug(name)}`,
-    },
+  const body = reconstructFeatureText(feature.description, feature.sections);
+  proseWitness?.record(
+    `feature:${slug(feature.grantorName)}:${slug(feature.name)}`,
+    '/mechanics',
+    body,
   );
+  const mechanics = deriveFeatureMechanics(body, resolveSpellGrant, {
+    level: feature.level,
+    resolveFeatureKey: (name) =>
+      `feature:${slug(feature.grantorName)}:${slug(name)}`,
+  });
   return {
     source,
     level: feature.level,
@@ -1066,6 +1081,7 @@ function optionSourceLabelsByFeatureKey(
 export function featureExtractionsToRecords(
   features: readonly FeatureExtraction[],
   resolveSpellGrant?: SpellGrantResolver,
+  proseWitness?: ConditionProseWitness,
 ): RulesRecord[] {
   const out: RulesRecord[] = features.map((feature) => {
     const record: RulesRecord = {
@@ -1073,7 +1089,7 @@ export function featureExtractionsToRecords(
       kind: 'feature',
       key: `feature:${slug(feature.grantorName)}:${slug(feature.name)}`,
       name: feature.name,
-      data: buildFeatureData(feature, resolveSpellGrant),
+      data: buildFeatureData(feature, resolveSpellGrant, proseWitness),
       source: sourceLabelFor(feature.sourcePage),
       license: SRD_5_1_LICENSE,
       provenance: provenanceFor(feature.sourcePage),
@@ -1231,6 +1247,7 @@ function printedTrapVariants(
 export function trapExtractionsToRecords(
   traps: readonly TrapExtraction[],
   resolveSpell?: SpellGrantResolver,
+  proseWitness?: ConditionProseWitness,
 ): RulesRecord[] {
   // Trap mechanics = the shared hazard projection plus every printed non-save
   // DC (ability checks and dispel-magic DCs; eshyra-o9bd.19.4.4.1).
@@ -1276,11 +1293,9 @@ export function trapExtractionsToRecords(
     } else {
       // The sphere's optional enchantment is an unnamed printed addition with
       // its own dispel DC: it lives on `data.versions`, not at record level.
-      const mechanics = trapMechanics(
-        trap,
-        key,
-        sphere?.recordText ?? trap.description,
-      );
+      const rootText = sphere?.recordText ?? trap.description;
+      proseWitness?.record(key, '/mechanics', rootText);
+      const mechanics = trapMechanics(trap, key, rootText);
       if (Object.keys(mechanics).length > 0) {
         data.mechanics = mechanics;
       }
@@ -2006,10 +2021,15 @@ export function buildPackWithFieldProvenance(input: BuildPackInput): BuiltPack {
   // background mechanics projections only keep a captured spell name when it
   // resolves to a real emitted spell, never raw regex residue.
   const resolveSpellGrant = buildSpellGrantResolver(input.spells);
+  // Side map of the exact prose each producer read when it derived a
+  // `mechanics.conditions` array; the census quote check validates against it
+  // rather than a reconstruction from the final record (eshyra-rv4f.7, S4).
+  const proseWitness = new ConditionProseWitness();
   const baseSpellRecords = spellExtractionsToRecords(
     input.spells,
     classByName,
     {
+      proseWitness,
       ...(input.allowSyntheticSpellSourceBindings === true
         ? { allowSyntheticSourceBindings: true as const }
         : {}),
@@ -2029,6 +2049,7 @@ export function buildPackWithFieldProvenance(input: BuildPackInput): BuiltPack {
   const featureRecords = featureExtractionsToRecords(
     input.features ?? [],
     resolveSpellGrant,
+    proseWitness,
   );
   const conditionRecords = conditionExtractionsToRecords(input.conditions);
   const featRecords = featExtractionsToRecords(
@@ -2042,7 +2063,11 @@ export function buildPackWithFieldProvenance(input: BuildPackInput): BuiltPack {
   // and poisons additionally carry `poisonType` / `price`.
   const hazardRecords = [
     ...hazardExtractionsToRecords(input.hazards ?? []),
-    ...trapExtractionsToRecords(input.traps ?? [], resolveSpellGrant),
+    ...trapExtractionsToRecords(
+      input.traps ?? [],
+      resolveSpellGrant,
+      proseWitness,
+    ),
     ...diseaseExtractionsToRecords(input.diseases ?? []),
     ...poisonExtractionsToRecords(input.poisons ?? []),
   ];
@@ -2131,31 +2156,36 @@ export function buildPackWithFieldProvenance(input: BuildPackInput): BuiltPack {
   const featureRecordsWithChoices = scopeOptionFeatureMechanics(
     featureRecordsWithChoicesUnscoped,
     resolveSpellGrant,
+    proseWitness,
   );
   // Remove embedded-table linearizations the prose joiners absorbed into owner
   // descriptions/text, leaving the structured `table:*` records as the sole
   // representation (eshyra-3anh). The assertion fails the build closed if any
   // captured table span still appears in prose.
+  const producerRecords = [
+    ...spellRecords,
+    ...creatureRecords,
+    ...enriched.classRecords,
+    ...enriched.subclassRecords,
+    ...featureRecordsWithChoices,
+    ...conditionRecords,
+    ...featRecords,
+    ...hazardRecords,
+    ...actionRecords,
+    ...ruleRecords,
+    ...tableRecords,
+    ...equipmentRecords,
+    ...magicItemRecords,
+    ...statBlockRecords,
+    ...ancestryRecords,
+    ...backgroundRecords,
+  ];
+  // Snapshot the prose of every condition site no producer witnessed
+  // explicitly, before the splice below rewrites record prose.
+  witnessConditionProse(producerRecords, proseWitness);
   const { records: stripped, splices: proseSplices } =
     stripEmbeddedTableProseReporting({
-      records: [
-        ...spellRecords,
-        ...creatureRecords,
-        ...enriched.classRecords,
-        ...enriched.subclassRecords,
-        ...featureRecordsWithChoices,
-        ...conditionRecords,
-        ...featRecords,
-        ...hazardRecords,
-        ...actionRecords,
-        ...ruleRecords,
-        ...tableRecords,
-        ...equipmentRecords,
-        ...magicItemRecords,
-        ...statBlockRecords,
-        ...ancestryRecords,
-        ...backgroundRecords,
-      ],
+      records: producerRecords,
       tables: input.tables ?? [],
     });
   const fieldProvenanceManifest = fieldProvenanceManifestWith(
@@ -2205,6 +2235,7 @@ export function buildPackWithFieldProvenance(input: BuildPackInput): BuiltPack {
     // to the reviewed authority (eshyra-rv4f.5, S7). Strictness follows the
     // source digest as well as the caller's flag.
     ...applyConditionRelationCensus(records, undefined, {
+      proseWitness,
       requireCompleteCensus:
         input.requireCompleteConditionCensus === true ||
         input.sourceHash === FOUNDATION1_SOURCE_HASH,

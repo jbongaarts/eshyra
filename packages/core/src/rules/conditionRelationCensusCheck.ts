@@ -13,6 +13,7 @@
 import {
   CONDITION_RELATION_CENSUS,
   type ConditionRelationCensusRow,
+  deepFreeze,
 } from './conditionRelationCensus.js';
 import {
   CONDITION_RELATION_VALUES,
@@ -103,6 +104,60 @@ export interface ConditionSite {
    * `ownerProse`), and nothing else.
    */
   readonly prose: string;
+  /**
+   * True when a producer witness was supplied but holds no prose for this
+   * site: nothing vouches for what the producer read, so the leaf fails closed.
+   */
+  readonly unwitnessed?: true;
+}
+
+/**
+ * The exact prose each producer read when it derived a `mechanics.conditions`
+ * array, recorded at the moment of derivation and handed to the census
+ * application. The importer validates quotes against this side map, never
+ * against a reconstruction from final data, so later rewriting of the record
+ * (option re-identification, table-span splices, dropped optional fields)
+ * cannot widen or narrow the admitted span (eshyra-rv4f.7, S4). The committed
+ * pack audit has no producer to ask and keeps reconstructing via `ownerProse`.
+ */
+export class ConditionProseWitness {
+  readonly #prose = new Map<string, string>();
+
+  private static id(recordKey: string, path: string): string {
+    return `${recordKey}\u0000${path}`;
+  }
+
+  /** Record the prose a producer read; a later producer pass supersedes. */
+  record(recordKey: string, path: string, prose: string): void {
+    this.#prose.set(ConditionProseWitness.id(recordKey, path), prose);
+  }
+
+  /** Record only when no producer already did (generic pre-transform snapshot). */
+  recordIfAbsent(recordKey: string, path: string, prose: string): void {
+    const id = ConditionProseWitness.id(recordKey, path);
+    if (!this.#prose.has(id)) this.#prose.set(id, prose);
+  }
+
+  get(recordKey: string, path: string): string | undefined {
+    return this.#prose.get(ConditionProseWitness.id(recordKey, path));
+  }
+}
+
+/**
+ * Snapshot, for every condition site of `records` a producer did not already
+ * witness explicitly, the prose it carries right now. Called on the producers'
+ * raw output, before any later transformation (embedded-table stripping,
+ * linking, projections) rewrites record prose.
+ */
+export function witnessConditionProse(
+  records: readonly RulesRecord[],
+  witness: ConditionProseWitness,
+): void {
+  for (const record of records) {
+    for (const site of conditionSites(record.data, record.kind, record.key)) {
+      witness.recordIfAbsent(record.key, site.path, site.prose);
+    }
+  }
 }
 
 function pointerSegment(key: string): string {
@@ -247,6 +302,7 @@ export function conditionSites(
   data: unknown,
   recordKind: string,
   recordKey = '',
+  witness?: ConditionProseWitness,
 ): readonly ConditionSite[] {
   const sites: ConditionSite[] = [];
   const visit = (node: unknown, pointer: string): void => {
@@ -265,11 +321,22 @@ export function conditionSites(
       !Array.isArray(mechanics) &&
       Array.isArray((mechanics as Record<string, unknown>).conditions)
     ) {
-      sites.push({
-        path: `${pointer}/mechanics`,
-        mechanics: mechanics as Record<string, unknown>,
-        prose: ownerProse(obj, pointer !== '', recordKind, recordKey),
-      });
+      const path = `${pointer}/mechanics`;
+      const mechanicsObject = mechanics as Record<string, unknown>;
+      if (witness === undefined) {
+        sites.push({
+          path,
+          mechanics: mechanicsObject,
+          prose: ownerProse(obj, pointer !== '', recordKind, recordKey),
+        });
+      } else {
+        const witnessed = witness.get(recordKey, path);
+        sites.push(
+          witnessed === undefined
+            ? { path, mechanics: mechanicsObject, prose: '', unwitnessed: true }
+            : { path, mechanics: mechanicsObject, prose: witnessed },
+        );
+      }
     }
     for (const [key, value] of Object.entries(obj)) {
       if (key !== 'mechanics')
@@ -280,23 +347,30 @@ export function conditionSites(
   return sites;
 }
 
-/** Census rows grouped by record key, then looked up by (path, condition). */
+/**
+ * Census rows grouped by record key, then looked up by (path, condition). The
+ * index keeps deep-frozen private copies of its rows and returns only frozen
+ * data, so no caller can alias or mutate the authority a build and the audit
+ * both consult (eshyra-rv4f.7, S7).
+ */
 export class ConditionCensusIndex {
-  private readonly byRecord = new Map<
+  readonly #byRecord = new Map<
     string,
     Map<string, ConditionRelationCensusRow>
   >();
 
   constructor(rows: readonly ConditionRelationCensusRow[]) {
     validateConditionRelationCensus(rows);
-    for (const row of rows) {
-      let bucket = this.byRecord.get(row.recordKey);
+    for (const source of rows) {
+      const row = deepFreeze(structuredClone(source));
+      let bucket = this.#byRecord.get(row.recordKey);
       if (bucket === undefined) {
         bucket = new Map();
-        this.byRecord.set(row.recordKey, bucket);
+        this.#byRecord.set(row.recordKey, bucket);
       }
       bucket.set(`${row.path}\u0000${row.condition}`, row);
     }
+    Object.freeze(this);
   }
 
   row(
@@ -304,15 +378,15 @@ export class ConditionCensusIndex {
     path: string,
     condition: string,
   ): ConditionRelationCensusRow | undefined {
-    return this.byRecord.get(recordKey)?.get(`${path}\u0000${condition}`);
+    return this.#byRecord.get(recordKey)?.get(`${path}\u0000${condition}`);
   }
 
   rowsFor(recordKey: string): readonly ConditionRelationCensusRow[] {
-    return [...(this.byRecord.get(recordKey)?.values() ?? [])];
+    return Object.freeze([...(this.#byRecord.get(recordKey)?.values() ?? [])]);
   }
 
   recordKeys(): readonly string[] {
-    return [...this.byRecord.keys()];
+    return Object.freeze([...this.#byRecord.keys()]);
   }
 }
 
@@ -329,7 +403,8 @@ export type ConditionCensusProblemCode =
   | 'relation-mismatch'
   | 'quote-not-verbatim'
   | 'row-without-leaf'
-  | 'duplicate-leaf';
+  | 'duplicate-leaf'
+  | 'prose-not-witnessed';
 
 export interface ConditionCensusProblem {
   readonly code: ConditionCensusProblemCode;
@@ -349,11 +424,19 @@ export interface ConditionCensusProblem {
 export function checkRecordAgainstCensus(
   record: RulesRecord,
   index: ConditionCensusIndex,
-  options: { readonly requireEveryRowEmitted?: boolean } = {},
+  options: {
+    readonly requireEveryRowEmitted?: boolean;
+    readonly proseWitness?: ConditionProseWitness;
+  } = {},
 ): readonly ConditionCensusProblem[] {
   const problems: ConditionCensusProblem[] = [];
   const emitted = new Set<string>();
-  for (const site of conditionSites(record.data, record.kind, record.key)) {
+  for (const site of conditionSites(
+    record.data,
+    record.kind,
+    record.key,
+    options.proseWitness,
+  )) {
     for (const entry of site.mechanics.conditions as unknown[]) {
       if (typeof entry !== 'object' || entry === null) continue;
       const { condition, relation } = entry as Record<string, unknown>;
@@ -387,7 +470,14 @@ export function checkRecordAgainstCensus(
           detail: `${site.path}.conditions has ${condition} relation ${JSON.stringify(relation)} but the census row says "${row.relation}"`,
         });
       }
-      if (!site.prose.includes(row.sourceText)) {
+      if (site.unwitnessed === true) {
+        problems.push({
+          code: 'prose-not-witnessed',
+          path: site.path,
+          condition,
+          detail: `${site.path}.conditions ${condition} has no producer-recorded prose to validate the census quote against`,
+        });
+      } else if (!site.prose.includes(row.sourceText)) {
         problems.push({
           code: 'quote-not-verbatim',
           path: site.path,
@@ -433,6 +523,12 @@ export interface ApplyConditionCensusOptions {
    * row and a verbatim quote) are enforced, not row coverage.
    */
   readonly requireCompleteCensus?: boolean;
+  /**
+   * The prose each producer actually read (see `ConditionProseWitness`). When
+   * given, quotes are validated against it and a site with no witnessed prose
+   * fails closed; when absent the prose is reconstructed from the record.
+   */
+  readonly proseWitness?: ConditionProseWitness;
 }
 
 /**
@@ -473,6 +569,9 @@ export function applyConditionRelationCensus(
     const next: RulesRecord = { ...record, data };
     for (const problem of checkRecordAgainstCensus(next, index, {
       requireEveryRowEmitted: options.requireCompleteCensus === true,
+      ...(options.proseWitness === undefined
+        ? {}
+        : { proseWitness: options.proseWitness }),
     })) {
       problems.push(`${record.key}: ${problem.detail}`);
     }

@@ -23,6 +23,7 @@
 
 import { SRD_5_1_SKILLS } from '../../../src/character/srdCreationChoices.js';
 import {
+  type ConditionProseWitness,
   featureOptionTexts,
   stripFeatureOptionText,
 } from '../../../src/rules/conditionRelationCensusCheck.js';
@@ -1907,6 +1908,7 @@ const OPTION_SCOPED_MECHANICS_KEYS = [
 export function scopeOptionFeatureMechanics(
   records: readonly RulesRecord[],
   resolveSpellGrant: SpellGrantResolver | undefined,
+  proseWitness?: ConditionProseWitness,
 ): RulesRecord[] {
   return records.map((record) => {
     if (record.kind !== 'feature') return record;
@@ -1930,6 +1932,10 @@ export function scopeOptionFeatureMechanics(
     }
     const body = stripFeatureOptionText(description, optionTexts);
     const rederived = deriveFeatureMechanics(body, resolveSpellGrant);
+    // The body is the exact prose this pass derived the parent's conditions
+    // from; the census quote is validated against it, not against the
+    // option-rewritten choices below (eshyra-rv4f.7, S4).
+    proseWitness?.record(record.key, '/mechanics', body);
     const previous = isRecordValue(data.mechanics) ? data.mechanics : {};
     const parentGrants = Array.isArray(previous.spellGrants)
       ? (previous.spellGrants as { spell: string }[])

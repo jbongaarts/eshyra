@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { scopeOptionFeatureMechanics } from '../scripts/importers/dnd5e-srd-5.1/deriveFeatureChoices.js';
 import {
   featureExtractionsToRecords,
+  spellExtractionsToRecords,
   trapExtractionsToRecords,
 } from '../scripts/importers/dnd5e-srd-5.1/emit.js';
 import {
@@ -13,11 +14,13 @@ import { CONDITION_RELATION_CENSUS } from '../src/rules/conditionRelationCensus.
 import {
   applyConditionRelationCensus,
   ConditionCensusIndex,
+  ConditionProseWitness,
   censusRecordsMissingFrom,
   checkRecordAgainstCensus,
   conditionCensusIndex,
   conditionSites,
   validateConditionRelationCensus,
+  witnessConditionProse,
 } from '../src/rules/conditionRelationCensusCheck.js';
 import type { RulesRecord } from '../src/rules/types.js';
 
@@ -848,5 +851,250 @@ describe('condition-relation census: quote scope is the prose each real producer
     };
     expect(charmed(recordSentence)).toEqual([]);
     expect(charmed(versionClause)).toEqual(['quote-not-verbatim']);
+  });
+});
+
+describe('condition-relation census: quotes bind to the producer-recorded prose (S4)', () => {
+  // Resolve with the witness the real producers filled; returns the failure
+  // class so each case reads as admitted / rejected.
+  const resolve = (
+    records: RulesRecord[],
+    witness: ConditionProseWitness | undefined,
+    recordKey: string,
+    sourceText: string,
+    condition = 'unconscious',
+  ): string => {
+    try {
+      applyConditionRelationCensus(
+        records,
+        [row({ recordKey, condition, relation: 'exclusion', sourceText })],
+        witness === undefined ? {} : { proseWitness: witness },
+      );
+      return 'admitted';
+    } catch (error) {
+      const message = String(error);
+      if (/not a verbatim substring/.test(message)) return 'quote-not-verbatim';
+      if (/no producer-recorded prose/.test(message)) return 'not-witnessed';
+      return message;
+    }
+  };
+
+  it('duplicate option ids: the quote is validated against what scoping read, not the rewritten choices', () => {
+    const parent = 'Rage ends if you fall unconscious.';
+    const optionOne = 'Option one: stay calm.';
+    const optionTwo = 'Option two: you may fall unconscious.';
+    const feature = {
+      systemId: 'dnd5e-srd',
+      kind: 'feature',
+      key: 'feature:barbarian:dup-rage',
+      name: 'Dup Rage',
+      data: {
+        description: `${parent} ${optionOne} ${optionTwo}`,
+        choices: [
+          { id: 'a', options: [{ id: 'same', text: optionOne }] },
+          { id: 'b', options: [{ id: 'same', text: optionTwo }] },
+        ],
+      },
+    } as never;
+    const witness = new ConditionProseWitness();
+    const [scoped] = scopeOptionFeatureMechanics([feature], undefined, witness);
+    // Control: scoping replaced the second option's text with the first.
+    const texts = (
+      scoped.data as { choices: { options: { text: string }[] }[] }
+    ).choices.map((c) => c.options[0].text);
+    expect(texts).toEqual([optionOne, optionOne]);
+    // Reconstructing from the rewritten data wrongly admits the stripped text.
+    expect(resolve([scoped], undefined, scoped.key, optionTwo)).toBe(
+      'admitted',
+    );
+    // The producer-recorded prose does not.
+    expect(resolve([scoped], witness, scoped.key, optionTwo)).toBe(
+      'quote-not-verbatim',
+    );
+    expect(resolve([scoped], witness, scoped.key, parent)).toBe('admitted');
+  });
+
+  it('post-derivation prose rewrite (table splice): a quote formed only by the rewrite is rejected', () => {
+    const witness = new ConditionProseWitness();
+    const [spell] = spellExtractionsToRecords(
+      [
+        {
+          name: 'Scry Test',
+          level: 5,
+          school: 'divination',
+          castingTime: '10 minutes',
+          range: 'Self',
+          duration: '1 minute',
+          components: ['V'],
+          sourcePage: 1,
+          description:
+            'The target falls unconscious. Roll on the table. Another sentence.',
+        } as never,
+      ],
+      new Map(),
+      { proseWitness: witness },
+    );
+    const spliced = 'The target falls unconscious. Another sentence.';
+    const rewritten = {
+      ...spell,
+      data: {
+        ...(spell.data as object),
+        description: 'Prefix. The target falls unconscious. Another sentence.',
+      },
+    } as RulesRecord;
+    // Producer-read prose is admitted; the spliced join is not, though it is
+    // the record's final text and reconstruction would accept it.
+    expect(
+      resolve([rewritten], witness, spell.key, 'The target falls unconscious.'),
+    ).toBe('admitted');
+    expect(resolve([rewritten], undefined, spell.key, spliced)).toBe(
+      'admitted',
+    );
+    expect(resolve([rewritten], witness, spell.key, spliced)).toBe(
+      'quote-not-verbatim',
+    );
+  });
+
+  it('Sphere without its optional versions field: the version span stays excluded', () => {
+    const real = loadRulesPackFromDirectory(PACK_DIR).records.find(
+      (r) => r.key === 'hazard:sphere-of-annihilation',
+    ) as RulesRecord;
+    const description = (real.data as { description: string }).description;
+    const recordSentence = 'The stone face is charmed.';
+    const versionClause = 'crawl inside its mouth while charmed';
+    const witness = new ConditionProseWitness();
+    const [record] = trapExtractionsToRecords(
+      [
+        {
+          name: 'Sphere of Annihilation',
+          trapType: 'magic',
+          sourcePage: 1,
+          description: `${recordSentence} ${description.replace('crawl inside its mouth', versionClause)}`,
+        } as never,
+      ],
+      (name) => `spell:${name.replace(/[^a-z]+/g, '-')}`,
+      witness,
+    );
+    const { versions: _dropped, ...data } = record.data as Record<
+      string,
+      unknown
+    >;
+    const withoutVersions = { ...record, data } as RulesRecord;
+    const charmed = (sourceText: string, w?: ConditionProseWitness): string =>
+      resolve([withoutVersions], w, record.key, sourceText, 'charmed');
+    // Reconstruction loses the slice once `versions` is gone.
+    expect(charmed(versionClause)).toBe('admitted');
+    expect(charmed(versionClause, witness)).toBe('quote-not-verbatim');
+    expect(charmed(recordSentence, witness)).toBe('admitted');
+  });
+
+  it('a site with no producer-recorded prose fails closed once a witness is supplied', () => {
+    const record = fixture('The target is charmed.', [
+      { condition: 'charmed' },
+    ]);
+    const witness = new ConditionProseWitness();
+    expect(
+      resolve(
+        [record],
+        witness,
+        'spell:test',
+        'The target is charmed.',
+        'charmed',
+      ),
+    ).toBe('not-witnessed');
+    // A generic pre-transform snapshot fills the gap but never overrides a
+    // producer's explicit record.
+    witness.record('spell:test', '/mechanics', 'Producer prose is charmed.');
+    witnessConditionProse([record], witness);
+    expect(witness.get('spell:test', '/mechanics')).toBe(
+      'Producer prose is charmed.',
+    );
+    const other = new ConditionProseWitness();
+    witnessConditionProse([record], other);
+    expect(
+      resolve(
+        [record],
+        other,
+        'spell:test',
+        'The target is charmed.',
+        'charmed',
+      ),
+    ).toBe('admitted');
+  });
+});
+
+describe('condition-relation census: canonical authority exposes no writable aliases (S7)', () => {
+  const isDeepFrozen = (value: unknown): boolean =>
+    typeof value !== 'object' ||
+    value === null ||
+    (Object.isFrozen(value) &&
+      Object.values(value).every((child) => isDeepFrozen(child)));
+
+  it('the exported array, every row and the index are frozen, and mutation throws', () => {
+    expect(isDeepFrozen(CONDITION_RELATION_CENSUS)).toBe(true);
+    const dodge = CONDITION_RELATION_CENSUS.findIndex(
+      (r) => r.recordKey === 'action:dodge',
+    );
+    const mutable = CONDITION_RELATION_CENSUS as unknown as Record<
+      string,
+      unknown
+    >[];
+    expect(() => {
+      mutable[dodge] = { ...mutable[dodge], relation: 'applies' };
+    }).toThrow(TypeError);
+    expect(() => {
+      mutable[dodge].relation = 'applies';
+    }).toThrow(TypeError);
+    expect(() => mutable.push({})).toThrow(TypeError);
+    const index = conditionCensusIndex();
+    const found = index.row('action:dodge', '/mechanics', 'incapacitated');
+    expect(isDeepFrozen(found)).toBe(true);
+    expect(() => {
+      (found as unknown as Record<string, unknown>).relation = 'applies';
+    }).toThrow(TypeError);
+    expect(() => (index.rowsFor('action:dodge') as unknown[]).push({})).toThrow(
+      TypeError,
+    );
+    expect(() => (index.recordKeys() as string[]).push('x')).toThrow(TypeError);
+    expect(() => {
+      (index as unknown as Record<string, unknown>).extra = 1;
+    }).toThrow(TypeError);
+  });
+
+  it('mutation attempts cannot change a genuine resolution', () => {
+    const index = conditionCensusIndex();
+    const found = index.row('action:dodge', '/mechanics', 'incapacitated');
+    for (const attempt of [
+      () => {
+        (found as unknown as Record<string, unknown>).relation = 'applies';
+      },
+      () => {
+        (CONDITION_RELATION_CENSUS as unknown as unknown[])[0] = {};
+      },
+    ]) {
+      try {
+        attempt();
+      } catch {
+        // frozen: expected
+      }
+    }
+    expect(
+      conditionCensusIndex().row('action:dodge', '/mechanics', 'incapacitated')
+        ?.relation,
+    ).toBe('exclusion');
+    expect(
+      auditSrdStructure(loadRulesPackFromDirectory(PACK_DIR)).filter(
+        (f) => f.category === 'condition-relation-safety',
+      ),
+    ).toEqual([]);
+  });
+
+  it('an index built from caller rows keeps private copies', () => {
+    const rows = [row()];
+    const index = new ConditionCensusIndex(rows);
+    (rows[0] as { relation: string }).relation = 'exclusion';
+    expect(index.row('spell:test', '/mechanics', 'charmed')?.relation).toBe(
+      'applies',
+    );
   });
 });

@@ -4442,3 +4442,18 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
         'Reverting takes 1 minute, during which time a creature is incapacitated and can’t move.',
     },
   ];
+
+/** Recursively `Object.freeze` a plain value tree (idempotent). */
+export function deepFreeze<T>(value: T): T {
+  if (typeof value === 'object' && value !== null && !Object.isFrozen(value)) {
+    for (const child of Object.values(value)) deepFreeze(child);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+// The canonical authority is deep-frozen at module load: the array, every row
+// and every nested value reject mutation at runtime (strict-mode ESM throws),
+// so no importer or audit consumer can alter what a genuine build resolves
+// against (eshyra-rv4f.7, S7).
+deepFreeze(CONDITION_RELATION_CENSUS);

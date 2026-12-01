@@ -109,14 +109,16 @@ describe('full import: bound to the committed census authority', () => {
     expect(existsSync(join(dir, 'records.json'))).toBe(true);
   }, 120_000);
 
-  it('fails on a stale row in the actual authority, with no optional gates set', async () => {
+  it('fails on a stale row in the actual authority on the vendored digest alone (no validateCrossReferences, no census flag)', async () => {
     injected.staleRow = true;
     const dir = outDir();
+    // Strictness here can only come from the vendored source digest: the
+    // independent `validateCrossReferences` trigger is deliberately omitted, so
+    // removing the digest branches in index.ts/emit.ts makes this test fail.
     await expect(
       runImporter({
         ...fullOptions,
         outDir: dir,
-        validateCrossReferences: true,
       }),
     ).rejects.toThrow(
       /zz:test: census rows exist but the record was not emitted/,
