@@ -13,7 +13,6 @@ import type {
   ModelMessage,
   ModelStopReason,
   ModelToolCall,
-  ModelToolResult,
   ModelUsage,
 } from './client.js';
 import {
@@ -35,7 +34,12 @@ export const OPENAI_NATIVE_ADAPTER_CAPABILITIES: ModelAdapterCapabilities = {
   gameplayCapable: true,
 };
 
-const CHAT_COMPLETIONS_URL = 'https://api.openai.com/v1/chat/completions';
+/**
+ * OpenAI Responses endpoint. OpenAI's GPT-6.2 guide states that tool calling
+ * requires the Responses API even though those models also serve Chat
+ * Completions, so the gameplay adapter must use Responses (eshyra-jn4t).
+ */
+const RESPONSES_URL = 'https://api.openai.com/v1/responses';
 const MAX_OUTPUT_TOKENS = 8192;
 
 /** Explicit OpenAI API authentication supplied by the config layer. */
@@ -55,43 +59,49 @@ export interface OpenAiNativeDebugOptions {
   readonly authMode?: string;
 }
 
+/**
+ * Responses-API function tool. `strict` is pinned to `false`: Responses
+ * defaults it to `true`, which demands every property be `required` and would
+ * reject Eshyra's optional tool parameters.
+ */
 interface OpenAiFunctionTool {
   type: 'function';
-  function: {
-    name: string;
-    description: string;
-    parameters: ModelToolDefinition['inputSchema'];
-  };
+  name: string;
+  description: string;
+  parameters: ModelToolDefinition['inputSchema'];
+  strict: false;
 }
 
-interface OpenAiToolCall {
-  id: string;
-  type: 'function';
-  function: { name: string; arguments: string };
-}
+/** Responses-API input item (only the shapes this adapter emits). */
+type OpenAiInputItem =
+  | { type: 'message'; role: 'user' | 'assistant'; content: string }
+  | { type: 'function_call'; call_id: string; name: string; arguments: string }
+  | { type: 'function_call_output'; call_id: string; output: string };
 
-type OpenAiMessage =
-  | { role: 'developer' | 'user'; content: string }
+/** Responses-API output item (only the shapes this adapter reads). */
+type OpenAiOutputItem =
   | {
-      role: 'assistant';
-      content: string | null;
-      tool_calls?: OpenAiToolCall[];
+      type: 'message';
+      content?: Array<{ type?: string; text?: string }>;
     }
-  | { role: 'tool'; tool_call_id: string; content: string };
+  | {
+      type: 'function_call';
+      call_id: string;
+      name: string;
+      arguments: string;
+    }
+  | { type: string };
 
-interface OpenAiChatCompletion {
+interface OpenAiResponse {
   id: string;
-  choices: Array<{
-    message: {
-      content?: string | Array<{ type?: string; text?: string }> | null;
-      tool_calls?: OpenAiToolCall[] | null;
-    };
-    finish_reason?: string | null;
-  }>;
+  status?: string;
+  error?: { message?: unknown } | null;
+  incomplete_details?: { reason?: string } | null;
+  output?: OpenAiOutputItem[];
   usage?: {
-    prompt_tokens?: number;
-    completion_tokens?: number;
-    prompt_tokens_details?: { cached_tokens?: number };
+    input_tokens?: number;
+    output_tokens?: number;
+    input_tokens_details?: { cached_tokens?: number };
   };
 }
 
@@ -100,66 +110,76 @@ function toNativeTools(
 ): OpenAiFunctionTool[] {
   return (defs ?? []).map((def) => ({
     type: 'function',
-    function: {
-      name: def.name,
-      description: def.description,
-      parameters: def.inputSchema,
-    },
+    name: def.name,
+    description: def.description,
+    parameters: def.inputSchema,
+    strict: false,
   }));
 }
 
-function toResultPayload(result: ModelToolResult['result']): unknown {
-  return toToolResultPayload(result);
-}
-
-function toNativeMessages(message: ModelMessage): OpenAiMessage[] {
+/**
+ * Render one provider-neutral message as Responses input items. The function
+ * call's `call_id` is the identity its later `function_call_output` must echo.
+ */
+function toInputItems(message: ModelMessage): OpenAiInputItem[] {
   if (message.role === 'assistant') {
     const calls = message.toolCalls ?? [];
-    return [
-      {
+    const items: OpenAiInputItem[] = [];
+    if (message.content.length > 0 || calls.length === 0) {
+      items.push({
+        type: 'message',
         role: 'assistant',
-        content: message.content || null,
-        ...(calls.length > 0
-          ? {
-              tool_calls: calls.map((call, index) => ({
-                id: call.id ?? `tool_${index}`,
-                type: 'function' as const,
-                function: {
-                  name: call.name,
-                  arguments: JSON.stringify(call.args ?? {}),
-                },
-              })),
-            }
-          : {}),
-      },
-    ];
+        content: message.content,
+      });
+    }
+    calls.forEach((call, index) => {
+      items.push({
+        type: 'function_call',
+        call_id: call.id ?? `tool_${index}`,
+        name: call.name,
+        arguments: JSON.stringify(call.args ?? {}),
+      });
+    });
+    return items;
   }
 
-  const messages: OpenAiMessage[] = (message.toolResults ?? []).map(
+  const items: OpenAiInputItem[] = (message.toolResults ?? []).map(
     (result) => ({
-      role: 'tool' as const,
-      tool_call_id: result.callId ?? '',
-      content: JSON.stringify(toResultPayload(result.result)),
+      type: 'function_call_output' as const,
+      call_id: result.callId ?? '',
+      output: JSON.stringify(toToolResultPayload(result.result)),
     }),
   );
-  if (message.content.length > 0 || messages.length === 0) {
-    messages.push({ role: 'user', content: message.content });
+  if (message.content.length > 0 || items.length === 0) {
+    items.push({ type: 'message', role: 'user', content: message.content });
   }
-  return messages;
+  return items;
+}
+
+function isFunctionCall(
+  item: OpenAiOutputItem,
+): item is Extract<OpenAiOutputItem, { type: 'function_call' }> {
+  return item.type === 'function_call';
+}
+
+function isMessage(
+  item: OpenAiOutputItem,
+): item is Extract<OpenAiOutputItem, { type: 'message' }> {
+  return item.type === 'message';
 }
 
 function toStopReason(
-  reason: string | null | undefined,
+  response: OpenAiResponse,
+  hasToolCalls: boolean,
 ): ModelStopReason | undefined {
-  switch (reason) {
-    case 'tool_calls':
-    case 'function_call':
-      return 'tool_use';
-    case 'stop':
+  if (hasToolCalls) return 'tool_use';
+  switch (response.status) {
+    case 'completed':
       return 'end_turn';
-    case 'length':
-      return 'max_tokens';
-    case null:
+    case 'incomplete':
+      return response.incomplete_details?.reason === 'max_output_tokens'
+        ? 'max_tokens'
+        : 'other';
     case undefined:
       return undefined;
     default:
@@ -167,35 +187,28 @@ function toStopReason(
   }
 }
 
-function responseText(
-  content: OpenAiChatCompletion['choices'][number]['message']['content'],
-): string {
-  if (typeof content === 'string') return content;
-  if (!Array.isArray(content)) return '';
-  return content
-    .filter((part) => part.type === 'text' && typeof part.text === 'string')
+function responseText(output: readonly OpenAiOutputItem[]): string {
+  return output
+    .filter(isMessage)
+    .flatMap((item) => item.content ?? [])
+    .filter(
+      (part) => part.type === 'output_text' && typeof part.text === 'string',
+    )
     .map((part) => part.text)
     .join('');
 }
 
-function parseToolCalls(
-  calls: OpenAiToolCall[] | null | undefined,
-): ModelToolCall[] {
-  return (calls ?? []).map((call) => {
-    if (call.type !== 'function') {
-      throw new ModelClientError(
-        `OpenAI API returned unsupported tool call type: ${String(call.type)}`,
-      );
-    }
+function parseToolCalls(output: readonly OpenAiOutputItem[]): ModelToolCall[] {
+  return output.filter(isFunctionCall).map((call) => {
     let args: unknown;
     try {
-      args = JSON.parse(call.function.arguments);
+      args = JSON.parse(call.arguments);
     } catch {
       throw new ModelClientError(
-        `OpenAI API returned invalid JSON arguments for tool "${call.function.name}"`,
+        `OpenAI API returned invalid JSON arguments for tool "${call.name}"`,
       );
     }
-    return { id: call.id, name: call.function.name, args };
+    return { id: call.call_id, name: call.name, args };
   });
 }
 
@@ -219,8 +232,10 @@ async function errorMessage(response: Response): Promise<string> {
 }
 
 /**
- * OpenAI Chat Completions adapter. Eshyra owns the turn loop and deterministic
- * tool execution; this class only transports native function calls and results.
+ * OpenAI Responses API adapter. Eshyra owns the turn loop and deterministic
+ * tool execution; this class only transports native function calls and
+ * results. Requests set `store: false`, so no conversation state is kept
+ * server-side and every call carries the full history.
  */
 export class OpenAiNativeModelClient implements ModelClient {
   readonly capabilities: ModelAdapterCapabilities =
@@ -242,13 +257,8 @@ export class OpenAiNativeModelClient implements ModelClient {
 
   async complete(input: ModelCompleteInput): Promise<ModelCompleteResult> {
     const tools = toNativeTools(input.tools);
-    const forwardedToolNames = tools.map((tool) => tool.function.name);
-    const messages: OpenAiMessage[] = [
-      ...(input.system !== undefined
-        ? [{ role: 'developer' as const, content: input.system }]
-        : []),
-      ...input.messages.flatMap(toNativeMessages),
-    ];
+    const forwardedToolNames = tools.map((tool) => tool.name);
+    const items = input.messages.flatMap(toInputItems);
     const apiKey = this.#resolveAuth().env.OPENAI_API_KEY;
     if (!apiKey) {
       const message = 'OPENAI_API_KEY is required for the OpenAI API adapter';
@@ -261,7 +271,7 @@ export class OpenAiNativeModelClient implements ModelClient {
 
     let response: Response;
     try {
-      response = await fetch(CHAT_COMPLETIONS_URL, {
+      response = await fetch(RESPONSES_URL, {
         method: 'POST',
         headers: {
           authorization: `Bearer ${apiKey}`,
@@ -269,8 +279,10 @@ export class OpenAiNativeModelClient implements ModelClient {
         },
         body: JSON.stringify({
           model: this.#model,
-          max_completion_tokens: MAX_OUTPUT_TOKENS,
-          messages,
+          ...(input.system !== undefined ? { instructions: input.system } : {}),
+          input: items,
+          max_output_tokens: MAX_OUTPUT_TOKENS,
+          store: false,
           ...(tools.length > 0 ? { tools } : {}),
         }),
       });
@@ -302,9 +314,9 @@ export class OpenAiNativeModelClient implements ModelClient {
       );
     }
 
-    let completion: OpenAiChatCompletion;
+    let body: OpenAiResponse;
     try {
-      completion = (await response.json()) as OpenAiChatCompletion;
+      body = (await response.json()) as OpenAiResponse;
     } catch {
       const message = 'OpenAI API returned a non-JSON response';
       this.#recordDebug(input, forwardedToolNames, {
@@ -313,9 +325,12 @@ export class OpenAiNativeModelClient implements ModelClient {
       });
       throw new ModelClientError(message);
     }
-    const choice = completion.choices?.[0];
-    if (!choice?.message) {
-      const message = 'OpenAI API response contained no completion choice';
+    if (body.status === 'failed' || !Array.isArray(body.output)) {
+      const detail =
+        typeof body.error?.message === 'string'
+          ? redactSecrets(body.error.message)
+          : 'response contained no output';
+      const message = `OpenAI API response failed: ${detail}`;
       this.#recordDebug(input, forwardedToolNames, {
         ok: false,
         error: message,
@@ -325,7 +340,7 @@ export class OpenAiNativeModelClient implements ModelClient {
 
     let toolCalls: ModelToolCall[];
     try {
-      toolCalls = parseToolCalls(choice.message.tool_calls);
+      toolCalls = parseToolCalls(body.output);
     } catch (err) {
       const message = redactSecrets(
         err instanceof Error ? err.message : String(err),
@@ -336,17 +351,15 @@ export class OpenAiNativeModelClient implements ModelClient {
       });
       throw err;
     }
-    const text = responseText(choice.message.content);
-    const stopReason = toStopReason(choice.finish_reason);
-    const usage: ModelUsage | undefined = completion.usage
+    const text = responseText(body.output);
+    const stopReason = toStopReason(body, toolCalls.length > 0);
+    const usage: ModelUsage | undefined = body.usage
       ? {
-          inputTokens: completion.usage.prompt_tokens ?? 0,
-          outputTokens: completion.usage.completion_tokens ?? 0,
-          ...(completion.usage.prompt_tokens_details?.cached_tokens !==
-          undefined
+          inputTokens: body.usage.input_tokens ?? 0,
+          outputTokens: body.usage.output_tokens ?? 0,
+          ...(body.usage.input_tokens_details?.cached_tokens !== undefined
             ? {
-                cacheReadTokens:
-                  completion.usage.prompt_tokens_details.cached_tokens,
+                cacheReadTokens: body.usage.input_tokens_details.cached_tokens,
               }
             : {}),
         }
@@ -364,7 +377,7 @@ export class OpenAiNativeModelClient implements ModelClient {
       ...(toolCalls.length > 0 ? { toolCalls } : {}),
       ...(stopReason ? { stopReason } : {}),
       ...(usage ? { usage } : {}),
-      requestId: completion.id,
+      requestId: body.id,
     };
   }
 
