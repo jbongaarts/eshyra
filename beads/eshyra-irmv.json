@@ -1,0 +1,20 @@
+{
+  "_type": "issue",
+  "id": "eshyra-irmv",
+  "title": "packetMessage.test.ts 'claims no model usage and reports no coverage figure' times out at 5s under load (CI and local)",
+  "description": "Recurring flake: packages/core/test/discovery/packetMessage.test.ts > context-packet message renderer > 'claims no model usage and reports no coverage figure' hit 'Test timed out in 5000ms' on CI for PR #746 (run 46548517854) and PR #749 (run 46576170887), and once locally under parallel load (eshyra-vwcl.1). Each passed on rerun. Find out why one render takes over 5s (likely it builds the full SRD pack or discovery index per test). Make it fast by sharing the fixture, or give it an explicit, justified timeout. Don't hide a real slowdown.",
+  "notes": "Captain 2026-12-01: P1. It has now failed CI on three consecutive PR runs (#746, #749, #748), forcing reruns before each merge.",
+  "status": "open",
+  "priority": 1,
+  "issue_type": "bug",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-01T04:43:24Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-01T05:42:21Z",
+  "labels": [
+    "tooling"
+  ],
+  "dependency_count": 0,
+  "dependent_count": 0,
+  "comment_count": 0
+}

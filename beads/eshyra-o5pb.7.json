@@ -1,0 +1,39 @@
+{
+  "_type": "issue",
+  "id": "eshyra-o5pb.7",
+  "title": "Census: replace the proficiency grants heuristics with an LLM-decided table",
+  "description": "FAMILY: proficiency grants. Heuristics to replace (packages/core/scripts/importers/dnd5e-srd-5.1/mechanicsProjections.ts and others): family (5): typeProficiencyGrant / splitGrantList / typedProficiencyEffectFromText and any other prose-derived proficiency typing. Audit with every wrong (W), omitted (O) and uncertain item: bd show eshyra-o5pb.3 part (B). use the shared census module created by eshyra-o5pb.4.\n\nCOMMON CENSUS CONTRACT (Captain design 2026-11-30, from the user decision in bd memory prose-intent-is-model-or-reviewed-table; same pattern as eshyra-rv4f / PR #748):\n1. TABLE: packages/core/src/rules/<family>Census.ts, one row per typed entry. Each row holds: record key; the concrete JSON pointer of the owning object and entry index; verbatim sourceText taken from the OWNING producer's prose field (as fixed in #748 S4); the typed value in the family's schema; decidedBy (the exact model id, e.g. claude-sonnet-5-5 or gpt-6.2-sol); ambiguity 'low' | 'high'; and, for high, a one-line basis.\n2. EXPLICIT LLM DECISION PER ROW: the decider reads the printed sentence and decides every typed field. Never copy the current pack value or the heuristic's output into a row as if it were a decision. The current value may be consulted; where the decision differs, record the old value in the row's notes so the diff is reviewable.\n3. POPULATION, all four parts: (a) every entry the pack emits today; (b) every OMITTED item listed in the family's Sol enumeration audit (the faithful-or-absent rule never licenses ignoring an identified omission); (c) every INCOMPLETE item that audit lists, typed fully; (d) anything further the decider finds while reading the owning prose. Report the denominators.\n4. SCHEMA: use the family's existing typed fields. Where print needs a field the schema lacks, add the MINIMAL field to the kind schema and validator, documented, and list every schema addition in the PR for Captain review. Never encode a printed value as free-text 'constraint' strings that a consumer could mistake for typed data.\n5. IMPORTER: the family's heuristic code is DELETED, and the importer emits from the table. It FAILS CLOSED: a row whose owning object is absent; a sourceText not verbatim in the owning field; two rows for one entry; a row the import never emits; or a census that doesn't match on the full vendored import (as in #748 S5).\n6. AUDIT: srdAudit checks pack == table, that the quotes are verbatim in the owning field, and complete reverse membership, using the shared machinery.\n7. EVIDENCE: the pack == table test, the audit-on-the-real-pack test, fail-closed tests, and every existing exact source regression for the family carried over as a row assertion (list the mapping). Tests that pinned heuristic grammar on synthetic text are retired.\n8. GENERATED DIFF: regenerate through the importer; verify:dnd5e-srd-pack must be exact. Report the full diff against the base, by change type (corrected value, added omitted entry, completed entry) with counts. Unexplained churn is suspect.\n9. REVIEW FLOW: rows with ambiguity 'high' are adjudicated by Sol 6.2 before the PR is final. Low-ambiguity rows stand on the drafter's explicit decision. The PR gets a Sol 6.2 final review of the whole table.\n",
+  "acceptance_criteria": "Table covers every emitted entry plus every audited omission and incomplete item, each row an explicit recorded LLM decision quoting verbatim print; heuristic deleted; importer emits from the table and fails closed; audit checks pack == table; schema additions listed; Sol 6.2 adjudicated the high-ambiguity rows and the final review is clean; verify passes; merged.",
+  "status": "open",
+  "priority": 1,
+  "issue_type": "task",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-01T03:19:10Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-01T03:19:12Z",
+  "labels": [
+    "importer",
+    "srd"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-o5pb.7",
+      "depends_on_id": "eshyra-o5pb",
+      "type": "parent-child",
+      "created_at": "2026-11-30T21:19:09Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    },
+    {
+      "issue_id": "eshyra-o5pb.7",
+      "depends_on_id": "eshyra-o5pb.4",
+      "type": "blocks",
+      "created_at": "2026-11-30T21:20:07Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 1,
+  "dependent_count": 2,
+  "comment_count": 0
+}

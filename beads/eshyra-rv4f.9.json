@@ -1,0 +1,33 @@
+{
+  "_type": "issue",
+  "id": "eshyra-rv4f.9",
+  "title": "Dispatch: census repair after Sol eshyra-rv4f.8 S4/S7 (attempt 5)",
+  "description": "Repair PR #748 per Sol re-review eshyra-rv4f.8 (bd show eshyra-rv4f.8 in full; S4 and S7 material, with probes). S4: add generalized permanent evidence at buildPack (not the checker directly) that runs the REAL rewrite paths. Use the actual Scrying table splice and a duplicate-option-id feature input as negative controls, and plain intact inputs as positive controls. These tests MUST fail if the proseWitness argument at emit.ts ~2238 is removed: prove it by removing it temporarily and restoring it. Fix the stale scope comments (emit.ts ~2231, the srdAudit condition check, the compiler-guide census paragraph): the importer validates against producer-recorded prose, and the standalone audit validates against final-record prose (sound for the shipped pack, as Sol verified on 398 sites). S7: freeze ConditionCensusIndex.prototype (and the class) and MECHANICS_CONDITION_NAMES, plus any other exported value the canonical lookup or lexical ordering reads (CONDITION_RELATION_VALUES and the like). Make the genuine import and audit use internal, non-exported frozen references, so mutation through any exported surface cannot change them. Add a generalized test that attempts mutation through the array, the index results, the methods/prototype and the lexical lists, then shows a genuine resolution and audit are unchanged. Pack byte-identical. Base: branch eshyra-rv4f (PR head 3db82291). Worktree .worktrees/eshyra-rv4f.9 on branch eshyra-rv4f.9; dependencies installed. Implementer: Claude Sonnet 5.5 subagent. npm run verify:worktree must pass BEFORE committing; commit on eshyra-rv4f.9 only; no push or PR; do not close eshyra-rv4f.",
+  "notes": "S4: new packages/core/test/importers/dnd5e-srd-5.1/conditionCensusProducerHandoff.test.ts runs buildPack with the REAL Scrying table splice (negative: quote contiguous only after splice; controls: intact quote + span, no table) and a duplicate-option-id Persistent Rage feature through real scopeOptionFeatureMechanics (negative: quote only in stripped option; controls: quote in parent body, plain feature). With the proseWitness argument commented out at emit.ts applyConditionRelationCensus call, exactly the 2 negative tests fail (4 controls pass); restored. Comments fixed in emit.ts, srdAudit.ts condition check, ConditionProseWitness doc, rules-pack-compiler.md census paragraph (importer=producer-recorded prose, audit=final-record prose, sound for shipped pack). S7: CONDITION_RELATION_VALUES and MECHANICS_CONDITION_NAMES are Object.freeze'd copies of module-private frozen lists; namedConditions and the checker read private lists; ConditionCensusIndex class and prototype frozen; default index built eagerly as private DEFAULT_INDEX. New test in conditionRelationCensus.test.ts attempts mutation via census array, lexical/vocab lists, index results, prototype methods (assign/defineProperty/delete/setPrototypeOf), class, then shows genuine resolution, namedConditions order and the default audit unchanged; it fails on the pre-change src. Pack byte-identical. Commit 96c94da3 on eshyra-rv4f.9. verify:worktree passed (405 files, 7682 tests pass/3 skip); verify:dnd5e-srd-pack exact match.",
+  "status": "closed",
+  "priority": 1,
+  "issue_type": "task",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-01T04:39:03Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-01T04:46:24Z",
+  "closed_at": "2026-12-01T04:46:24Z",
+  "close_reason": "Closed",
+  "labels": [
+    "importer",
+    "srd"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-rv4f.9",
+      "depends_on_id": "eshyra-rv4f",
+      "type": "parent-child",
+      "created_at": "2026-11-30T22:39:02Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 1,
+  "comment_count": 0
+}

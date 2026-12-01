@@ -1,0 +1,19 @@
+{
+  "_type": "issue",
+  "id": "eshyra-jn4t",
+  "title": "Migrate OpenAI API-native adapter from Chat Completions to Responses API",
+  "description": "OpenAiNativeModelClient (openai-api provider) posts function tools to /v1/chat/completions. OpenAI's GPT-6.2 guide: 'GPT-6.2 Astra and GPT-6.2 Sol support Chat Completions, but tool calling requires Responses.' So tool-bearing DM turns fail under the openai-api provider (pre-existing with gpt-6.1-sol per PR #747 review). Migrate complete() to POST /v1/responses: instructions for system, input items (message / function_call / function_call_output with stable call_id), flat function tool definitions, store:false, parse output items (message output_text, function_call) and usage, map errors (429 retry-after, redaction). Acceptance: representative function-call/result round-trip test proving call_id identity across turns and the /v1/responses endpoint; provider-path distinction kept (codex-sub unaffected). Blocks PR #747 (eshyra-5s6h). Material protocol change: needs a full review.",
+  "notes": "PR https://github.com/jbongaarts/eshyra/pull/750 open; needs full review (material protocol change). Close on merge, then unblock #747 (eshyra-5s6h).",
+  "status": "in_progress",
+  "priority": 1,
+  "issue_type": "bug",
+  "assignee": "Joseph Bongaarts",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-01T04:17:24Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-01T04:22:53Z",
+  "started_at": "2026-12-01T04:17:27Z",
+  "dependency_count": 0,
+  "dependent_count": 1,
+  "comment_count": 0
+}

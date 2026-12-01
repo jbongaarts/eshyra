@@ -1,0 +1,25 @@
+{
+  "_type": "issue",
+  "id": "eshyra-aaa3",
+  "title": "ADR 0021: prose intent is decided by an LLM into reviewed census tables, not deterministic heuristics",
+  "description": "User instruction 2026-11-30: record the prose-intent / census decision in an ADR (bd memory prose-intent-is-model-or-reviewed-table). Write ADR 0021 refining ADR 0007 section 2 and narrowing ADR 0017 section 4 / compiler guide sections 4.2 and 10; add pointer lines to ADR 0007 and ADR 0017; update docs/rules-pack-compiler.md sections 4.2, 4.3 and 10 to match.",
+  "notes": "PR https://github.com/jbongaarts/eshyra/pull/749. Stays in_progress until merged.\nCaptain 2026-11-30: Sol 6.2 review eshyra-aaa3.1 @ f3cc0083: MATERIAL (2): S1 overstated evidence, S2 the census rule not operative in the guide §4.3/§10, ADR 0017 §4, importers/AGENTS.md rule 3 and ADR 0019. Both repaired by the Captain in f867ba5c (new ADR section 7). Re-review dispatched.\nCaptain 2026-11-30: second Sol review eshyra-aaa3.2: MATERIAL (2) on evidence scoping and ADR 0019 / section 7 alignment; repaired in e3330cba. Re-review eshyra-aaa3.3.\nCaptain 2026-12-01: Sol 6.2 re-review eshyra-aaa3.3 @ e3330cba: NO MATERIAL FINDINGS. Merging.",
+  "status": "closed",
+  "priority": 1,
+  "issue_type": "task",
+  "assignee": "Joseph Bongaarts",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-01T03:22:48Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-01T04:49:06Z",
+  "started_at": "2026-12-01T03:22:49Z",
+  "closed_at": "2026-12-01T04:49:06Z",
+  "close_reason": "Merged PR #749 (0323d209) after clean Sol 6.2 re-review eshyra-aaa3.3.",
+  "labels": [
+    "architecture",
+    "importer"
+  ],
+  "dependency_count": 0,
+  "dependent_count": 0,
+  "comment_count": 0
+}

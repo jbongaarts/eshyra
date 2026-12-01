@@ -1,0 +1,12 @@
+{
+  "projectionSchemaVersion": 1,
+  "generatedAtUtc": "2026-12-01T05:43:42.804Z",
+  "repository": "https://github.com/jbongaarts/eshyra",
+  "sourceRef": "refs/dolt/data",
+  "sourceDoltGitSha": "20d47b2f1a5d9def9246c9d4ad511658a3a06eeb",
+  "projectionRef": "refs/beads/state",
+  "beadsVersion": "bd version 1.1.0 (8e4e59d39)",
+  "exportMechanism": "bd export (JSONL; regular issue records, including labels, dependencies, and comments)",
+  "exportedBeadCount": 1711,
+  "rawExportSha256": "8f83b2ee18e7bed90b064425dd767651e086e3e9d40495e9d17bfb8e2e077ef0"
+}
