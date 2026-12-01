@@ -21,7 +21,7 @@ import type { AgentSdkAuth } from '../../src/model/agentSdkClient.js';
  */
 
 /** Default live model id when `ESHYRA_MODEL` is unset (Opus 4.8). */
-export const DEFAULT_LIVE_MODEL = 'claude-opus-4-8';
+export const DEFAULT_LIVE_MODEL = 'claude-opus-5-5';
 
 /** Non-secret label describing which credential the live test selected. */
 export type LiveModelAuthMode = 'api-key' | 'oauth-token';

@@ -32,7 +32,7 @@ integration tests (`model.integration.test.ts`,
 tests when the `dolt` binary is absent. Live tests run only when
 `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN` is present, gate through
 `packages/core/test/support/liveModelAuth.ts` (which never logs token values),
-and default to `claude-opus-4-8` unless `ESHYRA_MODEL` overrides. That gate's
+and default to `claude-opus-5-5` unless `ESHYRA_MODEL` overrides. That gate's
 API-key-first precedence is test-only — released *gameplay* auth is explicit and
 fails fast on ambiguity (see `docs/agent-sdk-auth.md` and `ESHYRA_AUTH_MODE`).
 Pass/skip counts grow with the suite; the gate is that nothing outside those

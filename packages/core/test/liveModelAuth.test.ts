@@ -59,7 +59,7 @@ describe('resolveLiveModelAuth', () => {
     const def = resolveLiveModelAuth({ ANTHROPIC_API_KEY: API_KEY });
     if (!def.available) throw new Error('expected available auth');
     expect(def.model).toBe(DEFAULT_LIVE_MODEL);
-    expect(DEFAULT_LIVE_MODEL).toBe('claude-opus-4-8');
+    expect(DEFAULT_LIVE_MODEL).toBe('claude-opus-5-5');
 
     const overridden = resolveLiveModelAuth({
       ANTHROPIC_API_KEY: API_KEY,

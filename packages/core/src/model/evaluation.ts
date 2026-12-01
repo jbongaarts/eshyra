@@ -479,14 +479,14 @@ const candidate = (
 const opusPrimary = candidate(
   'primary_dm',
   'anthropic',
-  'claude-opus-4-8',
+  'claude-opus-5-5',
   'premium',
   'Fixed premium primary DM control for auditor sweeps.',
 );
 const opusAuditor = candidate(
   'auditor',
   'anthropic',
-  'claude-opus-4-8',
+  'claude-opus-5-5',
   'ceiling',
   'Ceiling/control auditor only when useful.',
 );
@@ -521,7 +521,7 @@ const haikuAuditor = candidate(
 const gptPremiumPrimary = candidate(
   'primary_dm',
   'openai',
-  'gpt-6.1-sol',
+  'gpt-6.2-sol',
   'premium',
   'OpenAI premium primary-DM candidate.',
 );
