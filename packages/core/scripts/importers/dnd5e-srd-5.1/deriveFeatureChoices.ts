@@ -22,6 +22,10 @@
  */
 
 import { SRD_5_1_SKILLS } from '../../../src/character/srdCreationChoices.js';
+import {
+  featureOptionTexts,
+  stripFeatureOptionText,
+} from '../../../src/rules/conditionRelationCensusCheck.js';
 import type {
   FeatureChoiceCategory,
   ProficiencyGrantEffect,
@@ -1917,20 +1921,14 @@ export function scopeOptionFeatureMechanics(
         ? (choice.options as Record<string, unknown>[])
         : [],
     );
-    const optionTexts = options
-      .map((option) => option.text)
-      .filter(
-        (text): text is string =>
-          typeof text === 'string' && description.includes(text),
-      );
+    const optionTexts = featureOptionTexts(description, choices);
     if (optionTexts.length === 0) return record;
     if (data.sections !== undefined) {
       throw new FeatureChoiceDerivationError(
         `${record.key}: option scoping assumes no subsection body; add sections handling before relying on it`,
       );
     }
-    let body = description;
-    for (const text of optionTexts) body = body.replace(text, ' ');
+    const body = stripFeatureOptionText(description, optionTexts);
     const rederived = deriveFeatureMechanics(body, resolveSpellGrant);
     const previous = isRecordValue(data.mechanics) ? data.mechanics : {};
     const parentGrants = Array.isArray(previous.spellGrants)

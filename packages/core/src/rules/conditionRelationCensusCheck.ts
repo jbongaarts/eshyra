@@ -110,30 +110,132 @@ function pointerSegment(key: string): string {
 }
 
 /**
- * The prose a producer in `mechanicsProjections.ts` reads to build the
- * `conditions` of the `mechanics` object it owns, bound by the owner's field
- * and never by whichever prose-looking sibling happens to exist:
- * - a spell's own `mechanics` (`deriveSpellMechanics`): `description` plus
- *   `higherLevels`;
- * - any other record's own `mechanics` (action / feature / feat / hazard):
- *   `description`;
- * - a nested entry's `mechanics` (`deriveCreatureEntryMechanics`, ancestry and
- *   background traits): that entry's `text`.
+ * The full printed body of a feature: `description` plus every subsection's
+ * name and text, joined by single spaces (eshyra-o9bd.19.2.2.4 design decision
+ * D4). The feature producer derives `mechanics` from this span, never from
+ * `description` alone, so the census checker reads the identical text. Lives
+ * here, beside the checker, so producer and checker share one definition and
+ * cannot drift; `parseFeatures.ts` re-exports it.
+ */
+export function reconstructFeatureText(
+  description: string,
+  sections?: ReadonlyArray<{ readonly name: string; readonly text: string }>,
+): string {
+  if (sections === undefined || sections.length === 0) return description;
+  return [description, ...sections.flatMap((s) => [s.name, s.text])]
+    .join(' ')
+    .trim();
+}
+
+/**
+ * The option texts of a feature's `choices` that are printed inside
+ * `description` (the same filter `scopeOptionFeatureMechanics` uses).
+ */
+export function featureOptionTexts(
+  description: string,
+  choices: unknown,
+): readonly string[] {
+  if (!Array.isArray(choices)) return [];
+  const texts: string[] = [];
+  for (const choice of choices) {
+    if (typeof choice !== 'object' || choice === null) continue;
+    const options = (choice as Record<string, unknown>).options;
+    if (!Array.isArray(options)) continue;
+    for (const option of options) {
+      if (typeof option !== 'object' || option === null) continue;
+      const text = (option as Record<string, unknown>).text;
+      if (typeof text === 'string' && description.includes(text)) {
+        texts.push(text);
+      }
+    }
+  }
+  return texts;
+}
+
+/**
+ * A feature's own non-option prose: `description` with each option's verbatim
+ * text removed. This is what `scopeOptionFeatureMechanics` re-derives the
+ * parent's saves/conditions/effects/spellGrants from, shared with the checker.
+ */
+export function stripFeatureOptionText(
+  description: string,
+  optionTexts: readonly string[],
+): string {
+  let body = description;
+  for (const text of optionTexts) body = body.replace(text, ' ');
+  return body;
+}
+
+/** The Sphere of Annihilation trap and the marker that ends its record text. */
+export const SPHERE_HAZARD_KEY = 'hazard:sphere-of-annihilation';
+export const SPHERE_VERSION_MARKER = 'Some versions of the trap include';
+
+/**
+ * The Sphere trap's record-level text: the description before the optional
+ * version span. The hazard producer derives the root `mechanics` from exactly
+ * this slice. Undefined when the marker is absent.
+ */
+export function sphereRecordText(description: string): string | undefined {
+  const at = description.indexOf(SPHERE_VERSION_MARKER);
+  return at < 0 ? undefined : description.slice(0, at).trim();
+}
+
+/**
+ * The prose the producer of a record's own root `mechanics` read to build its
+ * `conditions`, derived from the same shared functions the producers call:
+ * - spell (`deriveSpellMechanics`): `description` plus `higherLevels`;
+ * - feature (`buildFeatureData`): `reconstructFeatureText(description,
+ *   sections)`, or, once `scopeOptionFeatureMechanics` re-derived the parent,
+ *   `description` with the option texts stripped;
+ * - the Sphere trap (hazard producer): the pre-version description slice;
+ * - any other record (action / feat / hazard / ...): `description`.
+ */
+function rootProse(
+  owner: Record<string, unknown>,
+  recordKind: string,
+  recordKey: string,
+): string {
+  const str = (value: unknown): string | undefined =>
+    typeof value === 'string' ? value : undefined;
+  const description = str(owner.description) ?? '';
+  if (recordKind === 'spell') {
+    const higherLevels = str(owner.higherLevels);
+    return higherLevels === undefined
+      ? description
+      : `${description} ${higherLevels}`;
+  }
+  if (recordKind === 'feature') {
+    const optionTexts = featureOptionTexts(description, owner.choices);
+    if (optionTexts.length > 0 && owner.sections === undefined) {
+      return stripFeatureOptionText(description, optionTexts);
+    }
+    const sections = Array.isArray(owner.sections)
+      ? (owner.sections as ReadonlyArray<{ name: string; text: string }>)
+      : undefined;
+    return reconstructFeatureText(description, sections);
+  }
+  if (
+    recordKind === 'hazard' &&
+    recordKey === SPHERE_HAZARD_KEY &&
+    Array.isArray(owner.versions)
+  ) {
+    return sphereRecordText(description) ?? description;
+  }
+  return description;
+}
+
+/**
+ * A nested entry's `mechanics` (`deriveCreatureEntryMechanics`, ancestry and
+ * background traits, hazard variants): that entry's `text`.
  */
 function ownerProse(
   owner: Record<string, unknown>,
   nested: boolean,
   recordKind: string,
+  recordKey: string,
 ): string {
-  const str = (value: unknown): string | undefined =>
-    typeof value === 'string' ? value : undefined;
-  if (nested) return str(owner.text) ?? '';
-  const description = str(owner.description) ?? '';
-  if (recordKind !== 'spell') return description;
-  const higherLevels = str(owner.higherLevels);
-  return higherLevels === undefined
-    ? description
-    : `${description} ${higherLevels}`;
+  if (nested) return typeof owner.text === 'string' ? owner.text : '';
+  return rootProse(owner, recordKind, recordKey);
 }
 
 /**
@@ -144,6 +246,7 @@ function ownerProse(
 export function conditionSites(
   data: unknown,
   recordKind: string,
+  recordKey = '',
 ): readonly ConditionSite[] {
   const sites: ConditionSite[] = [];
   const visit = (node: unknown, pointer: string): void => {
@@ -165,7 +268,7 @@ export function conditionSites(
       sites.push({
         path: `${pointer}/mechanics`,
         mechanics: mechanics as Record<string, unknown>,
-        prose: ownerProse(obj, pointer !== '', recordKind),
+        prose: ownerProse(obj, pointer !== '', recordKind, recordKey),
       });
     }
     for (const [key, value] of Object.entries(obj)) {
@@ -250,7 +353,7 @@ export function checkRecordAgainstCensus(
 ): readonly ConditionCensusProblem[] {
   const problems: ConditionCensusProblem[] = [];
   const emitted = new Set<string>();
-  for (const site of conditionSites(record.data, record.kind)) {
+  for (const site of conditionSites(record.data, record.kind, record.key)) {
     for (const entry of site.mechanics.conditions as unknown[]) {
       if (typeof entry !== 'object' || entry === null) continue;
       const { condition, relation } = entry as Record<string, unknown>;
@@ -352,13 +455,13 @@ export function applyConditionRelationCensus(
   const out: RulesRecord[] = [];
   const problems: string[] = [];
   for (const record of records) {
-    const sites = conditionSites(record.data, record.kind);
+    const sites = conditionSites(record.data, record.kind, record.key);
     if (sites.length === 0 && index.rowsFor(record.key).length === 0) {
       out.push(record);
       continue;
     }
     const data = structuredClone(record.data);
-    for (const site of conditionSites(data, record.kind)) {
+    for (const site of conditionSites(data, record.kind, record.key)) {
       for (const entry of site.mechanics.conditions as unknown[]) {
         if (typeof entry !== 'object' || entry === null) continue;
         const leaf = entry as Record<string, unknown>;

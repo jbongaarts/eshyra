@@ -10,6 +10,11 @@
  * Fail closed: a DC-bearing sentence that is not a saving throw and matches
  * none of the printed shapes throws, so a new sibling cannot silently vanish.
  */
+import {
+  SPHERE_HAZARD_KEY,
+  SPHERE_VERSION_MARKER,
+  sphereRecordText,
+} from '../../../src/rules/conditionRelationCensusCheck.js';
 import type { SpellGrantResolver } from './mechanicsProjections.js';
 
 type Obj = Record<string, unknown>;
@@ -123,8 +128,8 @@ export function deriveTrapChecks(
   return { checks, dispels };
 }
 
-const SPHERE_KEY = 'hazard:sphere-of-annihilation';
-const VERSION_MARKER = 'Some versions of the trap include';
+const SPHERE_KEY = SPHERE_HAZARD_KEY;
+const VERSION_MARKER = SPHERE_VERSION_MARKER;
 const QUALIFIER_RE = /^A successful DC \d+ [A-Za-z]+ \([A-Za-z ]+\) check /;
 const IDENTICAL_RE = /^It is otherwise identical to a normal ([a-z ]+)\.$/;
 const LIKE_SPELL_RE =
@@ -157,7 +162,8 @@ export function deriveSphereProjection(
   if (at < 0 || description.indexOf(VERSION_MARKER, at + 1) !== -1) {
     throw new Error(`${key}: "${VERSION_MARKER}" must appear exactly once`);
   }
-  const recordText = description.slice(0, at).trim();
+  // Same slice the census checker binds the root hazard prose to.
+  const recordText = sphereRecordText(description) as string;
   const versionText = description.slice(at).trim();
   const sentences = splitSentences(recordText);
   const identicalAt = sentences.findIndex((s) => IDENTICAL_RE.test(s));

@@ -15,7 +15,6 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { ConditionRelationCensusRow } from '../../../src/rules/conditionRelationCensus.js';
 import { applyConditionRelationCensus } from '../../../src/rules/conditionRelationCensusCheck.js';
 import {
   assertFieldProvenanceCoverage,
@@ -66,6 +65,7 @@ import {
   applyFoundation1ProcedureProjections,
   canApplyFoundation1ProcedureProjections,
 } from './foundation1ProcedureProjections.js';
+import { FOUNDATION1_SOURCE_HASH } from './foundation1SourceObligations.js';
 import { linkOwnedTables } from './linkOwnedTables.js';
 import {
   attachMagicItemExecutionReadiness,
@@ -1976,8 +1976,6 @@ export interface BuildPackInput {
    * unset (rows for absent records are not enforced).
    */
   readonly requireCompleteConditionCensus?: true;
-  /** Test hook; production builds resolve against the committed census. */
-  readonly conditionRelationCensus?: readonly ConditionRelationCensusRow[];
 }
 
 export function buildPack(input: BuildPackInput): RulesPack {
@@ -2202,8 +2200,14 @@ export function buildPackWithFieldProvenance(input: BuildPackInput): BuiltPack {
   // and prove pack == census (fail closed; eshyra-rv4f). Runs on the final
   // record prose so each row's sourceText is checked against what ships.
   records = [
-    ...applyConditionRelationCensus(records, input.conditionRelationCensus, {
-      requireCompleteCensus: input.requireCompleteConditionCensus === true,
+    // Always the committed census: a build has no way to substitute another
+    // table, so a complete build against the vendored source digest is bound
+    // to the reviewed authority (eshyra-rv4f.5, S7). Strictness follows the
+    // source digest as well as the caller's flag.
+    ...applyConditionRelationCensus(records, undefined, {
+      requireCompleteCensus:
+        input.requireCompleteConditionCensus === true ||
+        input.sourceHash === FOUNDATION1_SOURCE_HASH,
     }),
   ];
   const includedKinds = uniqueKindsOf(records);

@@ -16,8 +16,12 @@
  * - `sourceText` the verbatim printed sentence that justifies the relation
  *                (for `mention`, the sentence that names the condition). It
  *                must occur verbatim in the prose paired with that mechanics
- *                object — `description` plus `higherLevels` for records and
- *                spells, `text` for nested entries.
+ *                object, exactly the span its producer read (see `rootProse`
+ *                in conditionRelationCensusCheck.ts): `description` plus
+ *                `higherLevels` for spells, the reconstructed description +
+ *                sections (option text stripped once scoped) for features, the
+ *                pre-version slice for the Sphere trap, `description` for other
+ *                records, and `text` for nested entries.
  *
  * The importer emits the relation from this table and fails closed when a
  * named condition has no row, a row has no emitted leaf, or a row's

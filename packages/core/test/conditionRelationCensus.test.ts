@@ -1,5 +1,10 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { scopeOptionFeatureMechanics } from '../scripts/importers/dnd5e-srd-5.1/deriveFeatureChoices.js';
+import {
+  featureExtractionsToRecords,
+  trapExtractionsToRecords,
+} from '../scripts/importers/dnd5e-srd-5.1/emit.js';
 import {
   auditSrdStructure,
   loadRulesPackFromDirectory,
@@ -709,5 +714,139 @@ describe('condition-relation census: one emitted leaf per row, complete reverse 
         },
       ).filter((f) => f.category === 'condition-relation-safety'),
     ).toHaveLength(1);
+  });
+});
+
+describe('condition-relation census: quote scope is the prose each real producer admitted', () => {
+  const clause = 'Your rage ends early only if you fall unconscious.';
+  const feature = (over: Record<string, unknown>) =>
+    featureExtractionsToRecords([
+      {
+        name: 'Test Rage',
+        grantorKind: 'class',
+        grantorName: 'Barbarian',
+        level: 1,
+        description: 'Nothing relevant.',
+        ...over,
+      } as never,
+    ])[0];
+  // Run the importer's own resolution stage over the producer's real output.
+  const codes = (record: RulesRecord, sourceText: string): string[] => {
+    try {
+      applyConditionRelationCensus(
+        [record],
+        [
+          row({
+            recordKey: record.key,
+            condition: 'unconscious',
+            relation: 'exclusion',
+            sourceText,
+          }),
+        ],
+      );
+      return [];
+    } catch (error) {
+      return [
+        /not a verbatim substring/.test(String(error))
+          ? 'quote-not-verbatim'
+          : String(error),
+      ];
+    }
+  };
+
+  it('feature: a quote in a subsection text is admitted because the producer read it', () => {
+    const record = feature({
+      sections: [{ name: 'Fury', text: clause }],
+    });
+    // Control: the producer really emitted the leaf from the subsection.
+    expect(
+      conditionSites(record.data, record.kind, record.key)[0]?.mechanics
+        .conditions,
+    ).toMatchObject([{ condition: 'unconscious' }]);
+    expect(codes(record, clause)).toEqual([]);
+    // The same clause printed only in an unrelated field is not admitted.
+    expect(
+      codes(
+        { ...record, data: { ...record.data, description: '', sections: [] } },
+        clause,
+      ),
+    ).toEqual(['quote-not-verbatim']);
+  });
+
+  it('feature: a quote absent from description and sections is rejected', () => {
+    const record = feature({ description: clause });
+    expect(codes(record, 'Rage also ends if you fall unconscious.')).toEqual([
+      'quote-not-verbatim',
+    ]);
+  });
+
+  it('scoped feature: a quote only in a stripped option is rejected; one in the parent body is admitted', () => {
+    const optionText = 'Option one: you may fall unconscious.';
+    const parentSentence = 'Rage ends if you fall unconscious.';
+    const scoped = scopeOptionFeatureMechanics(
+      [
+        {
+          systemId: 'dnd5e-srd',
+          kind: 'feature',
+          key: 'feature:barbarian:test-rage',
+          name: 'Test Rage',
+          data: {
+            description: `${parentSentence} ${optionText}`,
+            choices: [{ id: 'c', options: [{ id: 'o', text: optionText }] }],
+          },
+        } as never,
+      ],
+      undefined,
+    )[0];
+    expect(
+      conditionSites(scoped.data, scoped.kind, scoped.key)[0]?.mechanics
+        .conditions,
+    ).toMatchObject([{ condition: 'unconscious' }]);
+    expect(codes(scoped, parentSentence)).toEqual([]);
+    expect(codes(scoped, optionText)).toEqual(['quote-not-verbatim']);
+  });
+
+  it('root hazard (Sphere): only the pre-version slice is admitted', () => {
+    const real = loadRulesPackFromDirectory(PACK_DIR).records.find(
+      (r) => r.key === 'hazard:sphere-of-annihilation',
+    );
+    expect(real).toBeDefined();
+    const description = ((real as RulesRecord).data as { description: string })
+      .description;
+    const recordSentence = 'The stone face is charmed.';
+    const versionClause = 'crawl inside its mouth while charmed';
+    const [record] = trapExtractionsToRecords(
+      [
+        {
+          name: 'Sphere of Annihilation',
+          trapType: 'magic',
+          sourcePage: 1,
+          description: `${recordSentence} ${description.replace('crawl inside its mouth', versionClause)}`,
+        } as never,
+      ],
+      (name) => `spell:${name.replace(/[^a-z]+/g, '-')}`,
+    );
+    expect(record.key).toBe('hazard:sphere-of-annihilation');
+    const site = conditionSites(record.data, record.kind, record.key).find(
+      (c) => c.path === '/mechanics',
+    );
+    expect(site?.mechanics.conditions).toMatchObject([
+      { condition: 'charmed' },
+    ]);
+    const charmed = (sourceText: string): string[] => {
+      try {
+        applyConditionRelationCensus(
+          [record],
+          [row({ recordKey: record.key, sourceText })],
+        );
+        return [];
+      } catch (error) {
+        return /not a verbatim substring/.test(String(error))
+          ? ['quote-not-verbatim']
+          : [String(error)];
+      }
+    };
+    expect(charmed(recordSentence)).toEqual([]);
+    expect(charmed(versionClause)).toEqual(['quote-not-verbatim']);
   });
 });
