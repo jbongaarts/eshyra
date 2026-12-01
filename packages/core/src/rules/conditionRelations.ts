@@ -121,6 +121,18 @@ const APPLIES_ADVERBS = String.raw`(?:(?:magically|instantly|immediately|permane
 // Each form is a fixed shape, not a free parenthetical or open phrase.
 const APPLIES_MEMBER_QUALIFIER = String.raw`(?:\s+\((?:escape DC \d+|if you chose \w+)\)|\s+for\s+\d+(?:\s*\(\w+\))?\s+(?:minute|hour|round|day)s?)?`;
 
+// A condition list tail that accepts the same closed member qualifiers as the
+// applies grammar (eshyra-mx0d.3): "causing you to be charmed (if you chose
+// awe) or frightened" keeps every alternative under its governing operation.
+const LIST_Q = String.raw`(?:\w+${APPLIES_MEMBER_QUALIFIER}(?:,\s*(?:(?:or|and)\s+)?|\s+(?:or|and)\s+))*`;
+
+// What may follow a classified condition word (eshyra-mx0d.3): the end of the
+// text, clause punctuation, a bullet, or a closed set of continuation words.
+// A condition adjective followed by anything else is modifying a new noun
+// phrase ("frightened creatures can approach it"), not completing the
+// predicate, so the list-prefix grammar must not reach it.
+const CONDITION_TAIL = String.raw`(?=\s*$|\s*[,.;:)•]|\s+(?:for|until|while|and|or|but|on|if|when|at|by|of|after|before|unless|as|with|to|in|from|\()|\s*\()`;
+
 // Earlier members of a condition list that precede the classified condition:
 // "is deafened and frightened" must classify `frightened` as well as
 // `deafened`; the gate/exclusion grammars use it too, so "a creature that is
@@ -139,13 +151,70 @@ const NEGATION_BEFORE_RE = new RegExp(
   'i',
 );
 
-/**
- * Whether `re` matches `sentence` at a position NOT immediately preceded by a
- * negation ("isn't knocked unconscious" is not an application of unconscious).
- */
-function matchesWithoutNegation(sentence: string, re: RegExp): boolean {
+// Negation anywhere earlier in the same clause of a cure/release/end
+// operation: "is not cured of any effect making it blinded", "cannot release
+// a restrained creature" (eshyra-mx0d.3). Such a clause asserts no removal.
+const CLAUSE_NEGATION_RE =
+  /\b(?:not|never|nor|neither|cannot|can(?:['’])?t|won(?:['’])?t|unable|without|\w+n(?:['’])?t)\b/i;
+
+function clausePrefix(sentence: string, index: number): string {
+  return (
+    sentence
+      .slice(0, index)
+      .split(/[,;:.]/)
+      .pop() ?? ''
+  );
+}
+
+/** Whether `re` matches with no negation earlier in the same clause. */
+function matchesAffirmatively(sentence: string, re: RegExp): boolean {
   for (const match of sentence.matchAll(re)) {
-    if (!NEGATION_BEFORE_RE.test(sentence.slice(0, match.index))) return true;
+    if (!CLAUSE_NEGATION_RE.test(clausePrefix(sentence, match.index))) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// A governing operation earlier in the sentence that makes an embedded
+// "be <condition>" a description of the operation's object, not an
+// infliction: "end one effect ... causing you to be charmed", "suppress any
+// effect causing a target to be charmed", "can't cause it to be restrained"
+// (eshyra-mx0d.3).
+const GOVERNING_OPERATION_BEFORE_RE = new RegExp(
+  String.raw`\b(?:end|ends|suppress\w*)\s+(?:one|any|an?|the)\s+(?:\w+\s+){0,3}effects?\b|\b(?:neither|nor|${CANT})\b[^,;:.]*\bcause[sd]?\b`,
+  'i',
+);
+
+// Subordinate gates, relative clauses and contrary operations that make a
+// non-copular infliction form a precondition, trigger or description rather
+// than an affirmative infliction (eshyra-mx0d.3).
+const NONCOPULAR_BLOCK_RE =
+  /\b(?:if|unless|while|until|once|when|whenever|that|who|whom|which|cures?|cured|removes?|removed|ends?|ending|restores?|restored|suppress\w*|prevents?|immune|immunity|unaffected)\b/i;
+
+/**
+ * Non-copular infliction forms ("subjected to the petrified condition",
+ * "trapped under the net and restrained") count only inside an affirmative
+ * main clause: not negated, not under a subordinate gate, relative clause,
+ * early-end trigger or contrary governing operation.
+ */
+function matchesInflictionClause(sentence: string, re: RegExp): boolean {
+  for (const match of sentence.matchAll(re)) {
+    const prefix = clausePrefix(sentence, match.index);
+    if (CLAUSE_NEGATION_RE.test(prefix)) continue;
+    if (NONCOPULAR_BLOCK_RE.test(prefix)) continue;
+    if (NEGATION_BEFORE_RE.test(sentence.slice(0, match.index))) continue;
+    return true;
+  }
+  return false;
+}
+
+function matchesCopularInfliction(sentence: string, re: RegExp): boolean {
+  for (const match of sentence.matchAll(re)) {
+    const before = sentence.slice(0, match.index);
+    if (NEGATION_BEFORE_RE.test(before)) continue;
+    if (GOVERNING_OPERATION_BEFORE_RE.test(before)) continue;
+    return true;
   }
   return false;
 }
@@ -166,10 +235,13 @@ const RELATION_PATTERNS: readonly {
       // Stillness of Mind (SRD p.28): the governing operation ends the
       // causing effect; the embedded "be charmed" does not inflict it.
       // Keep this source grammar bounded, including each list alternative.
-      new RegExp(
-        `\\bend one effect on yourself that is causing you to be ${LIST}${c}\\b`,
-        'i',
-      ).test(s) ||
+      matchesAffirmatively(
+        s,
+        new RegExp(
+          `\\bend one effect on yourself that is causing you to be ${APPLIES_ADVERBS}${LIST_Q}${c}\\b${CONDITION_TAIL}`,
+          'gi',
+        ),
+      ) ||
       new RegExp(`\\bno longer\\s+(?:being\\s+)?${LIST}${c}\\b`, 'i').test(s) ||
       new RegExp(`\\bceases?\\s+to\\s+be\\s+${c}\\b`, 'i').test(s) ||
       new RegExp(`\\b${c}\\s+condition\\s+(?:also\\s+)?ends\\b`, 'i').test(s) ||
@@ -177,13 +249,22 @@ const RELATION_PATTERNS: readonly {
       // Mass Heal (eshyra-53fm): "cured of all diseases and any effect making
       // them blinded or deafened" — the cure ends the causing effect. Closed
       // form: the object must be "any effect making/causing" the condition.
-      new RegExp(
-        `\\bcured\\s+of\\s+(?:\\w+\\s+){0,4}any\\s+effects?\\s+(?:making|causing)\\s+(?:\\w+\\s+)?${LIST}${c}\\b`,
-        'i',
-      ).test(s) ||
+      matchesAffirmatively(
+        s,
+        new RegExp(
+          `\\bcured\\s+of\\s+(?:\\w+\\s+){0,4}any\\s+effects?\\s+(?:making|causing)\\s+(?:\\w+\\s+)?${LIST}${c}\\b`,
+          'gi',
+        ),
+      ) ||
       // Speak with Plants (eshyra-53fm): "cause the plants created by the
       // entangle spell to release a restrained creature" frees the creature.
-      new RegExp(`\\breleases?\\s+an?\\s+${c}\\s+creature\\b`, 'i').test(s) ||
+      // Only restrained is source-justified: releasing a creature from
+      // confinement does not cure poison, end fear or wake it (S4).
+      (c === 'restrained' &&
+        matchesAffirmatively(
+          s,
+          /\breleases?\s+an?\s+restrained\s+creature\b/gi,
+        )) ||
       // Swallow actions (eshyra-53fm): "that creature is swallowed, and the
       // grapple ends" ends the grappled condition.
       (c === 'grappled' &&
@@ -275,7 +356,15 @@ const RELATION_PATTERNS: readonly {
       // can't be charmed". The spell doesn't prevent the condition; it is
       // gated on the target's existing immunity to it.
       new RegExp(
-        `\\b(?:that|who|if\\s+\\w+)\\s+${CANT}\\s+be(?:come)?\\s+${LIST}${c}\\b`,
+        `\\b(?:that|who|if\\s+\\w+)\\s+${CANT}\\s+be(?:come)?\\s+${APPLIES_ADVERBS}${LIST_Q}${c}\\b`,
+        'i',
+      ).test(s) ||
+      // Non-copular infliction forms inside a subordinate gate or early-end
+      // trigger ("The effect ends early if you are subjected to the petrified
+      // condition", "While the target is trapped under the net and
+      // restrained") are preconditions, not applications (eshyra-mx0d.3).
+      new RegExp(
+        `\\b(?:if|unless|while|until|once|when)\\s+[^,;:.]*\\b(?:subjected\\s+to\\s+the\\s+${c}\\s+condition|trapped\\s+(?:\\w+\\s+){0,3}and\\s+${APPLIES_CONDITION_LIST_PREFIX}${c}\\b)`,
         'i',
       ).test(s),
   },
@@ -286,50 +375,70 @@ const RELATION_PATTERNS: readonly {
       // "can't become invisible until the spell ends", "The devil can't be
       // frightened while it can see an allied creature".
       new RegExp(
-        `\\b${CANT}\\s+(?:be(?:come)?|being)\\s+${APPLIES_ADVERBS}${LIST}${c}\\b`,
+        `\\b${CANT}\\s+(?:be(?:come)?|being)\\s+${APPLIES_ADVERBS}${LIST_Q}${c}\\b`,
         'i',
       ).test(s) ||
       // Negated causation: "magical effects can't reduce its speed or cause
       // it to be restrained" (Kraken's Freedom of Movement trait).
       new RegExp(
-        `\\b(?:${CANT}|neither|nor)\\b[^,;:.]*\\bcause[sd]?\\b[^,;:.]*\\bbe(?:come)?\\s+${LIST}${c}\\b`,
+        `\\b(?:${CANT}|neither|nor)\\b[^,;:.]*\\bcause[sd]?\\b[^,;:.]*\\bbe(?:come)?\\s+${APPLIES_ADVERBS}${LIST_Q}${c}\\b`,
         'i',
       ).test(s),
   },
   {
     relation: 'applies',
     test: (s, c) =>
-      matchesWithoutNegation(
+      // Copular/passive infliction: "becomes frightened", "is knocked
+      // prone", "or be magically charmed by the aboleth", "is deafened and
+      // frightened", "is also paralyzed", "becoming petrified"
+      // (eshyra-mx0d). Between the verb and the condition the grammar allows
+      // sentence adverbs (APPLIES_ADVERBS) and earlier members of a condition
+      // list (APPLIES_CONDITION_LIST_PREFIX); both are closed sets. The
+      // classified condition must end its predicate (CONDITION_TAIL), so a
+      // condition adjective modifying a new subject ("blinded, and frightened
+      // creatures can approach it") is not a list member (eshyra-mx0d.3).
+      // A governing end/suppress/negated-cause operation earlier in the
+      // sentence keeps the embedded "be <condition>" from inflicting it.
+      // "both" may interpose ("you and the creature are both restrained" —
+      // the Grappler feat's pin; eshyra-o9bd.18.7.5). The levels-of
+      // alternative is Cackle Fever's "gains one level of exhaustion"
+      // (eshyra-o9bd.18.7.9).
+      matchesCopularInfliction(
         s,
-        // Copular/passive infliction: "becomes frightened", "is knocked
-        // prone", "or be magically charmed by the aboleth", "is deafened and
-        // frightened", "is also paralyzed", "becoming petrified"
-        // (eshyra-mx0d). Between the verb and the condition the grammar
-        // allows sentence adverbs (APPLIES_ADVERBS) and earlier members of a
-        // condition list (APPLIES_CONDITION_LIST_PREFIX), so a list member or
-        // an adverbed condition classifies the same as the bare form. Both
-        // extensions are bounded: adverbs are a closed word set, list members are SRD condition names only, so the wildcard
-        // cannot swallow an unrelated clause.
-        // eshyra-xogv: non-copular infliction printed in the SRD — "subjected
-        // to the petrified condition" (Flesh to Stone, Prismatic Spray/Wall),
-        // "trapped under the net and restrained" (Falling Net), and Divine
-        // Word's hit-point-threshold effect bullets ("• 40 hit points or
-        // fewer: deafened and blinded for 10 minutes"). "is stable but
-        // poisoned" (giant centipede) and the qualified list members above
-        // ride the shared adverb / list-prefix sets.
-        // "both" may interpose ("you and the creature are both restrained"
-        // — the Grappler feat's pin applies restrained on success;
-        // eshyra-o9bd.18.7.5). The second alternative is Cackle Fever's
-        // "gains one level of exhaustion", which applies the condition just
-        // like "suffers … levels of" (eshyra-o9bd.18.7.9).
-        // eshyra-sexr: "can escape from the corpse using 5 feet of movement,
-        // exiting prone" (giant frog/toad swallow) leaves the creature prone,
-        // so "exiting <condition>" is printed infliction.
         new RegExp(
-          `\\bexiting\\s+${c}\\b|\\b(?:becom(?:es?|ing)|falls?|be|is|are|knocked)\\s+${APPLIES_ADVERBS}${APPLIES_CONDITION_LIST_PREFIX}${c}\\b|\\bsubjected\\s+to\\s+the\\s+${c}\\s+condition\\b|\\btrapped\\s+(?:\\w+\\s+){0,3}and\\s+${APPLIES_CONDITION_LIST_PREFIX}${c}\\b|•\\s*\\d+\\s+hit\\s+points\\s+or\\s+fewer:\\s+${APPLIES_CONDITION_LIST_PREFIX}${c}\\b|\\b(?:suffers?|gains?)(?:\\s+\\w+)?\\s+levels?\\s+of\\s+${c}\\b`,
+          `\\b(?:becom(?:es?|ing)|falls?|be|is|are|knocked)\\s+${APPLIES_ADVERBS}${APPLIES_CONDITION_LIST_PREFIX}${c}\\b${CONDITION_TAIL}|\\b(?:suffers?|gains?)(?:\\s+\\w+)?\\s+levels?\\s+of\\s+${c}\\b`,
           'gi',
         ),
-      ),
+      ) ||
+      // eshyra-xogv non-copular infliction printed in the SRD: "subjected to
+      // the petrified condition" (Flesh to Stone, Prismatic Spray/Wall) and
+      // "trapped under the net and restrained" (Falling Net). Anchored to an
+      // affirmative main clause (eshyra-mx0d.3): "ends early if you are
+      // subjected to ...", "While the target is trapped ..." and negated or
+      // relative forms do not apply.
+      matchesInflictionClause(
+        s,
+        new RegExp(
+          `\\bsubjected\\s+to\\s+the\\s+${c}\\s+condition\\b|\\btrapped\\s+(?:\\w+\\s+){0,3}and\\s+${APPLIES_CONDITION_LIST_PREFIX}${c}\\b${CONDITION_TAIL}`,
+          'gi',
+        ),
+      ) ||
+      // Divine Word's hit-point-threshold effect bullets: only under "suffers
+      // an effect based on its current hit points", never under a cure or
+      // other governing operation ("The spell cures the following
+      // conditions: • 40 hit points or fewer: deafened and blinded").
+      new RegExp(
+        `\\bsuffers?\\s+an?\\s+effects?\\b[^.•]*(?:•[^•.]*)*•\\s*\\d+\\s+hit\\s+points\\s+or\\s+fewer:\\s+${APPLIES_CONDITION_LIST_PREFIX}${c}\\b${CONDITION_TAIL}`,
+        'i',
+      ).test(s) ||
+      // eshyra-sexr: the swallow corpse escape ("can escape from the corpse
+      // using 5 feet of movement, exiting prone") leaves the creature prone.
+      // Closed to that printed shape: a bare "exiting prone" precondition
+      // ("If exiting prone, ...") is not infliction.
+      new RegExp(
+        `\\bescape\\s+from\\s+the\\s+corpse\\s+(?:by\\s+)?using\\s+\\d+\\s+feet\\s+of\\s+movement,\\s+exiting\\s+${c}\\b`,
+        'i',
+      ).test(s),
   },
 ];
 

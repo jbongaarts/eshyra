@@ -284,3 +284,233 @@ describe('exiting a swallow prone is printed infliction (eshyra-sexr)', () => {
     ).not.toBe('applies');
   });
 });
+
+// eshyra-mx0d.3: repairs for the Sol stack review (eshyra-mx0d.2 S1-S5). Each
+// matrix pairs affirmative positives with the governing-context controls that
+// must not become `applies`/`removes`.
+describe('governing operation stays authoritative (eshyra-mx0d.3 S1)', () => {
+  const relationOf = (text: string, condition: string) =>
+    deriveConditionMechanics(text).find((e) => e.condition === condition)
+      ?.relation;
+  const qualifications = [
+    'charmed',
+    'magically charmed',
+    'instantly charmed',
+    'charmed (if you chose awe) or frightened',
+    'frightened or charmed',
+    'frightened (if you chose fear) or charmed',
+  ];
+  const stateOf = (q: string) =>
+    q.includes('frightened')
+      ? (['charmed', 'frightened'] as const)
+      : (['charmed'] as const);
+  const operations: readonly [string, (q: string) => string, string][] = [
+    [
+      'end',
+      (q) =>
+        `You can end one effect on yourself that is causing you to be ${q}.`,
+      'removes',
+    ],
+    [
+      'cannot-cause',
+      (q) => `The spell cannot cause you to be ${q}.`,
+      'prevents',
+    ],
+    ['cant-be', (q) => `The target can’t be ${q}.`, 'prevents'],
+    [
+      'immunity-gate',
+      (q) =>
+        `Creatures that cannot be ${q} automatically succeed on this saving throw.`,
+      'gates',
+    ],
+  ];
+  for (const [name, build, relation] of operations) {
+    for (const q of qualifications) {
+      for (const condition of stateOf(q)) {
+        it(`${name} keeps ${relation} for ${condition}: ${q}`, () => {
+          expect(relationOf(build(q), condition)).toBe(relation);
+        });
+      }
+    }
+  }
+});
+
+describe('condition lists versus coordinated clauses (eshyra-mx0d.3 S2)', () => {
+  const relationOf = (text: string, condition: string) =>
+    deriveConditionMechanics(text).find((e) => e.condition === condition)
+      ?.relation;
+  const firstMembers = [
+    'blinded',
+    'poisoned for 5 minutes',
+    'grappled (escape DC 13)',
+  ];
+  for (const first of firstMembers) {
+    it(`a new subject after "${first}" is not a list member`, () => {
+      expect(
+        relationOf(
+          `The target is ${first}, and unconscious creatures cannot be targeted.`,
+          'unconscious',
+        ),
+      ).toBe('mention');
+    });
+    it(`a genuine list after "${first}" applies every member`, () => {
+      expect(
+        relationOf(
+          `The target is ${first} and unconscious until the spell ends.`,
+          'unconscious',
+        ),
+      ).toBe('applies');
+      expect(
+        relationOf(
+          `The target is ${first} and unconscious.`,
+          first.split(' ')[0] as string,
+        ),
+      ).toBe('applies');
+    });
+  }
+  it('does not apply frightened to a different subject', () => {
+    expect(
+      relationOf(
+        'The target is blinded, and frightened creatures can approach it.',
+        'frightened',
+      ),
+    ).toBe('mention');
+    expect(
+      relationOf(
+        'The target is blinded, and frightened creatures can approach it.',
+        'blinded',
+      ),
+    ).toBe('applies');
+  });
+});
+
+describe('non-copular infliction needs an affirmative clause (eshyra-mx0d.3 S3)', () => {
+  const relationOf = (text: string, condition: string) =>
+    deriveConditionMechanics(text).find((e) => e.condition === condition)
+      ?.relation;
+  const forms: readonly [string, (ctx: string) => string, string][] = [
+    [
+      'subjected',
+      (ctx) => `${ctx}subjected to the petrified condition`,
+      'petrified',
+    ],
+    [
+      'trapped',
+      (ctx) => `${ctx}trapped under the net and restrained`,
+      'restrained',
+    ],
+  ];
+  for (const [name, build, condition] of forms) {
+    it(`${name}: affirmative main clause applies`, () => {
+      expect(relationOf(`The creature is ${build('')}.`, condition)).toBe(
+        'applies',
+      );
+    });
+    for (const gate of ['If', 'While', 'Until', 'Unless']) {
+      it(`${name}: ${gate} gate does not apply`, () => {
+        expect(
+          relationOf(
+            `${gate} the target is ${build('')}, it takes damage.`,
+            condition,
+          ),
+        ).not.toBe('applies');
+      });
+    }
+    it(`${name}: early-end trigger does not apply`, () => {
+      expect(
+        relationOf(`The effect ends early if you are ${build('')}.`, condition),
+      ).not.toBe('applies');
+    });
+    it(`${name}: relative clause does not apply`, () => {
+      expect(
+        relationOf(
+          `The spell cures a creature that is ${build('')}.`,
+          condition,
+        ),
+      ).not.toBe('applies');
+    });
+  }
+  it('a cure bullet list does not apply', () => {
+    const text =
+      'The spell cures the following conditions based on current hit points: • 40 hit points or fewer: deafened and blinded.';
+    expect(relationOf(text, 'deafened')).not.toBe('applies');
+    expect(relationOf(text, 'blinded')).not.toBe('applies');
+  });
+  it('a suffers-an-effect bullet list still applies', () => {
+    expect(
+      relationOf(
+        'On a failed save, a creature suffers an effect based on its current hit points: • 40 hit points or fewer: deafened and blinded for 10 minutes',
+        'blinded',
+      ),
+    ).toBe('applies');
+  });
+  it('a bare "exiting prone" precondition is not infliction', () => {
+    expect(
+      relationOf(
+        'If exiting prone, a creature has disadvantage on its next check.',
+        'prone',
+      ),
+    ).not.toBe('applies');
+  });
+  it('corpse escape keeps the printed exiting-prone infliction', () => {
+    expect(
+      relationOf(
+        'A swallowed creature can escape from the corpse by using 5 feet of movement, exiting prone.',
+        'prone',
+      ),
+    ).toBe('applies');
+  });
+});
+
+describe('release / cure removal is affirmative and source-justified (eshyra-mx0d.3 S4-S5)', () => {
+  const relationOf = (text: string, condition: string) =>
+    deriveConditionMechanics(text).find((e) => e.condition === condition)
+      ?.relation;
+  const families = [
+    'poisoned',
+    'frightened',
+    'unconscious',
+    'charmed',
+    'blinded',
+    'grappled',
+    'prone',
+  ];
+  for (const condition of families) {
+    it(`release a ${condition} creature fails closed`, () => {
+      expect(
+        relationOf(
+          `You can release a ${condition} creature from the cage.`,
+          condition,
+        ),
+      ).not.toBe('removes');
+    });
+  }
+  it('release a restrained creature still removes', () => {
+    expect(
+      relationOf('The plants release a restrained creature.', 'restrained'),
+    ).toBe('removes');
+  });
+  for (const [text, condition] of [
+    ['The target is not cured of any effect making it blinded.', 'blinded'],
+    [
+      'Creatures healed by this spell are not cured of all diseases and any effect making them blinded or deafened.',
+      'deafened',
+    ],
+    [
+      'Creatures healed by this spell are not cured of all diseases and any effect making them blinded or deafened.',
+      'blinded',
+    ],
+    ['You cannot release a restrained creature.', 'restrained'],
+    ['You can’t release a restrained creature.', 'restrained'],
+  ] as const) {
+    it(`negated form does not remove ${condition}: ${text.slice(0, 60)}`, () => {
+      expect(relationOf(text, condition)).not.toBe('removes');
+    });
+  }
+  it('affirmative cure list removes every alternative', () => {
+    const text =
+      'Creatures healed by this spell are also cured of all diseases and any effect making them blinded or deafened.';
+    expect(relationOf(text, 'blinded')).toBe('removes');
+    expect(relationOf(text, 'deafened')).toBe('removes');
+  });
+});
