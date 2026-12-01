@@ -45,7 +45,7 @@ Every inventoried candidate has exactly one of these dispositions:
 
 | Disposition | Meaning and required behavior |
 | --- | --- |
-| `complete` | A closed projection represents every mechanically relevant clause. The schema and deterministic consumer are named. Recognized grammar emits it; drift fails the importer/readiness gate. |
+| `complete` | A closed projection represents every mechanically relevant clause. The schema and deterministic consumer are named. Recognized grammar emits it. For a value that depends on prose intent, a reviewed census table emits it instead (ADR 0021). Drift fails the importer/readiness gate. |
 | `typed-core-with-prose-qualifier` | A closed core is exact and independently usable; a specifically identified remainder is retained as prose and explicitly requires adjudication. Consumers use only the core. |
 | `model-adjudicated` | The complete clause remains source text because no deterministic consumer owns it; model interpretation is the intended terminal boundary over available tools. |
 | `unsupported` | Deterministic execution needs structure that is not implemented. Source is retained, the owner/reason is named, and readiness must not claim deterministic support. |
@@ -187,7 +187,8 @@ decision. Do not create a parallel follow-up bead when an existing owner listed
 in the inventory already covers the work.
 
 Future prompts and code reviews must name: the deterministic authority; the
-closed grammar and failure behavior; the complete versus qualifier boundary;
+closed grammar (or, for prose-intent values, the reviewed census table, per
+ADR 0021) and failure behavior; the complete versus qualifier boundary;
 the retained source field/body; the system owner; the audit/readiness gate; and
 the existing bead. Reviewers should reject silent optional typing, generic
 raw/parsed wrappers, ad-hoc consumer parsing, and readiness claims unsupported

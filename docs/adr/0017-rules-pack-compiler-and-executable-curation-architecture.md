@@ -162,7 +162,9 @@ Because the compiler now owns semantics, agents need a decision hierarchy for
    effect forms, usage/recharge phrasing, damage/healing/save/modifier
    structures). *Narrowed by ADR 0021: notation only. No rung infers prose
    intent; every intent decision is a census-table row (rung 3).*
-3. **Declarative source-grounded curation** for irregular semantic families —
+3. **Declarative source-grounded curation** for irregular semantic families,
+   *and (ADR 0021) for every prose-intent decision however regular, as a census
+   table* —
    especially where an engineer or agent must already read and classify each
    clause individually. A declarative curated specification is often clearer
    and more trustworthy than increasingly elaborate natural-language inference

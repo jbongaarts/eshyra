@@ -176,10 +176,11 @@ hand-curated data per record.
 > saving throw", recharge annotations, ranges, durations. It must **not** decide
 > the *intent* of prose: whether a sentence applies, removes, prevents, gates,
 > grants or limits something, or who holds an advantage and on what. Complete
-> enumeration of the SRD families that did this found substantial wrong-entry
-> rates (from about 2.5% for proficiency grants to over 40% for saving throws,
-> counting incomplete typing), plus omissions, after sampled and bounded audits
-> had passed them (ADR 0021, Context). Prose intent is decided by an
+> enumeration of the SRD families whose typed data this produced found
+> substantial wrong-entry rates (from about 2.5% for proficiency grants to over
+> 40% for saving throws, counting incomplete typing, across all emitters of each
+> family), plus omissions. These were residual defects outside what earlier
+> bounded audits had established (ADR 0021, Context). Prose intent is decided by an
 > LLM into a reviewed census table (§4.3).
 
 Use grammars for repeated notation, not just repeated typography. They are
