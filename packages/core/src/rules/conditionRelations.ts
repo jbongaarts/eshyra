@@ -55,6 +55,8 @@
  * mentions=`mention`.
  */
 
+import { deepFreeze } from './censusCore.js';
+
 /**
  * The closed vocabulary and the lexical condition-name list are frozen, and the
  * importer, census checker and audit read module-private frozen copies rather
@@ -132,3 +134,12 @@ export function namedConditions(text: string): readonly string[] {
     new RegExp(`\\b${condition}\\b`, 'i').test(text),
   );
 }
+
+// Every exported function and list is frozen, so nothing a genuine build or
+// audit calls can be replaced or extended through an export alias
+// (eshyra-rv4f.11, S7).
+deepFreeze(relationVocabulary);
+deepFreeze(lexicalConditionNames);
+deepFreeze(namedConditions);
+deepFreeze(CONDITION_RELATION_VALUES);
+deepFreeze(MECHANICS_CONDITION_NAMES);

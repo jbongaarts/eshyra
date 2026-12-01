@@ -40,6 +40,8 @@ const row = (over: Record<string, string> = {}) => ({
   condition: 'charmed',
   relation: 'applies' as const,
   sourceText: 'The target is charmed.',
+  decidedBy: 'gpt-6.2-sol' as const,
+  ambiguity: 'low' as const,
   ...over,
 });
 
@@ -550,6 +552,46 @@ describe('condition-relation census: fail-closed importer resolution', () => {
     expect(
       () => new ConditionCensusIndex([row({ recordKey: 'spell:z' }), row()]),
     ).toThrow(/not sorted/);
+  });
+
+  it('requires a known decidedBy and a consistent ambiguity marking (S9)', () => {
+    const bad = (over: Record<string, unknown>) => () =>
+      new ConditionCensusIndex([{ ...row(), ...over } as never]);
+    expect(bad({ decidedBy: undefined })).toThrow(/decidedBy/);
+    expect(bad({ decidedBy: 'gpt-4' })).toThrow(/known model id/);
+    expect(bad({ ambiguity: undefined })).toThrow(/ambiguity/);
+    expect(bad({ ambiguity: 'medium' })).toThrow(/ambiguity/);
+    expect(bad({ ambiguity: 'high' })).toThrow(/ambiguityBasis/);
+    expect(bad({ ambiguity: 'high', ambiguityBasis: ' ' })).toThrow(
+      /ambiguityBasis/,
+    );
+    expect(
+      bad({
+        ambiguity: 'high',
+        ambiguityBasis: 'Two readings.',
+        decidedBy: 'claude-sonnet-5-5',
+      }),
+    ).toThrow(/adjudicated by gpt-6.2-sol/);
+    expect(bad({ ambiguityBasis: 'Unneeded.' })).toThrow(/must not carry/);
+    expect(
+      new ConditionCensusIndex([
+        row({ ambiguity: 'high', ambiguityBasis: 'Two readings.' }),
+      ]).row('spell:test', '/mechanics', 'charmed')?.ambiguity,
+    ).toBe('high');
+  });
+
+  it('every committed row records its decider and an ambiguity marking (S9)', () => {
+    expect(CONDITION_RELATION_CENSUS).toHaveLength(555);
+    for (const r of CONDITION_RELATION_CENSUS) {
+      expect(r.decidedBy).toBe('gpt-6.2-sol');
+      expect(['low', 'high']).toContain(r.ambiguity);
+      expect(r.ambiguityBasis !== undefined).toBe(r.ambiguity === 'high');
+    }
+    const high = CONDITION_RELATION_CENSUS.filter(
+      (r) => r.ambiguity === 'high',
+    );
+    expect(high.length).toBeGreaterThan(0);
+    expect(high.length).toBeLessThan(CONDITION_RELATION_CENSUS.length / 4);
   });
 });
 

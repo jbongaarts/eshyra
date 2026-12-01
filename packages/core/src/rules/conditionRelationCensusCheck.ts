@@ -10,10 +10,12 @@
  * and that every row still quotes the printed source.
  */
 
+import { deepFreeze } from './censusCore.js';
 import {
+  CENSUS_ADJUDICATOR,
+  CENSUS_MODEL_IDS,
   CONDITION_RELATION_CENSUS,
   type ConditionRelationCensusRow,
-  deepFreeze,
 } from './conditionRelationCensus.js';
 import {
   lexicalConditionNames,
@@ -25,6 +27,7 @@ import type { RulesRecord } from './types.js';
 // alias can change what the importer or audit accepts (eshyra-rv4f.9, S7).
 const CONDITION_NAMES: ReadonlySet<string> = lexicalConditionNames();
 const RELATIONS: ReadonlySet<string> = relationVocabulary();
+const MODEL_IDS: ReadonlySet<string> = new Set(CENSUS_MODEL_IDS);
 const MECHANICS_POINTER_RE = /^(?:\/[^/~]+)*\/mechanics$/;
 
 function compareStrings(a: string, b: string): number {
@@ -80,6 +83,36 @@ export function validateConditionRelationCensus(
         `condition census row sourceText does not name its condition (${id})`,
       );
     }
+    if (!MODEL_IDS.has(row.decidedBy)) {
+      throw new Error(
+        `condition census row decidedBy ${JSON.stringify(row.decidedBy)} is not a known model id (${id})`,
+      );
+    }
+    if (row.ambiguity !== 'low' && row.ambiguity !== 'high') {
+      throw new Error(
+        `condition census row ambiguity must be "low" or "high" (${id})`,
+      );
+    }
+    if (row.ambiguity === 'high') {
+      if (
+        typeof row.ambiguityBasis !== 'string' ||
+        row.ambiguityBasis.trim() !== row.ambiguityBasis ||
+        row.ambiguityBasis === ''
+      ) {
+        throw new Error(
+          `condition census row with ambiguity "high" needs a non-empty, trimmed ambiguityBasis (${id})`,
+        );
+      }
+      if (row.decidedBy !== CENSUS_ADJUDICATOR) {
+        throw new Error(
+          `condition census row with ambiguity "high" must be adjudicated by ${CENSUS_ADJUDICATOR} (${id})`,
+        );
+      }
+    } else if (row.ambiguityBasis !== undefined) {
+      throw new Error(
+        `condition census row with ambiguity "low" must not carry an ambiguityBasis (${id})`,
+      );
+    }
     if (seen.has(id)) {
       throw new Error(`condition census has a duplicate row (${id})`);
     }
@@ -124,26 +157,30 @@ export interface ConditionSite {
  * from the FINAL record (`ownerProse`), which is sound for the shipped pack
  * (verified over all 398 sites) but is NOT producer-time evidence.
  */
+function witnessId(recordKey: string, path: string): string {
+  return `${recordKey}\u0000${path}`;
+}
+
 export class ConditionProseWitness {
   readonly #prose = new Map<string, string>();
 
-  private static id(recordKey: string, path: string): string {
-    return `${recordKey}\u0000${path}`;
+  constructor() {
+    Object.freeze(this);
   }
 
   /** Record the prose a producer read; a later producer pass supersedes. */
   record(recordKey: string, path: string, prose: string): void {
-    this.#prose.set(ConditionProseWitness.id(recordKey, path), prose);
+    this.#prose.set(witnessId(recordKey, path), prose);
   }
 
   /** Record only when no producer already did (generic pre-transform snapshot). */
   recordIfAbsent(recordKey: string, path: string, prose: string): void {
-    const id = ConditionProseWitness.id(recordKey, path);
+    const id = witnessId(recordKey, path);
     if (!this.#prose.has(id)) this.#prose.set(id, prose);
   }
 
   get(recordKey: string, path: string): string | undefined {
-    return this.#prose.get(ConditionProseWitness.id(recordKey, path));
+    return this.#prose.get(witnessId(recordKey, path));
   }
 }
 
@@ -300,7 +337,9 @@ function ownerProse(
 /**
  * Every `mechanics` object under `data` that has a `conditions` array, paired
  * with the producer-owned prose it was derived from (`ownerProse`). Shared by
- * the importer and the audit so both pair prose identically.
+ * the importer and the audit. The importer passes a `witness` and pairs each
+ * site with the prose its producer recorded; the audit passes none and pairs
+ * with prose reconstructed from the final record (`ownerProse`).
  */
 export function conditionSites(
   data: unknown,
@@ -393,11 +432,6 @@ export class ConditionCensusIndex {
     return Object.freeze([...this.#byRecord.keys()]);
   }
 }
-
-// The class and its prototype are frozen so no method can be replaced through
-// the export or `Object.getPrototypeOf(index)` (eshyra-rv4f.9, S7).
-Object.freeze(ConditionCensusIndex.prototype);
-Object.freeze(ConditionCensusIndex);
 
 // Private deep-frozen rows, captured at module load: the genuine import and
 // audit resolve against this index, never a later read of an exported alias.
@@ -599,3 +633,23 @@ export function applyConditionRelationCensus(
   }
   return out;
 }
+
+// Every class, prototype, static and function this module exports is
+// deep-frozen, so no genuine build or audit can be redirected by replacing a
+// method through an exported alias or `Object.getPrototypeOf(instance)`: the
+// witness's get/record/recordIfAbsent, the index methods, and every helper
+// (eshyra-rv4f.9 S7, eshyra-rv4f.11 S7). New exports must be added here; the
+// export-walk test in conditionCensusImmutability.test.ts fails otherwise.
+deepFreeze(ConditionProseWitness);
+deepFreeze(ConditionCensusIndex);
+deepFreeze(validateConditionRelationCensus);
+deepFreeze(witnessConditionProse);
+deepFreeze(reconstructFeatureText);
+deepFreeze(featureOptionTexts);
+deepFreeze(stripFeatureOptionText);
+deepFreeze(sphereRecordText);
+deepFreeze(conditionSites);
+deepFreeze(conditionCensusIndex);
+deepFreeze(checkRecordAgainstCensus);
+deepFreeze(censusRecordsMissingFrom);
+deepFreeze(applyConditionRelationCensus);
