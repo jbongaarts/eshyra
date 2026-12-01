@@ -64,6 +64,11 @@ the bead owning the deterministic consumer establishes the domain contract.
 | Yes | Yes | Yes | `complete` typed projection |
 | Yes | Partially | Typed core independently valid | `typed-core-with-prose-qualifier` |
 
+*Narrowed by [ADR 0021](0021-prose-intent-is-llm-decided-into-reviewed-census-tables.md):*
+where a field's typed value depends on prose intent, "grammar closed" is
+satisfied by a reviewed census table, not by a recognized grammar. The
+disposition vocabulary and field scope are unchanged.
+
 Parsers fail closed inside their declared authority. A `complete` parser emits
 the projection or fails on source drift/unsupported grammar; it never silently
 omits a clause. A partial parser marks the qualifier and retains it. The other

@@ -10,7 +10,8 @@
   verbatim.
 - **Narrows:** [ADR 0017](0017-rules-pack-compiler-and-executable-curation-architecture.md)
   §4 (implementation-technique hierarchy), and with it `docs/rules-pack-compiler.md`
-  §4.2 and §10.
+  §4.2–§4.4 and §10; and [ADR 0019](0019-typed-boundary-for-semi-structured-source-strings.md)'s
+  grammar route to a `complete` projection (see §7 below).
 - **Relates to:** [ADR 0020](0020-rules-pack-as-rule-awareness-infrastructure-with-bounded-deterministic-capabilities.md)
   (the truthfulness bar the pack is frozen against).
 
@@ -33,20 +34,31 @@ to be right for the SRD. They were not:
   states that its source-fidelity lane was "an adversarial sample plus bounded
   corpus queries", and that a clean lane "does not mean completeness". The
   second cross-model audit (`eshyra-o9bd.19.6.7`) was bounded the same way.
-- **Complete enumeration found high defect rates.** When the outputs were
+- **Complete enumeration found substantial defects.** When outputs were
   checked one by one against print (GPT-6.2 Sol, read-only):
-  - **Condition relations:** 47 of 555 labels were wrong in the first pass. A
-    review of every row of the resulting table then found about 92 more,
-    inherited from the classifier's unchanged labels.
-  - **Roll modifiers:** 93 of 293 wrong, plus 90 printed modifiers missing.
-  - **Saving throws:** 215 of 493 wrong, plus 130 missing. This count includes
-    typing that was correct but incomplete.
-  - **Resources and resets:** 17 of 510 wrong, plus 148 missing.
-  - **Proficiency grants:** 2 of 79 wrong, plus 30 missing.
-- **Generalizing the grammar did not converge.** Two rounds of repair to the
-  condition grammar (`eshyra-mx0d.2`, `.4`) each drew five material findings
-  from constructed sentences that never occur in the SRD, while every real pack
-  label was correct.
+  - **Condition relations** (555 leaves): a repair stack changed 47 labels,
+    each verified correct against print (`eshyra-mx0d.2` S6). A review of every
+    row of the resulting table then found **87 further wrong labels and 9 rows
+    whose quote omitted the operative sentence**, almost all inherited unchanged
+    from the classifier (`eshyra-rv4f.2`; repaired in `eshyra-rv4f.3`). One
+    example: `creature:bat` labelled deafened `mention` beside a printed
+    prohibition on using blindsight while deafened, which is an exclusion.
+  - **Family enumerations at `895654d0`** (`eshyra-o5pb.1`–`.3`). The
+    denominators are the entries the pack emitted, from the heuristics and from
+    other emitters in the same family. "Wrong" includes both false values and
+    correct-but-incomplete typing (incomplete typing dominates for saves).
+    Omissions are printed items with no entry, outside the denominator:
+    - **Roll modifiers:** 93 of 293 wrong, plus 90 omitted.
+    - **Saving throws:** 215 of 493 wrong, plus 130 omitted.
+    - **Resources and resets:** 17 of 510 wrong (about 3%), plus 148 omitted.
+    - **Proficiency grants:** 2 of 79 wrong (about 2.5%), plus 30 omitted.
+- **Bounded review did not establish whole-family fidelity.** The first audit
+  had already found wrong modifier holders and misowned save damage (`L1-F3`,
+  `L1-F5`). These were repaired as instances, without enumerating the family.
+- **Generalizing the grammar did not converge.** Two review rounds on the
+  condition grammar (`eshyra-mx0d.2`, `.4`) each found five material defect
+  classes on constructed inputs. The reviews did not clear the grammar's broader
+  semantic contract.
 
 Deciding what a sentence means is contextual judgment. It is the kind of task a
 model is for, not a deterministic heuristic, even a generalized one.
@@ -130,6 +142,22 @@ auditable, because every row quotes the print. ADR 0007 §3 is unchanged: no
 values from training-data knowledge, no filling gaps the source does not
 contain, and no substitute for the importer round-trip.
 
+### 7. Where prose intent sits in the existing decision tables
+
+The rule applies however regular the phrasing is. A structurally regular clause
+and an irregular clause that both carry an intent decision both route to a
+census table; only their notation (dice, DCs, ranges) may still be parsed. No
+rung of ADR 0017 §4 decides intent by inference:
+- shared grammars (rung 2) parse notation;
+- curated specification (rung 3) is the home of every intent decision, with
+  census-row evidence;
+- exceptional procedural code (rung 4) may not infer intent either.
+
+For ADR 0019, a `complete` or `typed-core-with-prose-qualifier` projection
+whose fields carry prose intent is reached through a census table, not through
+a recognized grammar. Its disposition vocabulary and field scope are otherwise
+unchanged.
+
 ## Consequences
 
 - **Narrower grammar rung.** ADR 0017 §4 level 2 ("shared semantic grammars")
@@ -156,8 +184,10 @@ contain, and no substitute for the importer round-trip.
 - **Keep the heuristics and disclose their limits.** Rejected: the measured
   false-value rates are too high for a pack frozen against ADR 0020's
   truthfulness bar.
-- **Sampled audits as the evidence.** Rejected: sampling is how 8–44% error
-  rates went unnoticed through two independent audits.
+- **Sampled audits as the evidence.** Rejected: sampled and bounded audits
+  passed families whose complete enumeration then showed wrong-entry rates from
+  about 2.5% (proficiency grants) to over 40% (saving throws, counting
+  incomplete typing), plus omissions.
 - **Human review of every row.** Rejected as impractical at this scale. Model
   decisions, with recorded provenance and escalation of ambiguous rows to a
   stronger reviewer, give per-row accountability.
