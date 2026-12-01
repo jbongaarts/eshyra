@@ -43,6 +43,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import type { ConditionRelationCensusRow } from '../../../src/rules/conditionRelationCensus.js';
+import type { ModifierCensusRow } from '../../../src/rules/modifierCensus/index.js';
 import { excludeActionOwnedRuleDuplicates } from './actionOwnedRuleDedup.js';
 import {
   enrichProvenanceFromContentSpans,
@@ -2096,6 +2097,7 @@ export interface RunImporterInput {
    * committed one. Production imports never set it.
    */
   readonly conditionRelationCensus?: readonly ConditionRelationCensusRow[];
+  readonly modifierCensus?: readonly ModifierCensusRow[];
   /**
    * Explicit ignore-reason codes allowed to cover inventory items classified
    * as stat blocks. The real importer supplies none; reduced typography
@@ -3603,8 +3605,14 @@ export async function runImporter(
     // switched on; only genuinely reduced fixture PDFs may omit rows.
     ...(input.validateCrossReferences === true ||
     sourceHash === FOUNDATION1_SOURCE_HASH
-      ? { requireCompleteConditionCensus: true as const }
+      ? {
+          requireCompleteConditionCensus: true as const,
+          requireCompleteModifierCensus: true as const,
+        }
       : {}),
+    ...(input.modifierCensus === undefined
+      ? {}
+      : { modifierCensus: input.modifierCensus }),
     ...(input.conditionRelationCensus === undefined
       ? {}
       : { conditionRelationCensus: input.conditionRelationCensus }),

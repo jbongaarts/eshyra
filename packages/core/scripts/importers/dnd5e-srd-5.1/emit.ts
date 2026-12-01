@@ -23,6 +23,8 @@ import {
   type FieldProvenanceDeclaration,
   type FieldProvenanceManifest,
 } from '../../../src/rules/fieldProvenance.js';
+import type { ModifierCensusRow } from '../../../src/rules/modifierCensus/index.js';
+import { applyModifierCensus } from '../../../src/rules/modifierCensusCheck.js';
 import {
   PACK_FIELD_PROVENANCE_FILE,
   PACK_RECORD_RELATIONSHIPS_FILE,
@@ -1978,6 +1980,10 @@ export interface BuildPackInput {
   readonly requireCompleteConditionCensus?: true;
   /** Test hook; production builds resolve against the committed census. */
   readonly conditionRelationCensus?: readonly ConditionRelationCensusRow[];
+  /** Same contract as `requireCompleteConditionCensus`, for the modifier census. */
+  readonly requireCompleteModifierCensus?: true;
+  /** Test hook; production builds resolve against the committed census. */
+  readonly modifierCensus?: readonly ModifierCensusRow[];
 }
 
 export function buildPack(input: BuildPackInput): RulesPack {
@@ -2204,6 +2210,13 @@ export function buildPackWithFieldProvenance(input: BuildPackInput): BuiltPack {
   records = [
     ...applyConditionRelationCensus(records, input.conditionRelationCensus, {
       requireCompleteCensus: input.requireCompleteConditionCensus === true,
+    }),
+  ];
+  // Emit every roll-modifier effect from the reviewed modifier census and prove
+  // pack == census (fail closed; eshyra-o87o). Inert while the census is empty.
+  records = [
+    ...applyModifierCensus(records, input.modifierCensus, {
+      requireCompleteCensus: input.requireCompleteModifierCensus === true,
     }),
   ];
   const includedKinds = uniqueKindsOf(records);

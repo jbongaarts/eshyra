@@ -41,6 +41,12 @@ import {
   checkRecordAgainstCensus,
   conditionCensusIndex,
 } from './conditionRelationCensusCheck.js';
+import {
+  checkRecordAgainstModifierCensus,
+  type ModifierCensusIndex,
+  modifierCensusIndex,
+  modifierCensusRecordsMissingFrom,
+} from './modifierCensusCheck.js';
 import type { RulesPack, RulesRecord } from './types.js';
 
 // ---------------------------------------------------------------------------
@@ -62,6 +68,7 @@ export type SrdAuditCategory =
   | 'creature-cr-xp'
   | 'creature-statline-fidelity'
   | 'condition-relation-safety'
+  | 'modifier-census'
   | 'missing-coverage';
 
 export interface SrdAuditFinding {
@@ -1583,7 +1590,38 @@ function checkConditionRelationSafety(
   }));
 }
 
+/**
+ * Assert the pack agrees with the reviewed modifier census
+ * (`modifierCensus/`), which is not derived from the pack or any classifier:
+ * each row's typed `rollModifier` effect must be exactly the pack entry at its
+ * pointer and index, and each row's `sourceText` must occur verbatim in the
+ * owning prose. Vacuous while the census is empty.
+ */
+function checkModifierCensusParity(
+  record: RulesRecord,
+  census: ModifierCensusIndex,
+  requireComplete: boolean,
+  requireEveryModifierCovered: boolean,
+): SrdAuditFinding[] {
+  return checkRecordAgainstModifierCensus(record, census, {
+    requireCompleteCensus: requireComplete,
+    requireEveryModifierCovered,
+  }).map((problem) => ({
+    category: 'modifier-census',
+    key: record.key,
+    kind: record.kind,
+    name: record.name,
+    detail: problem.detail,
+  }));
+}
+
 export interface SrdStructureAuditOptions {
+  /** Modifier census to audit against; defaults to the committed census. */
+  readonly modifierCensus?: ModifierCensusIndex;
+  /** Full-pack bijection for the modifier census (default as for the condition census). */
+  readonly requireCompleteModifierCensus?: boolean;
+  /** Demand a modifier-census row for every roll-modifier entry (off until eshyra-vwcl). */
+  readonly requireEveryModifierCovered?: boolean;
   /** Census to audit against; defaults to the committed census. */
   readonly conditionRelationCensus?: ConditionCensusIndex;
   /**
@@ -1606,6 +1644,10 @@ export function auditSrdStructure(
   const requireComplete =
     options.requireCompleteConditionCensus ??
     options.conditionRelationCensus === undefined;
+  const modifierCensus = options.modifierCensus ?? modifierCensusIndex();
+  const requireCompleteModifiers =
+    options.requireCompleteModifierCensus ??
+    options.modifierCensus === undefined;
   const findings: SrdAuditFinding[] = [];
   for (const record of pack.records) {
     findings.push(...checkClassProficiencyBleed(record));
@@ -1618,6 +1660,28 @@ export function auditSrdStructure(
     findings.push(...checkCreatureCrXp(record));
     findings.push(...checkCreatureStatlineFidelity(record));
     findings.push(...checkConditionRelationSafety(record, census));
+    findings.push(
+      ...checkModifierCensusParity(
+        record,
+        modifierCensus,
+        requireCompleteModifiers,
+        options.requireEveryModifierCovered === true,
+      ),
+    );
+  }
+  if (requireCompleteModifiers) {
+    for (const key of modifierCensusRecordsMissingFrom(
+      pack.records,
+      modifierCensus,
+    )) {
+      findings.push({
+        category: 'modifier-census',
+        key,
+        kind: 'modifier-census',
+        name: key,
+        detail: `modifier census has rows for ${key} but the pack has no such record`,
+      });
+    }
   }
   if (requireComplete) {
     for (const key of censusRecordsMissingFrom(pack.records, census)) {

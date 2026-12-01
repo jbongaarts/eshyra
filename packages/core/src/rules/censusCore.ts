@@ -131,3 +131,55 @@ export function censusKeysMissingFrom(
   const present = new Set(records.map((record) => record.key));
   return censusKeys.filter((key) => !present.has(key));
 }
+
+/** An owning object resolved from a census row's `mechanics` pointer. */
+export interface MechanicsOwner {
+  /** The object that owns (or would own) the `mechanics` key. */
+  readonly owner: Record<string, unknown>;
+  /** The `mechanics` object when the owner already has one. */
+  readonly mechanics: Record<string, unknown> | undefined;
+  /** The prose the owning producer derives its `mechanics` from. */
+  readonly prose: string;
+}
+
+/**
+ * Resolve a census row's pointer (`<owner pointer>/mechanics`, relative to
+ * `data`) to its owning object and owning prose, or `undefined` when the owner
+ * is absent. A row may name a `mechanics` object the pack does not have yet
+ * (an omitted entry); the owner must still exist.
+ */
+export function mechanicsOwnerAt(
+  data: unknown,
+  recordKind: string,
+  pointer: string,
+): MechanicsOwner | undefined {
+  if (!pointer.endsWith('/mechanics')) return undefined;
+  const ownerPointer = pointer.slice(0, -'/mechanics'.length);
+  let node: unknown = data;
+  if (ownerPointer !== '') {
+    for (const raw of ownerPointer.slice(1).split('/')) {
+      const segment = raw.replaceAll('~1', '/').replaceAll('~0', '~');
+      if (Array.isArray(node)) {
+        if (!/^(?:0|[1-9]\d*)$/.test(segment)) return undefined;
+        node = node[Number(segment)];
+      } else if (typeof node === 'object' && node !== null) {
+        node = (node as Record<string, unknown>)[segment];
+      } else return undefined;
+    }
+  }
+  if (typeof node !== 'object' || node === null || Array.isArray(node)) {
+    return undefined;
+  }
+  const owner = node as Record<string, unknown>;
+  const mechanics = owner.mechanics;
+  return {
+    owner,
+    mechanics:
+      typeof mechanics === 'object' &&
+      mechanics !== null &&
+      !Array.isArray(mechanics)
+        ? (mechanics as Record<string, unknown>)
+        : undefined,
+    prose: ownerProse(owner, ownerPointer !== '', recordKind),
+  };
+}
