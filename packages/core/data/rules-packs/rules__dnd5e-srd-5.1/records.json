@@ -13261,6 +13261,42 @@
                 "ability": "strength",
                 "dc": 21
               }
+            ],
+            "effects": [
+              {
+                "kind": "rollModifier",
+                "mode": "disadvantage",
+                "holder": "target",
+                "rolls": [
+                  {
+                    "category": "attack",
+                    "ability": [
+                      "strength"
+                    ]
+                  },
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "strength"
+                    ]
+                  },
+                  {
+                    "category": "savingThrow",
+                    "ability": [
+                      "strength"
+                    ]
+                  }
+                ],
+                "window": {
+                  "kind": "duration",
+                  "quote": "for 1 minute",
+                  "duration": {
+                    "kind": "timed",
+                    "amount": 1,
+                    "unit": "minute"
+                  }
+                }
+              }
             ]
           }
         },
@@ -16851,6 +16887,42 @@
                 "ability": "strength",
                 "dc": 24
               }
+            ],
+            "effects": [
+              {
+                "kind": "rollModifier",
+                "mode": "disadvantage",
+                "holder": "target",
+                "rolls": [
+                  {
+                    "category": "attack",
+                    "ability": [
+                      "strength"
+                    ]
+                  },
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "strength"
+                    ]
+                  },
+                  {
+                    "category": "savingThrow",
+                    "ability": [
+                      "strength"
+                    ]
+                  }
+                ],
+                "window": {
+                  "kind": "duration",
+                  "quote": "for 1 minute",
+                  "duration": {
+                    "kind": "timed",
+                    "amount": 1,
+                    "unit": "minute"
+                  }
+                }
+              }
             ]
           }
         },
@@ -18360,12 +18432,21 @@
                 "to": "any effect that would sense its emotions or read its thoughts, as well as any divination spell that it refuses"
               },
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "disadvantage",
-                "ability": "wisdom",
-                "skill": "insight",
-                "subject": "checks-against-it",
-                "condition": "made to ascertain its intentions or sincerity"
+                "holder": "quoted",
+                "holderQuote": "checks made to ascertain the sphinx’s intentions or sincerity",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Insight"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -18906,9 +18987,22 @@
             ],
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "constraint": "to do so"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  }
+                ],
+                "target": {
+                  "kind": "grappled-by-self",
+                  "quote": "the grappled creature"
+                },
+                "window": {
+                  "kind": "until",
+                  "quote": "Until this grapple ends"
+                }
               }
             ]
           }
@@ -19149,9 +19243,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -19433,9 +19535,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "constraint": "against any creature that hasn’t taken a turn"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  }
+                ],
+                "target": {
+                  "kind": "quoted",
+                  "quote": "any creature that hasn’t taken a turn"
+                },
+                "window": {
+                  "kind": "first-turn",
+                  "quote": "During its first turn"
+                }
               }
             ]
           }
@@ -20115,9 +20230,18 @@
             ],
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "constraint": "against a creature if at least one of the baboon’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  }
+                ],
+                "target": {
+                  "kind": "quoted",
+                  "quote": "a creature if at least one of the baboon’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                }
               }
             ]
           }
@@ -20217,12 +20341,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -20373,9 +20507,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -20892,9 +21034,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -21217,12 +21367,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "hearing"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "hearing"
+                    ]
+                  }
                 ]
               }
             ]
@@ -21333,9 +21493,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -21850,12 +22018,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -22324,13 +22502,23 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "hearing",
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "hearing",
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -22450,12 +22638,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "sight"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "sight"
+                    ]
+                  }
                 ]
               }
             ]
@@ -22473,9 +22671,18 @@
             ],
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "constraint": "against a creature if at least one of the hawk’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  }
+                ],
+                "target": {
+                  "kind": "quoted",
+                  "quote": "a creature if at least one of the hawk’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                }
               }
             ]
           }
@@ -22866,9 +23073,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -23345,12 +23560,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -23894,12 +24119,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -24202,9 +24437,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -24816,9 +25059,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -24890,7 +25141,26 @@
               "roll": "d6",
               "minimum": 5,
               "maximum": 6
-            }
+            },
+            "effects": [
+              {
+                "kind": "rollModifier",
+                "mode": "advantage",
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "ability": [
+                      "dexterity"
+                    ]
+                  }
+                ],
+                "window": {
+                  "kind": "until",
+                  "quote": "Until the end of its next turn"
+                }
+              }
+            ]
           }
         }
       ]
@@ -24986,10 +25256,30 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "disadvantage",
-                "condition": "While in bright light",
-                "constraint": "and Wisdom (Perception) checks that rely on sight"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  },
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "sight"
+                    ]
+                  }
+                ],
+                "window": {
+                  "kind": "while",
+                  "quote": "While in bright light"
+                }
               }
             ]
           }
@@ -25048,6 +25338,26 @@
               {
                 "condition": "blinded",
                 "relation": "applies"
+              }
+            ],
+            "effects": [
+              {
+                "kind": "rollModifier",
+                "mode": "advantage",
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  }
+                ],
+                "target": {
+                  "kind": "quoted",
+                  "quote": "the target"
+                },
+                "window": {
+                  "kind": "while",
+                  "quote": "While attached"
+                }
               }
             ]
           }
@@ -25168,12 +25478,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -26355,9 +26675,18 @@
             ],
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "being charmed or frightened"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "being charmed",
+                      "frightened"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -26545,9 +26874,18 @@
             ],
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "being charmed or frightened"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "being charmed",
+                      "frightened"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -26701,6 +27039,26 @@
                 "condition": "blinded",
                 "relation": "applies"
               }
+            ],
+            "effects": [
+              {
+                "kind": "rollModifier",
+                "mode": "advantage",
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  }
+                ],
+                "target": {
+                  "kind": "quoted",
+                  "quote": "the target"
+                },
+                "window": {
+                  "kind": "while",
+                  "quote": "While attached to the target"
+                }
+              }
             ]
           }
         },
@@ -26804,10 +27162,31 @@
             ],
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ]
+                  },
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "being blinded",
+                      "charmed",
+                      "deafened",
+                      "frightened",
+                      "stunned",
+                      "knocked unconscious"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -27078,9 +27457,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -27269,13 +27656,23 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "hearing",
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "hearing",
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -27293,9 +27690,18 @@
             ],
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "constraint": "against a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  }
+                ],
+                "target": {
+                  "kind": "quoted",
+                  "quote": "a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                }
               }
             ]
           }
@@ -27685,9 +28091,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "constraint": "against any creature it has surprised"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  }
+                ],
+                "target": {
+                  "kind": "surprised-by-self",
+                  "quote": "any creature it has surprised"
+                },
+                "window": {
+                  "kind": "first-round",
+                  "quote": "In the first round of a combat"
+                }
               }
             ]
           }
@@ -27759,11 +28178,31 @@
                 "rangeFeet": 60
               },
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "insight",
-                "condition": "while reading the target’s mind"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom",
+                      "charisma"
+                    ],
+                    "skill": [
+                      "Insight",
+                      "Deception",
+                      "Intimidation",
+                      "Persuasion"
+                    ],
+                    "againstQuotes": [
+                      "the target"
+                    ]
+                  }
+                ],
+                "window": {
+                  "kind": "while",
+                  "quote": "While reading the target’s mind"
+                }
               },
               {
                 "kind": "abilityCheckModifier",
@@ -28331,6 +28770,21 @@
                 "condition": "charmed",
                 "relation": "advantage"
               }
+            ],
+            "effects": [
+              {
+                "kind": "rollModifier",
+                "mode": "advantage",
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "being charmed"
+                    ]
+                  }
+                ]
+              }
             ]
           }
         },
@@ -28386,9 +28840,30 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "disadvantage",
-                "condition": "While in sunlight"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  },
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "sight"
+                    ]
+                  }
+                ],
+                "window": {
+                  "kind": "while",
+                  "quote": "While in sunlight"
+                }
               },
               {
                 "kind": "abilityCheckModifier",
@@ -28852,9 +29327,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -29025,9 +29508,21 @@
             ],
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "poison, spells"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "poison",
+                      "spells",
+                      "illusions",
+                      "being charmed",
+                      "paralyzed"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -29038,9 +29533,30 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "disadvantage",
-                "condition": "While in sunlight"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  },
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "sight"
+                    ]
+                  }
+                ],
+                "window": {
+                  "kind": "while",
+                  "quote": "While in sunlight"
+                }
               },
               {
                 "kind": "abilityCheckModifier",
@@ -29063,7 +29579,32 @@
           "mechanics": {
             "usage": {
               "rechargeAfterRest": "short-or-long-rest"
-            }
+            },
+            "effects": [
+              {
+                "kind": "rollModifier",
+                "mode": "advantage",
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "strength"
+                    ]
+                  },
+                  {
+                    "category": "savingThrow",
+                    "ability": [
+                      "strength"
+                    ]
+                  }
+                ],
+                "window": {
+                  "kind": "while",
+                  "quote": "While enlarged"
+                }
+              }
+            ]
           }
         },
         {
@@ -29399,12 +29940,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "sight"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "sight"
+                    ]
+                  }
                 ]
               }
             ]
@@ -30010,6 +30561,21 @@
                 "condition": "charmed",
                 "relation": "advantage"
               }
+            ],
+            "effects": [
+              {
+                "kind": "rollModifier",
+                "mode": "advantage",
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "being charmed"
+                    ]
+                  }
+                ]
+              }
             ]
           }
         },
@@ -30054,9 +30620,30 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "disadvantage",
-                "condition": "While in sunlight"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  },
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "sight"
+                    ]
+                  }
+                ],
+                "window": {
+                  "kind": "while",
+                  "quote": "While in sunlight"
+                }
               },
               {
                 "kind": "abilityCheckModifier",
@@ -30394,9 +30981,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -30856,10 +31451,31 @@
             ],
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ]
+                  },
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "being blinded",
+                      "charmed",
+                      "deafened",
+                      "frightened",
+                      "stunned",
+                      "knocked unconscious"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -31407,9 +32023,21 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "disadvantage",
-                "constraint": "and ability checks until the end of its next turn"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  },
+                  {
+                    "category": "abilityCheck"
+                  }
+                ],
+                "window": {
+                  "kind": "until",
+                  "quote": "until the end of its next turn"
+                }
               },
               {
                 "kind": "triggeredEffect",
@@ -31450,9 +32078,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -32206,6 +32842,22 @@
                 "dice": "3d6",
                 "type": "acid"
               }
+            ],
+            "effects": [
+              {
+                "kind": "rollModifier",
+                "mode": "disadvantage",
+                "holder": "quoted",
+                "holderQuote": "a creature that does so",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "the cube’s Engulf"
+                    ]
+                  }
+                ]
+              }
             ]
           }
         },
@@ -32376,9 +33028,31 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "effects that turn undead"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "effects that turn undead"
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "rollModifier",
+                "mode": "advantage",
+                "holder": "quoted",
+                "holderQuote": "any ghouls within 30 feet of it",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "effects that turn undead"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -32963,12 +33637,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -33131,12 +33815,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "hearing"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "hearing"
+                    ]
+                  }
                 ]
               }
             ]
@@ -33904,12 +34598,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "sight"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "sight"
+                    ]
+                  }
                 ]
               }
             ]
@@ -34509,6 +35213,25 @@
                 "condition": "prone",
                 "relation": "advantage"
               }
+            ],
+            "effects": [
+              {
+                "kind": "rollModifier",
+                "mode": "advantage",
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "ability": [
+                      "strength",
+                      "dexterity"
+                    ],
+                    "againstQuotes": [
+                      "effects that would knock it prone"
+                    ]
+                  }
+                ]
+              }
             ]
           }
         }
@@ -34818,10 +35541,24 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "dexterity",
-                "skill": "stealth"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "dexterity"
+                    ],
+                    "skill": [
+                      "Stealth"
+                    ]
+                  }
+                ],
+                "window": {
+                  "kind": "while",
+                  "quote": "while underwater"
+                }
               }
             ]
           }
@@ -34968,13 +35705,23 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "hearing",
-                  "sight"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "hearing",
+                      "sight"
+                    ]
+                  }
                 ]
               }
             ]
@@ -35177,12 +35924,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -35200,9 +35957,18 @@
             ],
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "constraint": "against a creature if at least one of the rat’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  }
+                ],
+                "target": {
+                  "kind": "quoted",
+                  "quote": "a creature if at least one of the rat’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                }
               }
             ]
           }
@@ -35637,10 +36403,21 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "attackType": "melee",
-                "constraint": "against any creature that doesn’t have all its hit points"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack",
+                    "attackForm": [
+                      "melee"
+                    ]
+                  }
+                ],
+                "target": {
+                  "kind": "quoted",
+                  "quote": "any creature that doesn’t have all its hit points"
+                }
               }
             ]
           }
@@ -36101,13 +36878,23 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "sight",
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "sight",
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -36125,9 +36912,18 @@
             ],
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "constraint": "against a creature if at least one of the vulture’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  }
+                ],
+                "target": {
+                  "kind": "quoted",
+                  "quote": "a creature if at least one of the vulture’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                }
               }
             ]
           }
@@ -36389,13 +37185,23 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "hearing",
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "hearing",
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -36864,9 +37670,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -37027,6 +37841,21 @@
               {
                 "condition": "frightened",
                 "relation": "advantage"
+              }
+            ],
+            "effects": [
+              {
+                "kind": "rollModifier",
+                "mode": "advantage",
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "being frightened"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -37407,10 +38236,24 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "dexterity",
-                "skill": "stealth"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "dexterity"
+                    ],
+                    "skill": [
+                      "Stealth"
+                    ]
+                  }
+                ],
+                "window": {
+                  "kind": "while",
+                  "quote": "made to hide in rocky terrain"
+                }
               }
             ]
           }
@@ -37421,14 +38264,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "abilities": [
-                  "intelligence",
-                  "wisdom",
-                  "charisma"
-                ],
-                "against": "magic"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "ability": [
+                      "intelligence",
+                      "wisdom",
+                      "charisma"
+                    ],
+                    "againstQuotes": [
+                      "magic"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -37645,6 +38496,25 @@
               {
                 "condition": "prone",
                 "relation": "advantage"
+              }
+            ],
+            "effects": [
+              {
+                "kind": "rollModifier",
+                "mode": "advantage",
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "ability": [
+                      "strength",
+                      "dexterity"
+                    ],
+                    "againstQuotes": [
+                      "effects that would knock it prone"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -37968,6 +38838,42 @@
               {
                 "ability": "strength",
                 "dc": 13
+              }
+            ],
+            "effects": [
+              {
+                "kind": "rollModifier",
+                "mode": "disadvantage",
+                "holder": "target",
+                "rolls": [
+                  {
+                    "category": "attack",
+                    "ability": [
+                      "strength"
+                    ]
+                  },
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "strength"
+                    ]
+                  },
+                  {
+                    "category": "savingThrow",
+                    "ability": [
+                      "strength"
+                    ]
+                  }
+                ],
+                "window": {
+                  "kind": "duration",
+                  "quote": "for 1 minute",
+                  "duration": {
+                    "kind": "timed",
+                    "amount": 1,
+                    "unit": "minute"
+                  }
+                }
               }
             ]
           }
@@ -38681,10 +39587,24 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "dexterity",
-                "skill": "stealth"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "dexterity"
+                    ],
+                    "skill": [
+                      "Stealth"
+                    ]
+                  }
+                ],
+                "window": {
+                  "kind": "while",
+                  "quote": "made to hide in rocky terrain"
+                }
               }
             ]
           }
@@ -38825,12 +39745,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "sight"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "sight"
+                    ]
+                  }
                 ]
               }
             ]
@@ -38994,13 +39924,23 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "hearing",
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "hearing",
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -39012,10 +39952,24 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "dexterity",
-                "skill": "stealth"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "dexterity"
+                    ],
+                    "skill": [
+                      "Stealth"
+                    ]
+                  }
+                ],
+                "window": {
+                  "kind": "while",
+                  "quote": "made to hide in rocky terrain"
+                }
               }
             ]
           }
@@ -39505,12 +40459,21 @@
                 "to": "any effect that would sense its emotions or read its thoughts, as well as any divination spell that it refuses"
               },
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "disadvantage",
-                "ability": "wisdom",
-                "skill": "insight",
-                "subject": "checks-against-it",
-                "condition": "made to ascertain its intentions or sincerity"
+                "holder": "quoted",
+                "holderQuote": "checks made to ascertain the sphinx’s intentions or sincerity",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Insight"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -40137,12 +41100,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "sight"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "sight"
+                    ]
+                  }
                 ]
               }
             ]
@@ -40237,13 +41210,23 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "hearing",
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "hearing",
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -40261,9 +41244,18 @@
             ],
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "constraint": "against a creature if at least one of the hound’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  }
+                ],
+                "target": {
+                  "kind": "quoted",
+                  "quote": "a creature if at least one of the hound’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                }
               }
             ]
           }
@@ -40405,9 +41397,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -40710,12 +41710,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "sight"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "sight"
+                    ]
+                  }
                 ]
               }
             ]
@@ -41158,9 +42168,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -41357,10 +42375,21 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "attackType": "melee",
-                "constraint": "against any creature that doesn’t have all its hit points"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack",
+                    "attackForm": [
+                      "melee"
+                    ]
+                  }
+                ],
+                "target": {
+                  "kind": "quoted",
+                  "quote": "any creature that doesn’t have all its hit points"
+                }
               }
             ]
           }
@@ -41516,10 +42545,26 @@
             ],
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "being blinded, charmed, deafened, frightened, stunned",
-                "condition": "While it has more than one head"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "being blinded",
+                      "charmed",
+                      "deafened",
+                      "frightened",
+                      "stunned",
+                      "knocked unconscious"
+                    ]
+                  }
+                ],
+                "window": {
+                  "kind": "while",
+                  "quote": "While it has more than one head"
+                }
               },
               {
                 "kind": "multipleHeads",
@@ -41673,9 +42718,18 @@
             ],
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "constraint": "against a creature if at least one of the hyena’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  }
+                ],
+                "target": {
+                  "kind": "quoted",
+                  "quote": "a creature if at least one of the hyena’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                }
               }
             ]
           }
@@ -41793,9 +42847,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -42312,9 +43374,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -42613,9 +43683,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -42791,13 +43869,23 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "hearing",
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "hearing",
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -42815,9 +43903,18 @@
             ],
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "constraint": "against a creature if at least one of the jackal’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  }
+                ],
+                "target": {
+                  "kind": "quoted",
+                  "quote": "a creature if at least one of the jackal’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                }
               }
             ]
           }
@@ -42943,12 +44040,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "hearing"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "hearing"
+                    ]
+                  }
                 ]
               }
             ]
@@ -43053,6 +44160,21 @@
               {
                 "condition": "frightened",
                 "relation": "advantage"
+              }
+            ],
+            "effects": [
+              {
+                "kind": "rollModifier",
+                "mode": "advantage",
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "being frightened"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -43225,9 +44347,30 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "disadvantage",
-                "condition": "While in sunlight"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  },
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "sight"
+                    ]
+                  }
+                ],
+                "window": {
+                  "kind": "while",
+                  "quote": "While in sunlight"
+                }
               },
               {
                 "kind": "abilityCheckModifier",
@@ -43254,9 +44397,18 @@
             ],
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "constraint": "against a creature if at least one of the kobold’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  }
+                ],
+                "target": {
+                  "kind": "quoted",
+                  "quote": "a creature if at least one of the kobold’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                }
               }
             ]
           }
@@ -43851,11 +45003,24 @@
             ],
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "disadvantage",
-                "abilities": [
-                  "wisdom"
-                ]
+                "holder": "target",
+                "rolls": [
+                  {
+                    "category": "abilityCheck"
+                  },
+                  {
+                    "category": "savingThrow",
+                    "ability": [
+                      "wisdom"
+                    ]
+                  }
+                ],
+                "window": {
+                  "kind": "until",
+                  "quote": "Until the curse ends"
+                }
               },
               {
                 "kind": "abilityCheckModifier",
@@ -44241,9 +45406,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "any effect that turns undead"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "any effect that turns undead"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -44429,12 +45602,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -44452,9 +45635,18 @@
             ],
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "constraint": "against a creature if at least one of the lion’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  }
+                ],
+                "target": {
+                  "kind": "quoted",
+                  "quote": "a creature if at least one of the lion’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                }
               }
             ]
           }
@@ -45786,9 +46978,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -45998,13 +47198,23 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "hearing",
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "hearing",
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -46683,6 +47893,22 @@
                 "condition": "grappled",
                 "relation": "applies"
               }
+            ],
+            "effects": [
+              {
+                "kind": "rollModifier",
+                "mode": "disadvantage",
+                "holder": "target",
+                "rolls": [
+                  {
+                    "category": "abilityCheck"
+                  }
+                ],
+                "window": {
+                  "kind": "while",
+                  "quote": "made to escape this grapple"
+                }
+              }
             ]
           }
         },
@@ -46711,9 +47937,18 @@
             ],
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "constraint": "against any creature grappled by it"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  }
+                ],
+                "target": {
+                  "kind": "grappled-by-self",
+                  "quote": "any creature grappled by it"
+                }
               }
             ]
           }
@@ -47212,6 +48447,25 @@
                 "condition": "prone",
                 "relation": "advantage"
               }
+            ],
+            "effects": [
+              {
+                "kind": "rollModifier",
+                "mode": "advantage",
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "ability": [
+                      "strength",
+                      "dexterity"
+                    ],
+                    "againstQuotes": [
+                      "effects that would knock it prone"
+                    ]
+                  }
+                ]
+              }
             ]
           }
         }
@@ -47467,9 +48721,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -47853,9 +49115,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -48089,9 +49359,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -48665,10 +49943,24 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "dexterity",
-                "skill": "stealth"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "dexterity"
+                    ],
+                    "skill": [
+                      "Stealth"
+                    ]
+                  }
+                ],
+                "window": {
+                  "kind": "while",
+                  "quote": "while underwater"
+                }
               }
             ]
           }
@@ -49652,13 +50944,23 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "hearing",
-                  "sight"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "hearing",
+                      "sight"
+                    ]
+                  }
                 ]
               }
             ]
@@ -49752,13 +51054,23 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "sight",
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "sight",
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -49910,12 +51222,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -50341,9 +51663,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -50731,9 +52061,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -51078,12 +52416,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -51508,12 +52856,24 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "sight"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "sight",
+                      "hearing",
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -51525,9 +52885,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -51944,9 +53312,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -52017,6 +53393,22 @@
               {
                 "condition": "frightened",
                 "relation": "applies"
+              }
+            ],
+            "effects": [
+              {
+                "kind": "rollModifier",
+                "mode": "disadvantage",
+                "holder": "target",
+                "rolls": [
+                  {
+                    "category": "savingThrow"
+                  }
+                ],
+                "window": {
+                  "kind": "while",
+                  "quote": "at the end of each of its turns, with disadvantage if the quasit is within line of sight"
+                }
               }
             ]
           }
@@ -52098,10 +53490,21 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "attackType": "melee",
-                "constraint": "against any creature that doesn’t have all its hit points"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack",
+                    "attackForm": [
+                      "melee"
+                    ]
+                  }
+                ],
+                "target": {
+                  "kind": "quoted",
+                  "quote": "any creature that doesn’t have all its hit points"
+                }
               }
             ]
           }
@@ -52212,9 +53615,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "all other spells and magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "all other spells and magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -52398,12 +53809,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -52732,9 +54153,18 @@
             ],
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "constraint": "against a creature if at least one of the shark’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  }
+                ],
+                "target": {
+                  "kind": "quoted",
+                  "quote": "a creature if at least one of the shark’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                }
               }
             ]
           }
@@ -53219,12 +54649,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "sight"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "sight"
+                    ]
+                  }
                 ]
               }
             ]
@@ -53490,6 +54930,31 @@
               {
                 "condition": "restrained",
                 "relation": "applies"
+              }
+            ],
+            "effects": [
+              {
+                "kind": "rollModifier",
+                "mode": "disadvantage",
+                "holder": "target",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "strength"
+                    ]
+                  },
+                  {
+                    "category": "savingThrow",
+                    "ability": [
+                      "strength"
+                    ]
+                  }
+                ],
+                "window": {
+                  "kind": "until",
+                  "quote": "Until the grapple ends"
+                }
               }
             ]
           }
@@ -53846,12 +55311,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -54006,10 +55481,21 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "attackType": "melee",
-                "constraint": "against any creature that doesn’t have all its hit points"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack",
+                    "attackForm": [
+                      "melee"
+                    ]
+                  }
+                ],
+                "target": {
+                  "kind": "quoted",
+                  "quote": "any creature that doesn’t have all its hit points"
+                }
               }
             ]
           }
@@ -54461,9 +55947,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -54723,13 +56217,23 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "hearing",
-                  "sight"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "hearing",
+                      "sight"
+                    ]
+                  }
                 ]
               }
             ]
@@ -54905,9 +56409,37 @@
             ],
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "disadvantage",
-                "constraint": "against the hag"
+                "holder": "quoted",
+                "holderQuote": "a creature that averts its eyes",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  }
+                ],
+                "target": {
+                  "kind": "quoted",
+                  "quote": "the hag"
+                },
+                "window": {
+                  "kind": "until",
+                  "quote": "Until the start of its next turn"
+                }
+              },
+              {
+                "kind": "rollModifier",
+                "mode": "disadvantage",
+                "holder": "target",
+                "rolls": [
+                  {
+                    "category": "savingThrow"
+                  }
+                ],
+                "window": {
+                  "kind": "while",
+                  "quote": "at the end of each of its turns, with disadvantage if the hag is within line of sight"
+                }
               }
             ]
           }
@@ -55145,10 +56677,24 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "disadvantage",
-                "condition": "While in sunlight",
-                "constraint": ", ability checks, and saving throws"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  },
+                  {
+                    "category": "abilityCheck"
+                  },
+                  {
+                    "category": "savingThrow"
+                  }
+                ],
+                "window": {
+                  "kind": "while",
+                  "quote": "While in sunlight"
+                }
               }
             ]
           }
@@ -56030,9 +57576,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -56323,9 +57877,30 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "disadvantage",
-                "condition": "While in sunlight"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  },
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "sight"
+                    ]
+                  }
+                ],
+                "window": {
+                  "kind": "while",
+                  "quote": "While in sunlight"
+                }
               },
               {
                 "kind": "abilityCheckModifier",
@@ -57382,10 +58957,24 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "dexterity",
-                "skill": "stealth"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "dexterity"
+                    ],
+                    "skill": [
+                      "Stealth"
+                    ]
+                  }
+                ],
+                "window": {
+                  "kind": "while",
+                  "quote": "made to hide in rocky terrain"
+                }
               }
             ]
           }
@@ -57577,9 +59166,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -58165,12 +59762,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "hearing"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "hearing"
+                    ]
+                  }
                 ]
               }
             ]
@@ -58554,10 +60161,21 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "attackType": "melee",
-                "constraint": "against any creature that doesn’t have all its hit points"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack",
+                    "attackForm": [
+                      "melee"
+                    ]
+                  }
+                ],
+                "target": {
+                  "kind": "quoted",
+                  "quote": "any creature that doesn’t have all its hit points"
+                }
               }
             ]
           }
@@ -58699,12 +60317,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -58966,9 +60594,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -59181,6 +60817,22 @@
                 "condition": "frightened",
                 "relation": "applies"
               }
+            ],
+            "effects": [
+              {
+                "kind": "rollModifier",
+                "mode": "disadvantage",
+                "holder": "target",
+                "rolls": [
+                  {
+                    "category": "savingThrow"
+                  }
+                ],
+                "window": {
+                  "kind": "while",
+                  "quote": "at the end of each of its turns, with disadvantage if the tarrasque is within line of sight"
+                }
+              }
             ]
           }
         },
@@ -59344,9 +60996,18 @@
             ],
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "constraint": "against a creature if at least one of the thug’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  }
+                ],
+                "target": {
+                  "kind": "quoted",
+                  "quote": "a creature if at least one of the thug’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                }
               }
             ]
           }
@@ -59490,12 +61151,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -59824,9 +61495,18 @@
             ],
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "constraint": "against a creature if at least one of the warrior’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  }
+                ],
+                "target": {
+                  "kind": "quoted",
+                  "quote": "a creature if at least one of the warrior’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                }
               }
             ]
           }
@@ -60094,12 +61774,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -60498,9 +62188,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -60743,6 +62441,25 @@
               {
                 "kind": "triggeredEffect",
                 "trigger": "If the vampire isn’t in sunlight or running water"
+              },
+              {
+                "kind": "rollModifier",
+                "mode": "advantage",
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "ability": [
+                      "strength",
+                      "dexterity",
+                      "constitution"
+                    ]
+                  }
+                ],
+                "window": {
+                  "kind": "while",
+                  "quote": "While in mist form"
+                }
               }
             ]
           }
@@ -60867,10 +62584,21 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "disadvantage",
-                "condition": "While in sunlight",
-                "constraint": "and ability checks"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  },
+                  {
+                    "category": "abilityCheck"
+                  }
+                ],
+                "window": {
+                  "kind": "while",
+                  "quote": "While in sunlight"
+                }
               }
             ]
           }
@@ -61184,10 +62912,21 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "disadvantage",
-                "condition": "While in sunlight",
-                "constraint": "and ability checks"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  },
+                  {
+                    "category": "abilityCheck"
+                  }
+                ],
+                "window": {
+                  "kind": "while",
+                  "quote": "While in sunlight"
+                }
               }
             ]
           }
@@ -61649,9 +63388,17 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "against": "spells and other magical effects"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "spells and other magical effects"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -61853,13 +63600,23 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "sight",
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "sight",
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -61877,9 +63634,18 @@
             ],
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "constraint": "against a creature if at least one of the vulture’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  }
+                ],
+                "target": {
+                  "kind": "quoted",
+                  "quote": "a creature if at least one of the vulture’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                }
               }
             ]
           }
@@ -62368,13 +64134,23 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "hearing",
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "hearing",
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -62547,12 +64323,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -63025,12 +64811,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -63264,13 +65060,23 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "hearing",
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "hearing",
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -63572,13 +65378,23 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "hearing",
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "hearing",
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -63916,9 +65732,30 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "disadvantage",
-                "condition": "While in sunlight"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  },
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "sight"
+                    ]
+                  }
+                ],
+                "window": {
+                  "kind": "while",
+                  "quote": "While in sunlight"
+                }
               },
               {
                 "kind": "abilityCheckModifier",
@@ -64289,13 +66126,23 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "hearing",
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "hearing",
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -64313,9 +66160,18 @@
             ],
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "constraint": "against a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  }
+                ],
+                "target": {
+                  "kind": "quoted",
+                  "quote": "a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                }
               }
             ]
           }
@@ -64326,10 +66182,24 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "dexterity",
-                "skill": "stealth"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "dexterity"
+                    ],
+                    "skill": [
+                      "Stealth"
+                    ]
+                  }
+                ],
+                "window": {
+                  "kind": "while",
+                  "quote": "made to hide in snowy terrain"
+                }
               }
             ]
           }
@@ -64468,13 +66338,23 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "hearing",
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "hearing",
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -64492,9 +66372,18 @@
             ],
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "constraint": "against a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  }
+                ],
+                "target": {
+                  "kind": "quoted",
+                  "quote": "a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
+                }
               }
             ]
           }
@@ -64607,13 +66496,23 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "hearing",
-                  "smell"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "hearing",
+                      "smell"
+                    ]
+                  }
                 ]
               }
             ]
@@ -64744,9 +66643,30 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "attackRollModifier",
+                "kind": "rollModifier",
                 "mode": "disadvantage",
-                "condition": "While in sunlight"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "attack"
+                  },
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "wisdom"
+                    ],
+                    "skill": [
+                      "Perception"
+                    ],
+                    "reliesOn": [
+                      "sight"
+                    ]
+                  }
+                ],
+                "window": {
+                  "kind": "while",
+                  "quote": "While in sunlight"
+                }
               },
               {
                 "kind": "abilityCheckModifier",
@@ -65070,10 +66990,24 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "abilityCheckModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "ability": "dexterity",
-                "skill": "stealth"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "dexterity"
+                    ],
+                    "skill": [
+                      "Stealth"
+                    ]
+                  }
+                ],
+                "window": {
+                  "kind": "while",
+                  "quote": "made to hide in rocky terrain"
+                }
               }
             ]
           }
@@ -66339,6 +68273,42 @@
               {
                 "ability": "strength",
                 "dc": 17
+              }
+            ],
+            "effects": [
+              {
+                "kind": "rollModifier",
+                "mode": "disadvantage",
+                "holder": "target",
+                "rolls": [
+                  {
+                    "category": "attack",
+                    "ability": [
+                      "strength"
+                    ]
+                  },
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "strength"
+                    ]
+                  },
+                  {
+                    "category": "savingThrow",
+                    "ability": [
+                      "strength"
+                    ]
+                  }
+                ],
+                "window": {
+                  "kind": "duration",
+                  "quote": "for 1 minute",
+                  "duration": {
+                    "kind": "timed",
+                    "amount": 1,
+                    "unit": "minute"
+                  }
+                }
               }
             ]
           }

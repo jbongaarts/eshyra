@@ -152,9 +152,9 @@ describe('rollModifier schema', () => {
 });
 
 describe('modifier census table validation', () => {
-  it('accepts a well-formed row and ships empty tables today', () => {
+  it('accepts a well-formed row and validates the shipped tables', () => {
     validateModifierCensus([row()]);
-    expect(MODIFIER_CENSUS).toEqual([]);
+    validateModifierCensus(MODIFIER_CENSUS);
   });
 
   it('requires every quote to be a verbatim substring of the row sourceText', () => {

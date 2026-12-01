@@ -855,9 +855,10 @@ describe('corrected creature accepted-prose entries (eshyra-o9bd.18.7.9)', () =>
       sense: 'read-surface-thoughts',
       rangeFeet: 60,
     });
-    expect(
-      readThoughts.filter((e) => e.kind === 'abilityCheckModifier'),
-    ).toHaveLength(4);
+    // The Insight/Charisma checks are one census-typed rollModifier entry.
+    expect(readThoughts.filter((e) => e.kind === 'rollModifier')).toHaveLength(
+      1,
+    );
     expect(
       creatureEntry('creature:green-hag', 'actions', 'Illusory Appearance')
         .mechanics?.effects,
@@ -906,7 +907,7 @@ describe('corrected creature accepted-prose entries (eshyra-o9bd.18.7.9)', () =>
     ).mechanics?.effects as Array<Record<string, unknown>>;
     expect(inscrutable.map((e) => e.kind)).toEqual([
       'immunity',
-      'abilityCheckModifier',
+      'rollModifier',
     ]);
     const transparent = creatureEntry(
       'creature:gelatinous-cube',
