@@ -11,6 +11,13 @@
  */
 
 import {
+  assertUniqueSorted,
+  censusKeysMissingFrom,
+  compareStrings,
+  type MechanicsSite,
+  mechanicsSites,
+} from './censusCore.js';
+import {
   CONDITION_RELATION_CENSUS,
   type ConditionRelationCensusRow,
 } from './conditionRelationCensus.js';
@@ -23,10 +30,6 @@ import type { RulesRecord } from './types.js';
 const CONDITION_NAMES: ReadonlySet<string> = new Set(MECHANICS_CONDITION_NAMES);
 const RELATIONS: ReadonlySet<string> = new Set(CONDITION_RELATION_VALUES);
 const MECHANICS_POINTER_RE = /^(?:\/[^/~]+)*\/mechanics$/;
-
-function compareStrings(a: string, b: string): number {
-  return a < b ? -1 : a > b ? 1 : 0;
-}
 
 function censusRowId(
   recordKey: string,
@@ -45,8 +48,6 @@ function censusRowId(
 export function validateConditionRelationCensus(
   rows: readonly ConditionRelationCensusRow[],
 ): void {
-  const seen = new Set<string>();
-  let previous: ConditionRelationCensusRow | undefined;
   for (const row of rows) {
     const id = censusRowId(row.recordKey, row.path, row.condition);
     if (row.recordKey.length === 0) {
@@ -77,104 +78,33 @@ export function validateConditionRelationCensus(
         `condition census row sourceText does not name its condition (${id})`,
       );
     }
-    if (seen.has(id)) {
-      throw new Error(`condition census has a duplicate row (${id})`);
-    }
-    seen.add(id);
-    if (
-      previous !== undefined &&
-      (compareStrings(previous.recordKey, row.recordKey) ||
-        compareStrings(previous.path, row.path) ||
-        compareStrings(previous.condition, row.condition)) > 0
-    ) {
-      throw new Error(`condition census is not sorted at (${id})`);
-    }
-    previous = row;
   }
+  assertUniqueSorted(
+    rows,
+    'condition census',
+    (row) => censusRowId(row.recordKey, row.path, row.condition),
+    (a, b) =>
+      compareStrings(a.recordKey, b.recordKey) ||
+      compareStrings(a.path, b.path) ||
+      compareStrings(a.condition, b.condition),
+  );
 }
 
 /** One `mechanics` object that carries a `conditions` array, with its prose. */
-export interface ConditionSite {
-  /** JSON pointer of the `mechanics` object, relative to `record.data`. */
-  readonly path: string;
-  readonly mechanics: Record<string, unknown>;
-  /**
-   * The prose the owning producer derived `mechanics.conditions` from (see
-   * `ownerProse`), and nothing else.
-   */
-  readonly prose: string;
-}
-
-function pointerSegment(key: string): string {
-  return key.replaceAll('~', '~0').replaceAll('/', '~1');
-}
-
-/**
- * The prose a producer in `mechanicsProjections.ts` reads to build the
- * `conditions` of the `mechanics` object it owns, bound by the owner's field
- * and never by whichever prose-looking sibling happens to exist:
- * - a spell's own `mechanics` (`deriveSpellMechanics`): `description` plus
- *   `higherLevels`;
- * - any other record's own `mechanics` (action / feature / feat / hazard):
- *   `description`;
- * - a nested entry's `mechanics` (`deriveCreatureEntryMechanics`, ancestry and
- *   background traits): that entry's `text`.
- */
-function ownerProse(
-  owner: Record<string, unknown>,
-  nested: boolean,
-  recordKind: string,
-): string {
-  const str = (value: unknown): string | undefined =>
-    typeof value === 'string' ? value : undefined;
-  if (nested) return str(owner.text) ?? '';
-  const description = str(owner.description) ?? '';
-  if (recordKind !== 'spell') return description;
-  const higherLevels = str(owner.higherLevels);
-  return higherLevels === undefined
-    ? description
-    : `${description} ${higherLevels}`;
-}
+export type ConditionSite = MechanicsSite;
 
 /**
  * Every `mechanics` object under `data` that has a `conditions` array, paired
- * with the producer-owned prose it was derived from (`ownerProse`). Shared by
- * the importer and the audit so both pair prose identically.
+ * with the producer-owned prose it was derived from (`ownerProse` in
+ * `censusCore.ts`). Shared by the importer and the audit.
  */
 export function conditionSites(
   data: unknown,
   recordKind: string,
 ): readonly ConditionSite[] {
-  const sites: ConditionSite[] = [];
-  const visit = (node: unknown, pointer: string): void => {
-    if (typeof node !== 'object' || node === null) return;
-    if (Array.isArray(node)) {
-      for (const [index, item] of node.entries()) {
-        visit(item, `${pointer}/${index}`);
-      }
-      return;
-    }
-    const obj = node as Record<string, unknown>;
-    const mechanics = obj.mechanics;
-    if (
-      typeof mechanics === 'object' &&
-      mechanics !== null &&
-      !Array.isArray(mechanics) &&
-      Array.isArray((mechanics as Record<string, unknown>).conditions)
-    ) {
-      sites.push({
-        path: `${pointer}/mechanics`,
-        mechanics: mechanics as Record<string, unknown>,
-        prose: ownerProse(obj, pointer !== '', recordKind),
-      });
-    }
-    for (const [key, value] of Object.entries(obj)) {
-      if (key !== 'mechanics')
-        visit(value, `${pointer}/${pointerSegment(key)}`);
-    }
-  };
-  visit(data, '');
-  return sites;
+  return mechanicsSites(data, recordKind, (mechanics) =>
+    Array.isArray(mechanics.conditions),
+  );
 }
 
 /** Census rows grouped by record key, then looked up by (path, condition). */
@@ -318,8 +248,7 @@ export function censusRecordsMissingFrom(
   records: readonly Pick<RulesRecord, 'key'>[],
   index: ConditionCensusIndex,
 ): readonly string[] {
-  const present = new Set(records.map((record) => record.key));
-  return index.recordKeys().filter((key) => !present.has(key));
+  return censusKeysMissingFrom(records, index.recordKeys());
 }
 
 export interface ApplyConditionCensusOptions {
