@@ -41978,7 +41978,7 @@
             "conditions": [
               {
                 "condition": "incapacitated",
-                "relation": "gates"
+                "relation": "exclusion"
               }
             ]
           }

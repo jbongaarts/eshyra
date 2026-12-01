@@ -2254,13 +2254,13 @@ export const CONDITION_RELATION_CENSUS: readonly ConditionRelationCensusRow[] =
       recordKey: 'creature:ice-devil',
       path: '/actions/4/mechanics',
       condition: 'incapacitated',
-      relation: 'gates',
+      relation: 'exclusion',
       sourceText:
         'The creature chooses which side of the wall to end up on, unless the creature is incapacitated.',
       decidedBy: 'gpt-6.2-sol',
       ambiguity: 'high',
       ambiguityBasis:
-        '"unless incapacitated" lets the creature choose a side: exclusion of the benefit and a gate on the choice are both reasonable.',
+        "Adjudicated by gpt-6.2-sol (eshyra-rv4f.12 S10): the wall ejects every creature in its space and the exception takes away an incapacitated creature's choice of side, a benefit exclusion on a creature already affected (was gates).",
     },
     {
       recordKey: 'creature:imp',
