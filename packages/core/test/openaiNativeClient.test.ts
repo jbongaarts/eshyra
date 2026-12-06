@@ -11,6 +11,11 @@ import {
   OpenAiNativeModelClient,
 } from '../src/model/openaiNativeClient.js';
 import {
+  type ToolContext,
+  ToolRegistry,
+} from '../src/orchestrator/toolRegistry.js';
+import { runModelLoop } from '../src/orchestrator/turnLoop.js';
+import {
   AMBIGUOUS_LOOKUP_CASES,
   expectProviderPayloadQualified,
   realAmbiguousLookup,
@@ -30,17 +35,23 @@ const rollTool = {
   },
 };
 
-function completion(
-  options: {
-    content?: string | null;
-    toolCalls?: unknown[];
-    status?: string;
-    incompleteReason?: string;
-    usage?: unknown;
-  } = {},
-): Response {
-  const output: unknown[] = [
-    { type: 'reasoning', id: 'rs_1', summary: [] },
+interface CompletionOptions {
+  content?: string | null;
+  toolCalls?: unknown[];
+  status?: string;
+  incompleteReason?: string;
+  usage?: unknown;
+}
+
+/** Ordered Responses output: reasoning, optional commentary, then calls. */
+function responseOutput(options: CompletionOptions = {}): unknown[] {
+  return [
+    {
+      type: 'reasoning',
+      id: 'rs_1',
+      summary: [],
+      encrypted_content: 'enc-reasoning-1',
+    },
     ...(options.content
       ? [
           {
@@ -55,6 +66,10 @@ function completion(
       : []),
     ...(options.toolCalls ?? []),
   ];
+}
+
+function completion(options: CompletionOptions = {}): Response {
+  const output = responseOutput(options);
   return Response.json({
     id: 'resp_1',
     object: 'response',
@@ -276,7 +291,12 @@ describe('OpenAiNativeModelClient', () => {
     // Eshyra owns execution: it runs the tool and feeds the result back.
     const [call] = first.toolCalls ?? [];
     history.push(
-      { role: 'assistant', content: first.text, toolCalls: first.toolCalls },
+      {
+        role: 'assistant',
+        content: first.text,
+        toolCalls: first.toolCalls,
+        providerState: first.providerState,
+      },
       {
         role: 'user',
         content: '',
@@ -299,15 +319,13 @@ describe('OpenAiNativeModelClient', () => {
     for (const [url] of fetchMock.mock.calls) {
       expect(url).toBe('https://api.openai.com/v1/responses');
     }
+    const firstOutput = responseOutput({
+      content: 'Let me roll.',
+      toolCalls: [functionCall('call_abc', 'roll', '{"dice":"1d20"}')],
+    });
     expect(requestBody(1).input).toEqual([
       { type: 'message', role: 'user', content: 'Attack!' },
-      { type: 'message', role: 'assistant', content: 'Let me roll.' },
-      {
-        type: 'function_call',
-        call_id: 'call_abc',
-        name: 'roll',
-        arguments: '{"dice":"1d20"}',
-      },
+      ...firstOutput,
       {
         type: 'function_call_output',
         call_id: 'call_abc',
@@ -500,4 +518,283 @@ describe('OpenAiNativeModelClient', () => {
     }).complete({ messages: [{ role: 'user', content: 'x' }] });
     expect(out.text).toBe('ok');
   });
+  describe('through the Eshyra-owned turn loop (production consumer)', () => {
+    const invocations: unknown[] = [];
+
+    function loopRegistry(): ToolRegistry {
+      return new ToolRegistry().register({
+        name: 'roll',
+        description: 'roll dice',
+        mutates: false,
+        inputSchema: rollTool.inputSchema,
+        run: (args) => {
+          invocations.push(args);
+          return { ok: true, data: { total: 17 } };
+        },
+      });
+    }
+
+    function runLoop() {
+      return runModelLoop({
+        model: new OpenAiNativeModelClient('gpt-6.2-sol', auth),
+        registry: loopRegistry(),
+        toolCtx: {} as ToolContext,
+        system: 'Be a DM.',
+        initialUserMessage: 'Attack!',
+        maxToolRounds: 3,
+      });
+    }
+
+    beforeEach(() => {
+      invocations.length = 0;
+    });
+
+    it.each([
+      { label: 'a single call', ids: ['call_a'] },
+      { label: 'parallel calls', ids: ['call_a', 'call_b'] },
+    ])(
+      'replays ordered reasoning-bearing output statelessly for $label',
+      async ({ ids }) => {
+        const calls = ids.map((id, n) =>
+          functionCall(id, 'roll', `{"dice":"1d${20 + n}"}`),
+        );
+        fetchMock
+          .mockResolvedValueOnce(
+            completion({ content: 'Rolling.', toolCalls: calls }),
+          )
+          .mockResolvedValueOnce(completion({ content: 'You hit.' }));
+
+        const out = await runLoop();
+
+        expect(out.narration).toBe('You hit.');
+        expect(invocations).toEqual(
+          ids.map((_, n) => ({ dice: `1d${20 + n}` })),
+        );
+        const second = requestBody(1);
+        expect(second.store).toBe(false);
+        expect(second.input).toEqual([
+          { type: 'message', role: 'user', content: 'Attack!' },
+          ...responseOutput({ content: 'Rolling.', toolCalls: calls }),
+          ...ids.map((id) => ({
+            type: 'function_call_output',
+            call_id: id,
+            output: '{"ok":true,"data":{"total":17}}',
+          })),
+          {
+            type: 'message',
+            role: 'user',
+            content: expect.stringContaining('Tool results are attached'),
+          },
+        ]);
+      },
+    );
+
+    it.each([
+      { item: 'incomplete', response: 'completed', reason: undefined },
+      {
+        item: 'in_progress',
+        response: 'incomplete',
+        reason: 'max_output_tokens',
+      },
+      {
+        item: 'completed',
+        response: 'incomplete',
+        reason: 'max_output_tokens',
+      },
+      { item: 'in_progress', response: 'cancelled', reason: undefined },
+      { item: undefined, response: 'in_progress', reason: undefined },
+    ])(
+      'never executes a call whose item is $item in a $response response',
+      async ({ item, response, reason }) => {
+        const call = {
+          ...(functionCall('call_a', 'roll', '{"dice":"1d20"}') as object),
+          status: item,
+        };
+        fetchMock.mockResolvedValueOnce(
+          completion({
+            toolCalls: [call],
+            status: response,
+            ...(reason ? { incompleteReason: reason } : {}),
+          }),
+        );
+
+        const err = await runLoop().catch((e: unknown) => e);
+        expect(err).toBeInstanceOf(ModelClientError);
+        expect(String((err as Error).message)).toMatch(
+          /before its tool call\(s\) completed; no tool was executed/,
+        );
+        expect(invocations).toHaveLength(0);
+      },
+    );
+
+    const okCall = functionCall('call_a', 'roll', '{"dice":"1d20"}') as Record<
+      string,
+      unknown
+    >;
+    const withoutKey = (key: string) =>
+      Object.fromEntries(Object.entries(okCall).filter(([k]) => k !== key));
+    it.each([
+      { label: 'a JSON null body', body: null },
+      { label: 'an array body', body: [] },
+      {
+        label: 'a null output item',
+        body: { id: 'r', status: 'completed', output: [null] },
+      },
+      {
+        label: 'a message without content',
+        body: { id: 'r', status: 'completed', output: [{ type: 'message' }] },
+      },
+      {
+        label: 'a null message part',
+        body: {
+          id: 'r',
+          status: 'completed',
+          output: [{ type: 'message', content: [null] }],
+        },
+      },
+      {
+        label: 'an error-bearing completed envelope',
+        body: {
+          id: 'r',
+          status: 'completed',
+          error: { message: 'boom' },
+          output: [okCall],
+        },
+      },
+      { label: 'a missing call_id', calls: [withoutKey('call_id')] },
+      { label: 'an empty call_id', calls: [{ ...okCall, call_id: '' }] },
+      { label: 'a missing name', calls: [withoutKey('name')] },
+      { label: 'duplicate call_ids', calls: [okCall, okCall] },
+      { label: 'null arguments', calls: [{ ...okCall, arguments: null }] },
+      {
+        label: 'object arguments',
+        calls: [{ ...okCall, arguments: { dice: '1d20' } }],
+      },
+      {
+        label: 'invalid JSON arguments',
+        calls: [{ ...okCall, arguments: '{bad' }],
+      },
+    ])(
+      'rejects $label as a typed provider error with zero invocations',
+      async ({ body, calls }) => {
+        fetchMock.mockResolvedValueOnce(
+          calls ? completion({ toolCalls: calls }) : Response.json(body),
+        );
+        const err = await runLoop().catch((e: unknown) => e);
+        expect(err).toBeInstanceOf(ModelClientError);
+        expect(err).not.toBeInstanceOf(TypeError);
+        expect(invocations).toHaveLength(0);
+      },
+    );
+  });
+
+  it('redacts credential-shaped provider text in thrown and recorded errors', async () => {
+    const sink = collectingSink();
+    fetchMock.mockResolvedValueOnce(
+      completion({
+        toolCalls: [functionCall('call_a', 'Bearer sk-leakleakleak', '{bad')],
+      }),
+    );
+    const err = await new OpenAiNativeModelClient('m', auth, { debug: sink })
+      .complete({ messages: [{ role: 'user', content: 'x' }] })
+      .catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ModelClientError);
+    expect(String((err as Error).message)).not.toContain('sk-leakleakleak');
+    expect(String((err as Error).message)).toContain('[redacted]');
+    expect(JSON.stringify(sink.events)).not.toContain('sk-leakleakleak');
+  });
+
+  describe('rate-limit classification', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it.each([
+      { label: 'delay-seconds', header: '45', expected: 45 },
+      {
+        label: 'an HTTP-date',
+        header: 'Sat, 05 Dec 2026 12:02:00 GMT',
+        expected: 120,
+      },
+      {
+        label: 'a past HTTP-date',
+        header: 'Sat, 05 Dec 2026 11:00:00 GMT',
+        expected: 0,
+      },
+      { label: 'an unparseable value', header: 'soon', expected: undefined },
+      { label: 'no header', header: undefined, expected: undefined },
+    ])(
+      'preserves the HTTP 429 retry hint for $label',
+      async ({ header, expected }) => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date('2026-12-05T12:00:00Z'));
+        fetchMock.mockResolvedValueOnce(
+          Response.json(
+            { error: { message: 'slow down' } },
+            {
+              status: 429,
+              ...(header ? { headers: { 'retry-after': header } } : {}),
+            },
+          ),
+        );
+        const err = await new OpenAiNativeModelClient('m', auth)
+          .complete({ messages: [{ role: 'user', content: 'x' }] })
+          .catch((e: unknown) => e);
+        expect(err).toBeInstanceOf(ModelRateLimitError);
+        expect((err as ModelRateLimitError).retryAfterSeconds).toBe(expected);
+      },
+    );
+
+    it('classifies a failed Responses object with rate_limit_exceeded', async () => {
+      fetchMock.mockResolvedValueOnce(
+        Response.json({
+          id: 'r',
+          status: 'failed',
+          error: { code: 'rate_limit_exceeded', message: 'limit hit' },
+          output: [],
+        }),
+      );
+      const err = await new OpenAiNativeModelClient('m', auth)
+        .complete({ messages: [{ role: 'user', content: 'x' }] })
+        .catch((e: unknown) => e);
+      expect(err).toBeInstanceOf(ModelRateLimitError);
+      expect((err as ModelRateLimitError).retryAfterSeconds).toBeUndefined();
+    });
+  });
+
+  it.each([
+    {
+      label: 'reads and writes',
+      details: { cached_tokens: 10, cache_write_tokens: 14 },
+      expected: { cacheReadTokens: 10, cacheWriteTokens: 14 },
+    },
+    {
+      label: 'explicit zeros',
+      details: { cached_tokens: 0, cache_write_tokens: 0 },
+      expected: { cacheReadTokens: 0, cacheWriteTokens: 0 },
+    },
+    { label: 'absent details', details: undefined, expected: {} },
+  ])(
+    'preserves provider-reported cache usage: $label',
+    async ({ details, expected }) => {
+      fetchMock.mockResolvedValueOnce(
+        completion({
+          content: 'ok',
+          usage: {
+            input_tokens: 30,
+            output_tokens: 5,
+            ...(details ? { input_tokens_details: details } : {}),
+          },
+        }),
+      );
+      const out = await new OpenAiNativeModelClient('m', auth).complete({
+        messages: [{ role: 'user', content: 'x' }],
+      });
+      expect(out.usage).toEqual({
+        inputTokens: 30,
+        outputTokens: 5,
+        ...expected,
+      });
+    },
+  );
 });

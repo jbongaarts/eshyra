@@ -61,8 +61,9 @@ export interface OpenAiNativeDebugOptions {
 
 /**
  * Responses-API function tool. `strict` is pinned to `false`: Responses
- * defaults it to `true`, which demands every property be `required` and would
- * reject Eshyra's optional tool parameters.
+ * defaults it to `true`, which enables strict structured-output validation of
+ * the parameter schema; Eshyra's tool schemas are authored for ordinary
+ * (non-strict) function calling, including optional parameters.
  */
 interface OpenAiFunctionTool {
   type: 'function';
@@ -72,37 +73,44 @@ interface OpenAiFunctionTool {
   strict: false;
 }
 
-/** Responses-API input item (only the shapes this adapter emits). */
+type JsonObject = Record<string, unknown>;
+
+/**
+ * Responses-API input item. Reconstructed items use the typed shapes; replayed
+ * provider output items ({@link OpenAiReplayState}) are forwarded verbatim.
+ */
 type OpenAiInputItem =
   | { type: 'message'; role: 'user' | 'assistant'; content: string }
   | { type: 'function_call'; call_id: string; name: string; arguments: string }
-  | { type: 'function_call_output'; call_id: string; output: string };
+  | { type: 'function_call_output'; call_id: string; output: string }
+  | JsonObject;
 
-/** Responses-API output item (only the shapes this adapter reads). */
-type OpenAiOutputItem =
-  | {
-      type: 'message';
-      content?: Array<{ type?: string; text?: string }>;
-    }
-  | {
-      type: 'function_call';
-      call_id: string;
-      name: string;
-      arguments: string;
-    }
-  | { type: string };
+const REPLAY_STATE_KIND = 'openai-responses-output';
 
-interface OpenAiResponse {
-  id: string;
-  status?: string;
-  error?: { message?: unknown } | null;
-  incomplete_details?: { reason?: string } | null;
-  output?: OpenAiOutputItem[];
-  usage?: {
-    input_tokens?: number;
-    output_tokens?: number;
-    input_tokens_details?: { cached_tokens?: number };
-  };
+/**
+ * Opaque continuation state this adapter attaches to each result (see
+ * `ModelCompleteResult.providerState`). With `store: false` nothing is kept
+ * server-side, so a reasoning model's tool round must be continued by
+ * replaying the response's own output items - reasoning (with its encrypted
+ * content), commentary messages, and function calls - in their original order
+ * before the `function_call_output` items (eshyra-jn4t).
+ */
+interface OpenAiReplayState {
+  readonly kind: typeof REPLAY_STATE_KIND;
+  readonly output: readonly JsonObject[];
+}
+
+function isJsonObject(value: unknown): value is JsonObject {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function replayItems(state: unknown): readonly JsonObject[] | undefined {
+  if (!isJsonObject(state) || state.kind !== REPLAY_STATE_KIND)
+    return undefined;
+  const output = state.output;
+  return Array.isArray(output) && output.every(isJsonObject)
+    ? output
+    : undefined;
 }
 
 function toNativeTools(
@@ -118,11 +126,15 @@ function toNativeTools(
 }
 
 /**
- * Render one provider-neutral message as Responses input items. The function
- * call's `call_id` is the identity its later `function_call_output` must echo.
+ * Render one provider-neutral message as Responses input items. An assistant
+ * message carrying this adapter's replay state is replayed verbatim; otherwise
+ * it is reconstructed. A function call's `call_id` is the identity its later
+ * `function_call_output` must echo.
  */
 function toInputItems(message: ModelMessage): OpenAiInputItem[] {
   if (message.role === 'assistant') {
+    const replay = replayItems(message.providerState);
+    if (replay !== undefined) return [...replay];
     const calls = message.toolCalls ?? [];
     const items: OpenAiInputItem[] = [];
     if (message.content.length > 0 || calls.length === 0) {
@@ -156,67 +168,192 @@ function toInputItems(message: ModelMessage): OpenAiInputItem[] {
   return items;
 }
 
-function isFunctionCall(
-  item: OpenAiOutputItem,
-): item is Extract<OpenAiOutputItem, { type: 'function_call' }> {
-  return item.type === 'function_call';
-}
-
-function isMessage(
-  item: OpenAiOutputItem,
-): item is Extract<OpenAiOutputItem, { type: 'message' }> {
-  return item.type === 'message';
-}
-
-function toStopReason(
-  response: OpenAiResponse,
-  hasToolCalls: boolean,
-): ModelStopReason | undefined {
-  if (hasToolCalls) return 'tool_use';
-  switch (response.status) {
-    case 'completed':
-      return 'end_turn';
-    case 'incomplete':
-      return response.incomplete_details?.reason === 'max_output_tokens'
-        ? 'max_tokens'
-        : 'other';
-    case undefined:
-      return undefined;
-    default:
-      return 'other';
+/** A provider payload that violates the Responses contract (fail closed). */
+class ResponsePayloadError extends Error {
+  readonly rateLimited: boolean;
+  constructor(message: string, rateLimited = false) {
+    super(message);
+    this.rateLimited = rateLimited;
   }
 }
 
-function responseText(output: readonly OpenAiOutputItem[]): string {
-  return output
-    .filter(isMessage)
-    .flatMap((item) => item.content ?? [])
-    .filter(
-      (part) => part.type === 'output_text' && typeof part.text === 'string',
-    )
-    .map((part) => part.text)
-    .join('');
+interface ParsedResponse {
+  readonly id?: string;
+  readonly text: string;
+  readonly toolCalls: ModelToolCall[];
+  readonly stopReason?: ModelStopReason;
+  readonly usage?: ModelUsage;
+  readonly output: readonly JsonObject[];
 }
 
-function parseToolCalls(output: readonly OpenAiOutputItem[]): ModelToolCall[] {
-  return output.filter(isFunctionCall).map((call) => {
-    let args: unknown;
-    try {
-      args = JSON.parse(call.arguments);
-    } catch {
-      throw new ModelClientError(
-        `OpenAI API returned invalid JSON arguments for tool "${call.name}"`,
-      );
+function tokenCount(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0
+    ? value
+    : undefined;
+}
+
+function parseUsage(raw: unknown): ModelUsage | undefined {
+  if (!isJsonObject(raw)) return undefined;
+  const details = isJsonObject(raw.input_tokens_details)
+    ? raw.input_tokens_details
+    : {};
+  const cacheRead = tokenCount(details.cached_tokens);
+  const cacheWrite = tokenCount(details.cache_write_tokens);
+  return {
+    inputTokens: tokenCount(raw.input_tokens) ?? 0,
+    outputTokens: tokenCount(raw.output_tokens) ?? 0,
+    ...(cacheRead !== undefined ? { cacheReadTokens: cacheRead } : {}),
+    ...(cacheWrite !== undefined ? { cacheWriteTokens: cacheWrite } : {}),
+  };
+}
+
+function nonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.length > 0;
+}
+
+/**
+ * Validate and normalize a Responses envelope. Throws
+ * {@link ResponsePayloadError} for any failed, error-bearing, or malformed
+ * payload, and for a function call that is not safely executable: missing or
+ * duplicate `call_id`, non-string or invalid JSON arguments, or a call that
+ * did not complete (unfinished item, or a response that ended `incomplete`,
+ * `cancelled`, or otherwise not `completed`). Unfinished calls never reach the
+ * tool registry, even when their partial arguments happen to parse.
+ */
+function parseResponse(raw: unknown): ParsedResponse {
+  if (!isJsonObject(raw)) {
+    throw new ResponsePayloadError('returned a non-object response body');
+  }
+  const status = raw.status;
+  if (status !== undefined && typeof status !== 'string') {
+    throw new ResponsePayloadError('returned a malformed response status');
+  }
+  if (raw.error !== undefined && raw.error !== null) {
+    const error = isJsonObject(raw.error) ? raw.error : {};
+    const detail =
+      typeof error.message === 'string' ? error.message : 'unspecified error';
+    throw new ResponsePayloadError(
+      `response failed: ${detail}`,
+      error.code === 'rate_limit_exceeded',
+    );
+  }
+  if (status === 'failed') {
+    throw new ResponsePayloadError('response failed: unspecified error');
+  }
+  if (!Array.isArray(raw.output)) {
+    throw new ResponsePayloadError('response contained no output');
+  }
+
+  const output: JsonObject[] = [];
+  const textParts: string[] = [];
+  const toolCalls: ModelToolCall[] = [];
+  const callIds = new Set<string>();
+  let unfinishedCall = false;
+  for (const item of raw.output) {
+    if (!isJsonObject(item) || typeof item.type !== 'string') {
+      throw new ResponsePayloadError('returned a malformed output item');
     }
-    return { id: call.call_id, name: call.name, args };
-  });
+    output.push(item);
+    if (item.type === 'message') {
+      if (!Array.isArray(item.content)) {
+        throw new ResponsePayloadError('returned a message without content');
+      }
+      for (const part of item.content) {
+        if (!isJsonObject(part)) {
+          throw new ResponsePayloadError('returned a malformed message part');
+        }
+        if (part.type === 'output_text') {
+          if (typeof part.text !== 'string') {
+            throw new ResponsePayloadError('returned malformed output_text');
+          }
+          textParts.push(part.text);
+        }
+      }
+    } else if (item.type === 'function_call') {
+      const { call_id: callId, name, arguments: args } = item;
+      if (!nonEmptyString(name)) {
+        throw new ResponsePayloadError(
+          'returned a function call without a name',
+        );
+      }
+      if (!nonEmptyString(callId)) {
+        throw new ResponsePayloadError(
+          `returned function call "${name}" without a call_id`,
+        );
+      }
+      if (callIds.has(callId)) {
+        throw new ResponsePayloadError(
+          `returned duplicate function call_id "${callId}"`,
+        );
+      }
+      callIds.add(callId);
+      if (typeof args !== 'string') {
+        throw new ResponsePayloadError(
+          `returned non-string arguments for tool "${name}"`,
+        );
+      }
+      if (item.status !== undefined && item.status !== 'completed') {
+        unfinishedCall = true;
+      }
+      let parsedArgs: unknown;
+      try {
+        parsedArgs = JSON.parse(args);
+      } catch {
+        if (unfinishedCall) continue;
+        throw new ResponsePayloadError(
+          `returned invalid JSON arguments for tool "${name}"`,
+        );
+      }
+      toolCalls.push({ id: callId, name, args: parsedArgs });
+    }
+  }
+
+  const reason = isJsonObject(raw.incomplete_details)
+    ? raw.incomplete_details.reason
+    : undefined;
+  if (
+    callIds.size > 0 &&
+    (unfinishedCall || (status !== undefined && status !== 'completed'))
+  ) {
+    throw new ResponsePayloadError(
+      `response ended with status "${String(status ?? 'completed')}"` +
+        (typeof reason === 'string' ? ` (${reason})` : '') +
+        ' before its tool call(s) completed; no tool was executed',
+    );
+  }
+
+  let stopReason: ModelStopReason | undefined;
+  if (toolCalls.length > 0) stopReason = 'tool_use';
+  else if (status === 'completed') stopReason = 'end_turn';
+  else if (status === 'incomplete') {
+    stopReason = reason === 'max_output_tokens' ? 'max_tokens' : 'other';
+  } else if (status !== undefined) stopReason = 'other';
+
+  const usage = parseUsage(raw.usage);
+  return {
+    ...(typeof raw.id === 'string' ? { id: raw.id } : {}),
+    text: textParts.join(''),
+    toolCalls,
+    ...(stopReason ? { stopReason } : {}),
+    ...(usage ? { usage } : {}),
+    output,
+  };
 }
 
-function retryAfterSeconds(response: Response): number | undefined {
-  const raw = response.headers.get('retry-after');
-  if (raw === null) return undefined;
-  const seconds = Number.parseInt(raw, 10);
-  return Number.isFinite(seconds) ? seconds : undefined;
+/**
+ * Parse a `Retry-After` header in either RFC 9110 form: delay-seconds or an
+ * HTTP-date (converted to whole seconds from now, never negative).
+ */
+function retryAfterSeconds(
+  response: Response,
+  now: number = Date.now(),
+): number | undefined {
+  const raw = response.headers.get('retry-after')?.trim();
+  if (raw === undefined || raw.length === 0) return undefined;
+  if (/^\d+$/.test(raw)) return Number.parseInt(raw, 10);
+  const at = Date.parse(raw);
+  if (Number.isNaN(at)) return undefined;
+  return Math.max(0, Math.ceil((at - now) / 1000));
 }
 
 async function errorMessage(response: Response): Promise<string> {
@@ -314,9 +451,9 @@ export class OpenAiNativeModelClient implements ModelClient {
       );
     }
 
-    let body: OpenAiResponse;
+    let body: unknown;
     try {
-      body = (await response.json()) as OpenAiResponse;
+      body = await response.json();
     } catch {
       const message = 'OpenAI API returned a non-JSON response';
       this.#recordDebug(input, forwardedToolNames, {
@@ -325,45 +462,28 @@ export class OpenAiNativeModelClient implements ModelClient {
       });
       throw new ModelClientError(message);
     }
-    if (body.status === 'failed' || !Array.isArray(body.output)) {
-      const detail =
-        typeof body.error?.message === 'string'
-          ? redactSecrets(body.error.message)
-          : 'response contained no output';
-      const message = `OpenAI API response failed: ${detail}`;
-      this.#recordDebug(input, forwardedToolNames, {
-        ok: false,
-        error: message,
-      });
-      throw new ModelClientError(message);
-    }
 
-    let toolCalls: ModelToolCall[];
+    let parsed: ParsedResponse;
     try {
-      toolCalls = parseToolCalls(body.output);
+      parsed = parseResponse(body);
     } catch (err) {
-      const message = redactSecrets(
+      const detail = redactSecrets(
         err instanceof Error ? err.message : String(err),
       );
       this.#recordDebug(input, forwardedToolNames, {
         ok: false,
-        error: message,
+        error: detail,
       });
-      throw err;
+      if (err instanceof ResponsePayloadError && err.rateLimited) {
+        throw new ModelRateLimitError(`OpenAI API rate limit: ${detail}`);
+      }
+      throw new ModelClientError(`OpenAI API ${detail}`);
     }
-    const text = responseText(body.output);
-    const stopReason = toStopReason(body, toolCalls.length > 0);
-    const usage: ModelUsage | undefined = body.usage
-      ? {
-          inputTokens: body.usage.input_tokens ?? 0,
-          outputTokens: body.usage.output_tokens ?? 0,
-          ...(body.usage.input_tokens_details?.cached_tokens !== undefined
-            ? {
-                cacheReadTokens: body.usage.input_tokens_details.cached_tokens,
-              }
-            : {}),
-        }
-      : undefined;
+    const { text, toolCalls, stopReason, usage } = parsed;
+    const providerState: OpenAiReplayState = {
+      kind: REPLAY_STATE_KIND,
+      output: parsed.output,
+    };
 
     this.#recordDebug(input, forwardedToolNames, {
       ok: true,
@@ -377,7 +497,8 @@ export class OpenAiNativeModelClient implements ModelClient {
       ...(toolCalls.length > 0 ? { toolCalls } : {}),
       ...(stopReason ? { stopReason } : {}),
       ...(usage ? { usage } : {}),
-      requestId: body.id,
+      ...(parsed.id !== undefined ? { requestId: parsed.id } : {}),
+      providerState,
     };
   }
 
