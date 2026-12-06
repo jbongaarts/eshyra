@@ -28,9 +28,13 @@ Mandatory local rules (see the guide for the reasoning behind each):
    model memory is not.** A curated spec is authoritative only when it is
    source-derived, source-tied (locator/clause id), deterministic,
    schema-validated, reference-resolving, and fails loudly on source drift.
-3. **Prefer repeated grammar → shared parser; irregular semantics → declarative
+3. **Prefer repeated notation → shared parser; irregular semantics → declarative
    curated spec; a true exception → narrow procedural code.** Do not force
    irregular mechanics through heroic generic parsing to avoid explicit curation.
+   **Prose intent is never parsed, however regular** (whether a sentence
+   applies, removes, gates, grants or limits something, and for whom). It is
+   an LLM decision per row in a reviewed census table (ADR 0021), and no
+   grammar or procedure may infer it.
 4. **Preserve provenance and source grounding** on every record.
 5. **Make source drift fail loudly** (coverage/census/fingerprint checks), never
    silently preserve stale semantics.

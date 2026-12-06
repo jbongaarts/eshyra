@@ -443,7 +443,10 @@ model/engine execution boundary, not only a reference corpus. Before
 compiler/curator work read `docs/rules-pack-compiler.md` (architecture + the
 parser / curated-spec / procedural / model-adjudication / engine-hook decision
 hierarchy) and [ADR 0017](docs/adr/0017-rules-pack-compiler-and-executable-curation-architecture.md)
-(refines [ADR 0007](docs/adr/0007-rules-pack-ingestion-policy.md)).
+(refines [ADR 0007](docs/adr/0007-rules-pack-ingestion-policy.md)). Prose
+*intent* (whether a sentence applies, removes, gates or grants something) is
+never decided by a heuristic: it is an LLM decision recorded per row in a
+reviewed census table ([ADR 0021](docs/adr/0021-prose-intent-is-llm-decided-into-reviewed-census-tables.md)).
 
 When touching SRD importer, extractor, parser, audit, generated rules-pack, or importer test files, follow `docs/importer-fix-protocol.md`.
 

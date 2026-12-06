@@ -1,5 +1,5 @@
 import { SRD_5_1_SKILLS } from '../../../src/character/srdCreationChoices.js';
-import { deriveConditionMechanics } from '../../../src/rules/conditionRelations.js';
+import { namedConditions } from '../../../src/rules/conditionRelations.js';
 import type { ProficiencyGrantEffect } from '../../../src/rules/featureChoices.js';
 import { camelCase } from './classProgression.js';
 import {
@@ -396,15 +396,15 @@ function parseSave(text: string): Mechanics | undefined {
 }
 
 /**
- * Condition-relation classification lives in the shared
- * `src/rules/conditionRelations.ts` module so the importer projection, the
- * `kindSchemas` relation enum, and the `condition-relation-safety` audit gate
- * in `srdAudit.ts` share one implementation and cannot drift
- * (eshyra-qqyj, eshyra-o9bd.18.3). See that module for the closed relation
- * vocabulary and its contract for deterministic consumers.
+ * Condition leaves carry only the lexically named condition here: which SRD
+ * condition names a text contains is a fact about the text. The relation each
+ * leaf asserts is a reviewed judgment recorded in the source-quoting census
+ * (`src/rules/conditionRelationCensus.ts`); `buildPackWithFieldProvenance`
+ * resolves it via `applyConditionRelationCensus` and fails closed on any
+ * missing row, stale row, or non-verbatim quote (eshyra-rv4f).
  */
 function parseConditions(text: string): readonly Mechanics[] {
-  return deriveConditionMechanics(text).map((entry) => ({ ...entry }));
+  return namedConditions(text).map((condition) => ({ condition }));
 }
 
 const STANDARD_ACTION_MECHANICS: ReadonlyMap<

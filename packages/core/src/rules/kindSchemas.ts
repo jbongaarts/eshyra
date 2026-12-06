@@ -35,8 +35,9 @@ type Obj = Record<string, unknown>;
 type Validator = (record: RulesRecord, path: string) => void;
 type Scalar = string | number | boolean | null;
 
-// Closed relation vocabulary shared with the classifier and the
-// condition-relation-safety audit gate (see conditionRelations.ts).
+// Closed relation vocabulary shared with the reviewed
+// condition-relation census and the condition-relation-safety audit gate (see
+// conditionRelations.ts, conditionRelationCensus.ts).
 const CONDITION_RELATIONS = new Set<string>(CONDITION_RELATION_VALUES);
 
 const MECHANICS_EFFECT_KINDS: ReadonlySet<string> = new Set([

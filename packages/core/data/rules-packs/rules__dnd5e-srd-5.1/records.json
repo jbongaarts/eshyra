@@ -11162,7 +11162,7 @@
             "conditions": [
               {
                 "condition": "charmed",
-                "relation": "mention"
+                "relation": "applies"
               }
             ]
           }
@@ -11217,7 +11217,7 @@
               "conditions": [
                 {
                   "condition": "charmed",
-                  "relation": "mention"
+                  "relation": "gates"
                 }
               ]
             }
@@ -18576,7 +18576,7 @@
               },
               {
                 "condition": "frightened",
-                "relation": "mention"
+                "relation": "applies"
               },
               {
                 "condition": "paralyzed",
@@ -18939,7 +18939,7 @@
             "conditions": [
               {
                 "condition": "grappled",
-                "relation": "mention"
+                "relation": "gates"
               }
             ]
           }
@@ -19464,7 +19464,7 @@
             "conditions": [
               {
                 "condition": "incapacitated",
-                "relation": "advantage"
+                "relation": "gates"
               }
             ],
             "effects": [
@@ -20110,7 +20110,7 @@
             "conditions": [
               {
                 "condition": "incapacitated",
-                "relation": "advantage"
+                "relation": "gates"
               }
             ],
             "effects": [
@@ -21081,7 +21081,7 @@
             "conditions": [
               {
                 "condition": "incapacitated",
-                "relation": "mention"
+                "relation": "gates"
               },
               {
                 "condition": "petrified",
@@ -21206,7 +21206,7 @@
             "conditions": [
               {
                 "condition": "deafened",
-                "relation": "mention"
+                "relation": "exclusion"
               }
             ]
           }
@@ -21662,7 +21662,7 @@
               },
               {
                 "condition": "restrained",
-                "relation": "removes"
+                "relation": "applies"
               }
             ]
           }
@@ -22468,7 +22468,7 @@
             "conditions": [
               {
                 "condition": "incapacitated",
-                "relation": "advantage"
+                "relation": "gates"
               }
             ],
             "effects": [
@@ -24655,7 +24655,7 @@
             "conditions": [
               {
                 "condition": "grappled",
-                "relation": "mention"
+                "relation": "gates"
               },
               {
                 "condition": "paralyzed",
@@ -25047,7 +25047,7 @@
             "conditions": [
               {
                 "condition": "blinded",
-                "relation": "advantage"
+                "relation": "applies"
               }
             ]
           }
@@ -26650,7 +26650,7 @@
             "conditions": [
               {
                 "condition": "deafened",
-                "relation": "mention"
+                "relation": "exclusion"
               }
             ]
           }
@@ -26699,7 +26699,7 @@
             "conditions": [
               {
                 "condition": "blinded",
-                "relation": "advantage"
+                "relation": "applies"
               }
             ]
           }
@@ -27288,7 +27288,7 @@
             "conditions": [
               {
                 "condition": "incapacitated",
-                "relation": "advantage"
+                "relation": "gates"
               }
             ],
             "effects": [
@@ -28944,7 +28944,7 @@
             "conditions": [
               {
                 "condition": "charmed",
-                "relation": "mention"
+                "relation": "applies"
               }
             ]
           }
@@ -29936,7 +29936,7 @@
             "conditions": [
               {
                 "condition": "prone",
-                "relation": "mention"
+                "relation": "gates"
               }
             ]
           }
@@ -30143,7 +30143,7 @@
               },
               {
                 "condition": "unconscious",
-                "relation": "mention"
+                "relation": "applies"
               }
             ]
           }
@@ -30291,7 +30291,7 @@
             "conditions": [
               {
                 "condition": "prone",
-                "relation": "mention"
+                "relation": "gates"
               }
             ]
           }
@@ -33120,7 +33120,7 @@
             "conditions": [
               {
                 "condition": "deafened",
-                "relation": "mention"
+                "relation": "exclusion"
               }
             ]
           }
@@ -33416,7 +33416,7 @@
               },
               {
                 "condition": "poisoned",
-                "relation": "mention"
+                "relation": "applies"
               }
             ]
           }
@@ -33829,7 +33829,7 @@
             "conditions": [
               {
                 "condition": "grappled",
-                "relation": "mention"
+                "relation": "exclusion"
               },
               {
                 "condition": "prone",
@@ -34141,7 +34141,7 @@
             "conditions": [
               {
                 "condition": "prone",
-                "relation": "mention"
+                "relation": "gates"
               }
             ]
           }
@@ -34398,11 +34398,11 @@
               },
               {
                 "condition": "prone",
-                "relation": "mention"
+                "relation": "applies"
               },
               {
                 "condition": "restrained",
-                "relation": "removes"
+                "relation": "applies"
               }
             ]
           }
@@ -35195,7 +35195,7 @@
             "conditions": [
               {
                 "condition": "incapacitated",
-                "relation": "advantage"
+                "relation": "gates"
               }
             ],
             "effects": [
@@ -35836,7 +35836,7 @@
               },
               {
                 "condition": "poisoned",
-                "relation": "mention"
+                "relation": "applies"
               }
             ]
           }
@@ -36026,11 +36026,11 @@
               },
               {
                 "condition": "prone",
-                "relation": "mention"
+                "relation": "applies"
               },
               {
                 "condition": "restrained",
-                "relation": "removes"
+                "relation": "applies"
               }
             ]
           }
@@ -36120,7 +36120,7 @@
             "conditions": [
               {
                 "condition": "incapacitated",
-                "relation": "advantage"
+                "relation": "gates"
               }
             ],
             "effects": [
@@ -36319,7 +36319,7 @@
               },
               {
                 "condition": "poisoned",
-                "relation": "mention"
+                "relation": "applies"
               }
             ]
           }
@@ -36575,7 +36575,7 @@
               },
               {
                 "condition": "poisoned",
-                "relation": "mention"
+                "relation": "applies"
               }
             ]
           }
@@ -36666,7 +36666,7 @@
             "conditions": [
               {
                 "condition": "incapacitated",
-                "relation": "mention"
+                "relation": "gates"
               }
             ]
           }
@@ -38983,7 +38983,7 @@
             "conditions": [
               {
                 "condition": "deafened",
-                "relation": "mention"
+                "relation": "exclusion"
               }
             ]
           }
@@ -40256,7 +40256,7 @@
             "conditions": [
               {
                 "condition": "incapacitated",
-                "relation": "advantage"
+                "relation": "gates"
               }
             ],
             "effects": [
@@ -40867,7 +40867,7 @@
             "conditions": [
               {
                 "condition": "incapacitated",
-                "relation": "mention"
+                "relation": "gates"
               }
             ],
             "effects": [
@@ -41069,7 +41069,7 @@
               },
               {
                 "condition": "unconscious",
-                "relation": "mention"
+                "relation": "applies"
               }
             ]
           }
@@ -41668,7 +41668,7 @@
             "conditions": [
               {
                 "condition": "incapacitated",
-                "relation": "advantage"
+                "relation": "gates"
               }
             ],
             "effects": [
@@ -41978,7 +41978,7 @@
             "conditions": [
               {
                 "condition": "incapacitated",
-                "relation": "gates"
+                "relation": "exclusion"
               }
             ]
           }
@@ -42810,7 +42810,7 @@
             "conditions": [
               {
                 "condition": "incapacitated",
-                "relation": "advantage"
+                "relation": "gates"
               }
             ],
             "effects": [
@@ -42920,7 +42920,7 @@
             "conditions": [
               {
                 "condition": "deafened",
-                "relation": "mention"
+                "relation": "exclusion"
               }
             ]
           }
@@ -43249,7 +43249,7 @@
             "conditions": [
               {
                 "condition": "incapacitated",
-                "relation": "advantage"
+                "relation": "gates"
               }
             ],
             "effects": [
@@ -43407,7 +43407,7 @@
             "conditions": [
               {
                 "condition": "grappled",
-                "relation": "mention"
+                "relation": "removes"
               },
               {
                 "condition": "restrained",
@@ -43487,7 +43487,7 @@
               },
               {
                 "condition": "grappled",
-                "relation": "mention"
+                "relation": "removes"
               },
               {
                 "condition": "prone",
@@ -43495,7 +43495,7 @@
               },
               {
                 "condition": "restrained",
-                "relation": "removes"
+                "relation": "applies"
               }
             ]
           }
@@ -43558,7 +43558,7 @@
             "conditions": [
               {
                 "condition": "grappled",
-                "relation": "mention"
+                "relation": "gates"
               },
               {
                 "condition": "prone",
@@ -44447,7 +44447,7 @@
             "conditions": [
               {
                 "condition": "incapacitated",
-                "relation": "advantage"
+                "relation": "gates"
               }
             ],
             "effects": [
@@ -45524,7 +45524,7 @@
             "conditions": [
               {
                 "condition": "prone",
-                "relation": "mention"
+                "relation": "gates"
               }
             ]
           }
@@ -46126,11 +46126,11 @@
             "conditions": [
               {
                 "condition": "incapacitated",
-                "relation": "mention"
+                "relation": "gates"
               },
               {
                 "condition": "petrified",
-                "relation": "mention"
+                "relation": "applies"
               },
               {
                 "condition": "restrained",
@@ -46681,7 +46681,7 @@
             "conditions": [
               {
                 "condition": "grappled",
-                "relation": "mention"
+                "relation": "applies"
               }
             ]
           }
@@ -46706,7 +46706,7 @@
             "conditions": [
               {
                 "condition": "grappled",
-                "relation": "advantage"
+                "relation": "gates"
               }
             ],
             "effects": [
@@ -47389,7 +47389,7 @@
               },
               {
                 "condition": "paralyzed",
-                "relation": "mention"
+                "relation": "applies"
               }
             ]
           }
@@ -47674,7 +47674,7 @@
               },
               {
                 "condition": "paralyzed",
-                "relation": "mention"
+                "relation": "applies"
               }
             ]
           }
@@ -47758,23 +47758,23 @@
               "conditions": [
                 {
                   "condition": "grappled",
-                  "relation": "immune"
+                  "relation": "prevents"
                 },
                 {
                   "condition": "petrified",
-                  "relation": "immune"
+                  "relation": "prevents"
                 },
                 {
                   "condition": "prone",
-                  "relation": "immune"
+                  "relation": "prevents"
                 },
                 {
                   "condition": "restrained",
-                  "relation": "immune"
+                  "relation": "prevents"
                 },
                 {
                   "condition": "stunned",
-                  "relation": "immune"
+                  "relation": "prevents"
                 }
               ]
             }
@@ -49539,7 +49539,7 @@
               },
               {
                 "condition": "restrained",
-                "relation": "mention"
+                "relation": "applies"
               }
             ]
           }
@@ -49565,7 +49565,7 @@
             "conditions": [
               {
                 "condition": "grappled",
-                "relation": "mention"
+                "relation": "gates"
               },
               {
                 "condition": "stunned",
@@ -50240,7 +50240,7 @@
               },
               {
                 "condition": "poisoned",
-                "relation": "mention"
+                "relation": "applies"
               }
             ]
           }
@@ -51774,7 +51774,7 @@
               },
               {
                 "condition": "restrained",
-                "relation": "removes"
+                "relation": "applies"
               }
             ]
           }
@@ -52727,7 +52727,7 @@
             "conditions": [
               {
                 "condition": "incapacitated",
-                "relation": "advantage"
+                "relation": "gates"
               }
             ],
             "effects": [
@@ -52937,7 +52937,7 @@
               },
               {
                 "condition": "restrained",
-                "relation": "removes"
+                "relation": "applies"
               }
             ]
           }
@@ -53501,7 +53501,7 @@
             "conditions": [
               {
                 "condition": "grappled",
-                "relation": "mention"
+                "relation": "gates"
               }
             ]
           }
@@ -53597,7 +53597,7 @@
             "conditions": [
               {
                 "condition": "grappled",
-                "relation": "mention"
+                "relation": "gates"
               }
             ]
           }
@@ -53639,7 +53639,7 @@
             "conditions": [
               {
                 "condition": "blinded",
-                "relation": "mention"
+                "relation": "applies"
               },
               {
                 "condition": "grappled",
@@ -54955,7 +54955,7 @@
             "conditions": [
               {
                 "condition": "frightened",
-                "relation": "mention"
+                "relation": "gates"
               }
             ]
           }
@@ -55333,11 +55333,11 @@
               },
               {
                 "condition": "grappled",
-                "relation": "mention"
+                "relation": "gates"
               },
               {
                 "condition": "restrained",
-                "relation": "mention"
+                "relation": "applies"
               }
             ]
           }
@@ -56957,7 +56957,7 @@
             "conditions": [
               {
                 "condition": "incapacitated",
-                "relation": "advantage"
+                "relation": "gates"
               }
             ],
             "effects": [
@@ -57947,7 +57947,7 @@
             "conditions": [
               {
                 "condition": "charmed",
-                "relation": "mention"
+                "relation": "gates"
               }
             ]
           }
@@ -58040,7 +58040,7 @@
             "conditions": [
               {
                 "condition": "charmed",
-                "relation": "mention"
+                "relation": "applies"
               }
             ]
           }
@@ -58066,7 +58066,7 @@
             "conditions": [
               {
                 "condition": "charmed",
-                "relation": "mention"
+                "relation": "gates"
               }
             ]
           }
@@ -58154,7 +58154,7 @@
             "conditions": [
               {
                 "condition": "deafened",
-                "relation": "mention"
+                "relation": "exclusion"
               }
             ]
           }
@@ -59212,7 +59212,7 @@
               },
               {
                 "condition": "restrained",
-                "relation": "removes"
+                "relation": "applies"
               }
             ]
           }
@@ -59339,7 +59339,7 @@
             "conditions": [
               {
                 "condition": "incapacitated",
-                "relation": "advantage"
+                "relation": "gates"
               }
             ],
             "effects": [
@@ -59819,7 +59819,7 @@
             "conditions": [
               {
                 "condition": "incapacitated",
-                "relation": "advantage"
+                "relation": "gates"
               }
             ],
             "effects": [
@@ -60023,7 +60023,7 @@
             "conditions": [
               {
                 "condition": "prone",
-                "relation": "mention"
+                "relation": "gates"
               }
             ]
           }
@@ -60768,11 +60768,11 @@
             "conditions": [
               {
                 "condition": "paralyzed",
-                "relation": "mention"
+                "relation": "applies"
               },
               {
                 "condition": "unconscious",
-                "relation": "mention"
+                "relation": "prevents"
               }
             ],
             "effects": [
@@ -60960,11 +60960,11 @@
               },
               {
                 "condition": "incapacitated",
-                "relation": "mention"
+                "relation": "gates"
               },
               {
                 "condition": "restrained",
-                "relation": "mention"
+                "relation": "gates"
               }
             ]
           }
@@ -61277,11 +61277,11 @@
               },
               {
                 "condition": "incapacitated",
-                "relation": "mention"
+                "relation": "gates"
               },
               {
                 "condition": "restrained",
-                "relation": "mention"
+                "relation": "gates"
               }
             ]
           }
@@ -61872,7 +61872,7 @@
             "conditions": [
               {
                 "condition": "incapacitated",
-                "relation": "advantage"
+                "relation": "gates"
               }
             ],
             "effects": [
@@ -62286,7 +62286,7 @@
             "conditions": [
               {
                 "condition": "grappled",
-                "relation": "mention"
+                "relation": "applies"
               },
               {
                 "condition": "restrained",
@@ -64308,7 +64308,7 @@
             "conditions": [
               {
                 "condition": "incapacitated",
-                "relation": "advantage"
+                "relation": "gates"
               }
             ],
             "effects": [
@@ -64487,7 +64487,7 @@
             "conditions": [
               {
                 "condition": "incapacitated",
-                "relation": "advantage"
+                "relation": "gates"
               }
             ],
             "effects": [
@@ -76774,7 +76774,7 @@
         "conditions": [
           {
             "condition": "grappled",
-            "relation": "mention"
+            "relation": "gates"
           },
           {
             "condition": "restrained",
@@ -77072,7 +77072,7 @@
         "conditions": [
           {
             "condition": "incapacitated",
-            "relation": "mention"
+            "relation": "gates"
           }
         ]
       }
@@ -79111,7 +79111,7 @@
         "conditions": [
           {
             "condition": "charmed",
-            "relation": "immune"
+            "relation": "gates"
           }
         ]
       }
@@ -79192,7 +79192,7 @@
           },
           {
             "condition": "frightened",
-            "relation": "mention"
+            "relation": "applies"
           }
         ]
       }
@@ -82934,15 +82934,15 @@
         "conditions": [
           {
             "condition": "blinded",
-            "relation": "mention"
+            "relation": "exclusion"
           },
           {
             "condition": "deafened",
-            "relation": "mention"
+            "relation": "exclusion"
           },
           {
             "condition": "invisible",
-            "relation": "mention"
+            "relation": "gates"
           }
         ]
       }
@@ -83510,7 +83510,7 @@
         "conditions": [
           {
             "condition": "invisible",
-            "relation": "mention"
+            "relation": "gates"
           }
         ]
       }
@@ -83595,7 +83595,7 @@
         "conditions": [
           {
             "condition": "incapacitated",
-            "relation": "advantage"
+            "relation": "exclusion"
           }
         ]
       }
@@ -83864,7 +83864,7 @@
         "conditions": [
           {
             "condition": "incapacitated",
-            "relation": "advantage"
+            "relation": "gates"
           }
         ],
         "effects": [
@@ -86877,7 +86877,7 @@
         "conditions": [
           {
             "condition": "incapacitated",
-            "relation": "mention"
+            "relation": "gates"
           },
           {
             "condition": "paralyzed",
@@ -86936,7 +86936,7 @@
           },
           {
             "condition": "unconscious",
-            "relation": "mention"
+            "relation": "applies"
           }
         ]
       }
@@ -87037,7 +87037,7 @@
           },
           {
             "condition": "restrained",
-            "relation": "mention"
+            "relation": "applies"
           }
         ],
         "checks": [
@@ -87622,7 +87622,7 @@
         "conditions": [
           {
             "condition": "incapacitated",
-            "relation": "mention"
+            "relation": "gates"
           }
         ]
       }
@@ -87749,7 +87749,7 @@
         "conditions": [
           {
             "condition": "incapacitated",
-            "relation": "mention"
+            "relation": "gates"
           }
         ]
       }
@@ -88052,7 +88052,7 @@
         "conditions": [
           {
             "condition": "incapacitated",
-            "relation": "mention"
+            "relation": "gates"
           }
         ]
       }
@@ -158426,7 +158426,7 @@
         "conditions": [
           {
             "condition": "unconscious",
-            "relation": "mention"
+            "relation": "prevents"
           }
         ]
       }
@@ -160511,11 +160511,11 @@
         "conditions": [
           {
             "condition": "blinded",
-            "relation": "mention"
+            "relation": "applies"
           },
           {
             "condition": "deafened",
-            "relation": "mention"
+            "relation": "applies"
           }
         ],
         "scaling": {
@@ -163782,7 +163782,7 @@
         "conditions": [
           {
             "condition": "blinded",
-            "relation": "disadvantage"
+            "relation": "applies"
           },
           {
             "condition": "stunned",
@@ -166224,15 +166224,15 @@
         "conditions": [
           {
             "condition": "blinded",
-            "relation": "mention"
+            "relation": "applies"
           },
           {
             "condition": "deafened",
-            "relation": "mention"
+            "relation": "applies"
           },
           {
             "condition": "stunned",
-            "relation": "mention"
+            "relation": "applies"
           }
         ]
       }
@@ -166951,7 +166951,7 @@
         "conditions": [
           {
             "condition": "incapacitated",
-            "relation": "mention"
+            "relation": "gates"
           }
         ],
         "effects": [
@@ -167633,7 +167633,7 @@
         "conditions": [
           {
             "condition": "invisible",
-            "relation": "advantage"
+            "relation": "suppresses"
           }
         ]
       }
@@ -167700,7 +167700,7 @@
         "conditions": [
           {
             "condition": "invisible",
-            "relation": "applies"
+            "relation": "mention"
           }
         ]
       },
@@ -169454,7 +169454,7 @@
         "conditions": [
           {
             "condition": "petrified",
-            "relation": "mention"
+            "relation": "applies"
           },
           {
             "condition": "restrained",
@@ -170001,15 +170001,15 @@
         "conditions": [
           {
             "condition": "grappled",
-            "relation": "mention"
+            "relation": "removes"
           },
           {
             "condition": "paralyzed",
-            "relation": "immune"
+            "relation": "prevents"
           },
           {
             "condition": "restrained",
-            "relation": "immune"
+            "relation": "prevents"
           }
         ]
       },
@@ -172449,7 +172449,7 @@
         "conditions": [
           {
             "condition": "incapacitated",
-            "relation": "mention"
+            "relation": "applies"
           },
           {
             "condition": "prone",
@@ -175186,7 +175186,7 @@
         "conditions": [
           {
             "condition": "invisible",
-            "relation": "applies"
+            "relation": "mention"
           }
         ]
       },
@@ -175442,11 +175442,11 @@
         "conditions": [
           {
             "condition": "blinded",
-            "relation": "mention"
+            "relation": "removes"
           },
           {
             "condition": "deafened",
-            "relation": "mention"
+            "relation": "removes"
           }
         ]
       }
@@ -176359,7 +176359,7 @@
           },
           {
             "condition": "deafened",
-            "relation": "mention"
+            "relation": "applies"
           },
           {
             "condition": "invisible",
@@ -177703,7 +177703,7 @@
         "conditions": [
           {
             "condition": "unconscious",
-            "relation": "mention"
+            "relation": "prevents"
           }
         ]
       },
@@ -178081,7 +178081,7 @@
           },
           {
             "condition": "petrified",
-            "relation": "mention"
+            "relation": "applies"
           },
           {
             "condition": "restrained",
@@ -178177,7 +178177,7 @@
           },
           {
             "condition": "petrified",
-            "relation": "mention"
+            "relation": "applies"
           },
           {
             "condition": "restrained",
@@ -178497,7 +178497,7 @@
           },
           {
             "condition": "deafened",
-            "relation": "mention"
+            "relation": "applies"
           }
         ],
         "effects": [
@@ -179994,7 +179994,7 @@
         "conditions": [
           {
             "condition": "invisible",
-            "relation": "mention"
+            "relation": "gates"
           }
         ]
       },
@@ -180256,7 +180256,7 @@
         "conditions": [
           {
             "condition": "unconscious",
-            "relation": "mention"
+            "relation": "prevents"
           }
         ]
       },
@@ -180719,7 +180719,7 @@
         "conditions": [
           {
             "condition": "deafened",
-            "relation": "immune"
+            "relation": "applies"
           }
         ]
       },
@@ -181034,7 +181034,7 @@
         "conditions": [
           {
             "condition": "charmed",
-            "relation": "immune"
+            "relation": "gates"
           },
           {
             "condition": "unconscious",
@@ -181489,7 +181489,7 @@
         "conditions": [
           {
             "condition": "restrained",
-            "relation": "mention"
+            "relation": "removes"
           }
         ]
       }
@@ -183338,7 +183338,7 @@
         "conditions": [
           {
             "condition": "unconscious",
-            "relation": "mention"
+            "relation": "prevents"
           }
         ]
       },
