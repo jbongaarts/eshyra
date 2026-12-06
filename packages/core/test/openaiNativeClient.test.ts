@@ -534,9 +534,14 @@ describe('OpenAiNativeModelClient', () => {
       });
     }
 
-    function runLoop() {
+    function runLoop(
+      model: OpenAiNativeModelClient = new OpenAiNativeModelClient(
+        'gpt-6.2-sol',
+        auth,
+      ),
+    ) {
       return runModelLoop({
-        model: new OpenAiNativeModelClient('gpt-6.2-sol', auth),
+        model,
         registry: loopRegistry(),
         toolCtx: {} as ToolContext,
         system: 'Be a DM.',
@@ -686,6 +691,147 @@ describe('OpenAiNativeModelClient', () => {
         expect(invocations).toHaveLength(0);
       },
     );
+
+    it.each([
+      { label: 'null', args: 'null' },
+      { label: 'an array', args: '[]' },
+      { label: 'a number', args: '5' },
+      { label: 'a string', args: '"1d20"' },
+    ])(
+      'rejects $label arguments before any call in the batch executes',
+      async ({ args }) => {
+        fetchMock.mockResolvedValueOnce(
+          completion({
+            toolCalls: [
+              functionCall('call_ok', 'roll', '{"dice":"1d20"}'),
+              functionCall('call_bad', 'roll', args),
+            ],
+          }),
+        );
+        const err = await runLoop().catch((e: unknown) => e);
+        expect(err).toBeInstanceOf(ModelClientError);
+        expect(String((err as Error).message)).toMatch(/non-object arguments/);
+        expect(invocations).toHaveLength(0);
+      },
+    );
+
+    it('rejects a message part without a type before a sibling call executes', async () => {
+      fetchMock.mockResolvedValueOnce(
+        Response.json({
+          id: 'r',
+          status: 'completed',
+          output: [
+            { type: 'message', role: 'assistant', content: [{ text: 'hi' }] },
+            functionCall('call_ok', 'roll', '{"dice":"1d20"}'),
+          ],
+        }),
+      );
+      const err = await runLoop().catch((e: unknown) => e);
+      expect(err).toBeInstanceOf(ModelClientError);
+      expect(invocations).toHaveLength(0);
+    });
+
+    it('rejects a call_id reused from an earlier round of the same turn', async () => {
+      fetchMock
+        .mockResolvedValueOnce(
+          completion({
+            toolCalls: [functionCall('call_a', 'roll', '{"dice":"1d20"}')],
+          }),
+        )
+        .mockResolvedValueOnce(
+          completion({
+            toolCalls: [
+              {
+                ...(functionCall('call_a', 'roll', '{"dice":"2d6"}') as object),
+                id: 'fc_other',
+              },
+            ],
+          }),
+        );
+      const err = await runLoop().catch((e: unknown) => e);
+      expect(err).toBeInstanceOf(ModelClientError);
+      expect(String((err as Error).message)).toMatch(
+        /duplicate function call_id/,
+      );
+      expect(invocations).toEqual([{ dice: '1d20' }]);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    const MARKER = 'enc-reasoning-1';
+    const LONG_ECHO =
+      'QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVphYmNkZWZnaGlqa2xtbm9w';
+    it.each([
+      {
+        label: 'an HTTP error',
+        fail: () =>
+          Response.json(
+            { error: { message: `invalid_encrypted_content: ${MARKER}` } },
+            { status: 400 },
+          ),
+        type: ModelClientError,
+      },
+      {
+        label: 'an HTTP 429',
+        fail: () =>
+          Response.json(
+            { error: { message: `rate limited near ${MARKER}` } },
+            { status: 429 },
+          ),
+        type: ModelRateLimitError,
+      },
+      {
+        label: 'an error-bearing envelope',
+        fail: () =>
+          Response.json({
+            id: 'r',
+            status: 'failed',
+            error: {
+              code: 'invalid_encrypted_content',
+              message: `could not decrypt ${MARKER} ${LONG_ECHO}`,
+            },
+            output: [],
+          }),
+        type: ModelClientError,
+      },
+      {
+        label: 'a transport error',
+        fail: () => {
+          throw new Error(`socket closed while sending ${MARKER}`);
+        },
+        type: ModelClientError,
+      },
+    ])(
+      'keeps replayed provider output out of $label on the error channels',
+      async ({ fail, type }) => {
+        const sink = {
+          captureContent: true as const,
+          events: [] as ModelCallDebugEvent[],
+          record(event: ModelCallDebugEvent) {
+            this.events.push(event);
+          },
+        };
+        fetchMock
+          .mockResolvedValueOnce(
+            completion({
+              content: 'Rolling.',
+              toolCalls: [functionCall('call_a', 'roll', '{"dice":"1d20"}')],
+            }),
+          )
+          .mockImplementationOnce(async () => fail());
+
+        const err = await runLoop(
+          new OpenAiNativeModelClient('gpt-6.2-sol', auth, { debug: sink }),
+        ).catch((e: unknown) => e);
+
+        expect(err).toBeInstanceOf(type);
+        const message = String((err as Error).message);
+        expect(message).toContain('[redacted]');
+        const leaked = [message, JSON.stringify(sink.events)].join('\n');
+        expect(leaked).not.toContain(MARKER);
+        expect(leaked).not.toContain(LONG_ECHO);
+        expect(invocations).toHaveLength(1);
+      },
+    );
   });
 
   it('redacts credential-shaped provider text in thrown and recorded errors', async () => {
@@ -709,33 +855,69 @@ describe('OpenAiNativeModelClient', () => {
       vi.useRealTimers();
     });
 
-    it.each([
+    const hints = [
       { label: 'delay-seconds', header: '45', expected: 45 },
       {
-        label: 'an HTTP-date',
+        label: 'an IMF-fixdate',
         header: 'Sat, 05 Dec 2026 12:02:00 GMT',
         expected: 120,
       },
       {
-        label: 'a past HTTP-date',
+        label: 'an RFC 850 date',
+        header: 'Saturday, 05-Dec-26 12:01:00 GMT',
+        expected: 60,
+      },
+      {
+        label: 'an asctime date',
+        header: 'Sat Dec  5 12:00:30 2026',
+        expected: 30,
+      },
+      {
+        label: 'a past date',
         header: 'Sat, 05 Dec 2026 11:00:00 GMT',
         expected: 0,
       },
-      { label: 'an unparseable value', header: 'soon', expected: undefined },
+      { label: 'a negative delay', header: '-5', expected: undefined },
+      {
+        label: 'an impossible date',
+        header: 'Tue, 31 Feb 2026 12:00:00 GMT',
+        expected: undefined,
+      },
+      { label: 'free text', header: 'soon', expected: undefined },
       { label: 'no header', header: undefined, expected: undefined },
-    ])(
-      'preserves the HTTP 429 retry hint for $label',
-      async ({ header, expected }) => {
+    ];
+    const forms = [
+      {
+        form: 'HTTP 429',
+        respond: (headers: Record<string, string>) =>
+          Response.json(
+            { error: { message: 'slow down' } },
+            { status: 429, headers },
+          ),
+      },
+      {
+        form: 'failed Responses envelope',
+        respond: (headers: Record<string, string>) =>
+          Response.json(
+            {
+              id: 'r',
+              status: 'failed',
+              error: { code: 'rate_limit_exceeded', message: 'limit hit' },
+              output: [],
+            },
+            { headers },
+          ),
+      },
+    ];
+    const matrix = forms.flatMap((f) => hints.map((h) => ({ ...f, ...h })));
+
+    it.each(matrix)(
+      '$form with $label keeps rate-limit class and hint $expected',
+      async ({ respond, header, expected }) => {
         vi.useFakeTimers({ toFake: ['Date'] });
         vi.setSystemTime(new Date('2026-12-05T12:00:00Z'));
         fetchMock.mockResolvedValueOnce(
-          Response.json(
-            { error: { message: 'slow down' } },
-            {
-              status: 429,
-              ...(header ? { headers: { 'retry-after': header } } : {}),
-            },
-          ),
+          respond(header === undefined ? {} : { 'retry-after': header }),
         );
         const err = await new OpenAiNativeModelClient('m', auth)
           .complete({ messages: [{ role: 'user', content: 'x' }] })
@@ -744,22 +926,6 @@ describe('OpenAiNativeModelClient', () => {
         expect((err as ModelRateLimitError).retryAfterSeconds).toBe(expected);
       },
     );
-
-    it('classifies a failed Responses object with rate_limit_exceeded', async () => {
-      fetchMock.mockResolvedValueOnce(
-        Response.json({
-          id: 'r',
-          status: 'failed',
-          error: { code: 'rate_limit_exceeded', message: 'limit hit' },
-          output: [],
-        }),
-      );
-      const err = await new OpenAiNativeModelClient('m', auth)
-        .complete({ messages: [{ role: 'user', content: 'x' }] })
-        .catch((e: unknown) => e);
-      expect(err).toBeInstanceOf(ModelRateLimitError);
-      expect((err as ModelRateLimitError).retryAfterSeconds).toBeUndefined();
-    });
   });
 
   it.each([

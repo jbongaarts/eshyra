@@ -215,12 +215,16 @@ function nonEmptyString(value: unknown): value is string {
  * Validate and normalize a Responses envelope. Throws
  * {@link ResponsePayloadError} for any failed, error-bearing, or malformed
  * payload, and for a function call that is not safely executable: missing or
- * duplicate `call_id`, non-string or invalid JSON arguments, or a call that
+ * duplicate `call_id` (within this response, or reused from a call already in
+ * the replayed history), arguments that are not a JSON-encoded object, or a call that
  * did not complete (unfinished item, or a response that ended `incomplete`,
  * `cancelled`, or otherwise not `completed`). Unfinished calls never reach the
  * tool registry, even when their partial arguments happen to parse.
  */
-function parseResponse(raw: unknown): ParsedResponse {
+function parseResponse(
+  raw: unknown,
+  priorCallIds: ReadonlySet<string>,
+): ParsedResponse {
   if (!isJsonObject(raw)) {
     throw new ResponsePayloadError('returned a non-object response body');
   }
@@ -255,11 +259,14 @@ function parseResponse(raw: unknown): ParsedResponse {
     }
     output.push(item);
     if (item.type === 'message') {
+      if (item.role !== undefined && item.role !== 'assistant') {
+        throw new ResponsePayloadError('returned a message with a bad role');
+      }
       if (!Array.isArray(item.content)) {
         throw new ResponsePayloadError('returned a message without content');
       }
       for (const part of item.content) {
-        if (!isJsonObject(part)) {
+        if (!isJsonObject(part) || typeof part.type !== 'string') {
           throw new ResponsePayloadError('returned a malformed message part');
         }
         if (part.type === 'output_text') {
@@ -281,7 +288,7 @@ function parseResponse(raw: unknown): ParsedResponse {
           `returned function call "${name}" without a call_id`,
         );
       }
-      if (callIds.has(callId)) {
+      if (callIds.has(callId) || priorCallIds.has(callId)) {
         throw new ResponsePayloadError(
           `returned duplicate function call_id "${callId}"`,
         );
@@ -292,16 +299,28 @@ function parseResponse(raw: unknown): ParsedResponse {
           `returned non-string arguments for tool "${name}"`,
         );
       }
-      if (item.status !== undefined && item.status !== 'completed') {
-        unfinishedCall = true;
+      if (item.status !== undefined && typeof item.status !== 'string') {
+        throw new ResponsePayloadError(
+          `returned a malformed status for tool "${name}"`,
+        );
       }
+      const itemUnfinished =
+        item.status !== undefined && item.status !== 'completed';
+      if (itemUnfinished) unfinishedCall = true;
       let parsedArgs: unknown;
+      let validJson = true;
       try {
         parsedArgs = JSON.parse(args);
       } catch {
-        if (unfinishedCall) continue;
+        validJson = false;
+      }
+      if (!validJson || !isJsonObject(parsedArgs)) {
+        // An unfinished call fails the whole reply below; skip its partial args.
+        if (itemUnfinished) continue;
         throw new ResponsePayloadError(
-          `returned invalid JSON arguments for tool "${name}"`,
+          validJson
+            ? `returned non-object arguments for tool "${name}"`
+            : `returned invalid JSON arguments for tool "${name}"`,
         );
       }
       toolCalls.push({ id: callId, name, args: parsedArgs });
@@ -340,9 +359,73 @@ function parseResponse(raw: unknown): ParsedResponse {
   };
 }
 
+const MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+] as const;
+const MONTH = MONTHS.join('|');
+const IMF_FIXDATE = new RegExp(
+  `^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), (\\d{2}) (${MONTH}) (\\d{4}) (\\d{2}):(\\d{2}):(\\d{2}) GMT$`,
+);
+const RFC850_DATE = new RegExp(
+  `^(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), (\\d{2})-(${MONTH})-(\\d{2}) (\\d{2}):(\\d{2}):(\\d{2}) GMT$`,
+);
+const ASCTIME_DATE = new RegExp(
+  `^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) (${MONTH}) ( \\d|\\d{2}) (\\d{2}):(\\d{2}):(\\d{2}) (\\d{4})$`,
+);
+
+/** Parse an RFC 9110 HTTP-date (all three accepted forms) to epoch ms. */
+function parseHttpDate(raw: string, now: number): number | undefined {
+  let day: string;
+  let month: string;
+  let year: number;
+  let time: [string, string, string];
+  const imf = IMF_FIXDATE.exec(raw);
+  const rfc850 = imf ? null : RFC850_DATE.exec(raw);
+  const asctime = imf || rfc850 ? null : ASCTIME_DATE.exec(raw);
+  if (imf) {
+    [day, month] = [imf[1], imf[2]];
+    year = Number(imf[3]);
+    time = [imf[4], imf[5], imf[6]];
+  } else if (rfc850) {
+    [day, month] = [rfc850[1], rfc850[2]];
+    // RFC 9110 §5.6.7: a two-digit year more than 50 years in the future is
+    // the most recent past year with the same last two digits.
+    year = 2000 + Number(rfc850[3]);
+    if (year > new Date(now).getUTCFullYear() + 50) year -= 100;
+    time = [rfc850[4], rfc850[5], rfc850[6]];
+  } else if (asctime) {
+    [month, day] = [asctime[1], asctime[2].trim()];
+    time = [asctime[3], asctime[4], asctime[5]];
+    year = Number(asctime[6]);
+  } else {
+    return undefined;
+  }
+  const monthIndex = MONTHS.indexOf(month as (typeof MONTHS)[number]);
+  const [hh, mm, ss] = time.map(Number);
+  const at = Date.UTC(year, monthIndex, Number(day), hh, mm, ss);
+  const check = new Date(at);
+  // Reject impossible calendar values (e.g. 31 Feb) instead of rolling over.
+  if (check.getUTCDate() !== Number(day) || hh > 23 || mm > 59 || ss > 60) {
+    return undefined;
+  }
+  return at;
+}
+
 /**
- * Parse a `Retry-After` header in either RFC 9110 form: delay-seconds or an
- * HTTP-date (converted to whole seconds from now, never negative).
+ * Parse a `Retry-After` header (RFC 9110 §10.2.3): delay-seconds, or an
+ * HTTP-date converted to whole seconds from now (never negative). Malformed
+ * or absent values yield `undefined`.
  */
 function retryAfterSeconds(
   response: Response,
@@ -350,10 +433,73 @@ function retryAfterSeconds(
 ): number | undefined {
   const raw = response.headers.get('retry-after')?.trim();
   if (raw === undefined || raw.length === 0) return undefined;
-  if (/^\d+$/.test(raw)) return Number.parseInt(raw, 10);
-  const at = Date.parse(raw);
-  if (Number.isNaN(at)) return undefined;
-  return Math.max(0, Math.ceil((at - now) / 1000));
+  if (/^\d+$/.test(raw)) {
+    const seconds = Number(raw);
+    return Number.isSafeInteger(seconds) ? seconds : undefined;
+  }
+  const at = parseHttpDate(raw, now);
+  return at === undefined
+    ? undefined
+    : Math.max(0, Math.ceil((at - now) / 1000));
+}
+
+/** Replay-item keys whose string values are wire structure, not content. */
+const STRUCTURAL_KEYS = new Set(['type', 'role', 'status']);
+
+/**
+ * Every content string in the replayed provider output carried by this
+ * request (reasoning summaries and encrypted content, commentary, call
+ * arguments). A provider error may echo request data; these must not cross
+ * into errors, debug events, usage records, or persisted diagnostics.
+ */
+function replayedStrings(messages: readonly ModelMessage[]): string[] {
+  const found = new Set<string>();
+  const walk = (value: unknown, key?: string): void => {
+    if (typeof value === 'string') {
+      if (key === undefined || !STRUCTURAL_KEYS.has(key)) found.add(value);
+    } else if (Array.isArray(value)) {
+      for (const entry of value) walk(entry);
+    } else if (isJsonObject(value)) {
+      for (const [k, v] of Object.entries(value)) walk(v, k);
+    }
+  };
+  for (const message of messages) {
+    if (message.role === 'assistant') walk(replayItems(message.providerState));
+  }
+  return [...found]
+    .filter((v) => v.length >= 6)
+    .sort((a, b) => b.length - a.length);
+}
+
+/** Opaque-blob runs (encrypted content is long base64-like text). */
+const OPAQUE_RUN = /[A-Za-z0-9+/=_-]{40,}/g;
+
+/**
+ * Sanitize provider-controlled text before it leaves the adapter: credential
+ * redaction, removal of any replayed provider-output string, and of long
+ * opaque runs that could be a partial echo of encrypted content.
+ */
+function scrubProviderText(text: string, replayed: readonly string[]): string {
+  let out = redactSecrets(text);
+  for (const value of replayed) out = out.split(value).join('[redacted]');
+  return out.replace(OPAQUE_RUN, '[redacted]');
+}
+
+/** Ids of every call already present in the request history. */
+function priorCallIds(messages: readonly ModelMessage[]): Set<string> {
+  const ids = new Set<string>();
+  for (const message of messages) {
+    for (const call of message.toolCalls ?? []) {
+      if (call.id !== undefined) ids.add(call.id);
+    }
+    for (const result of message.toolResults ?? []) {
+      if (result.callId !== undefined) ids.add(result.callId);
+    }
+    for (const item of replayItems(message.providerState) ?? []) {
+      if (typeof item.call_id === 'string') ids.add(item.call_id);
+    }
+  }
+  return ids;
 }
 
 async function errorMessage(response: Response): Promise<string> {
@@ -396,6 +542,8 @@ export class OpenAiNativeModelClient implements ModelClient {
     const tools = toNativeTools(input.tools);
     const forwardedToolNames = tools.map((tool) => tool.name);
     const items = input.messages.flatMap(toInputItems);
+    const replayed = replayedStrings(input.messages);
+    const scrub = (text: string): string => scrubProviderText(text, replayed);
     const apiKey = this.#resolveAuth().env.OPENAI_API_KEY;
     if (!apiKey) {
       const message = 'OPENAI_API_KEY is required for the OpenAI API adapter';
@@ -424,9 +572,7 @@ export class OpenAiNativeModelClient implements ModelClient {
         }),
       });
     } catch (err) {
-      const message = redactSecrets(
-        err instanceof Error ? err.message : String(err),
-      );
+      const message = scrub(err instanceof Error ? err.message : String(err));
       this.#recordDebug(input, forwardedToolNames, {
         ok: false,
         error: message,
@@ -435,7 +581,7 @@ export class OpenAiNativeModelClient implements ModelClient {
     }
 
     if (!response.ok) {
-      const message = redactSecrets(await errorMessage(response));
+      const message = scrub(await errorMessage(response));
       this.#recordDebug(input, forwardedToolNames, {
         ok: false,
         error: message,
@@ -465,17 +611,18 @@ export class OpenAiNativeModelClient implements ModelClient {
 
     let parsed: ParsedResponse;
     try {
-      parsed = parseResponse(body);
+      parsed = parseResponse(body, priorCallIds(input.messages));
     } catch (err) {
-      const detail = redactSecrets(
-        err instanceof Error ? err.message : String(err),
-      );
+      const detail = scrub(err instanceof Error ? err.message : String(err));
       this.#recordDebug(input, forwardedToolNames, {
         ok: false,
         error: detail,
       });
       if (err instanceof ResponsePayloadError && err.rateLimited) {
-        throw new ModelRateLimitError(`OpenAI API rate limit: ${detail}`);
+        throw new ModelRateLimitError(
+          `OpenAI API rate limit: ${detail}`,
+          retryAfterSeconds(response),
+        );
       }
       throw new ModelClientError(`OpenAI API ${detail}`);
     }
