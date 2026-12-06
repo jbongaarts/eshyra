@@ -150,9 +150,167 @@ describe('rollModifier schema', () => {
       /only valid on window kind "duration"/,
     );
     reject({ window: { kind: 'while' } }, /quote/);
-    reject({ binding: {} }, /choiceOptionId or a stateId/);
+    reject({ binding: {} }, /choiceOptionId, a stateId or an optionQuote/);
     reject({ constraint: 'free text' }, /unsupported key "constraint"/);
     reject({ condition: 'free text' }, /unsupported key "condition"/);
+  });
+
+  it('schema round eshyra-o5pb.4.2: each addition has a positive and a negative case', () => {
+    const ok = (over: Record<string, unknown>) =>
+      validateRollModifierValue(effect(over), 'e');
+    const scope = (extra: Record<string, unknown>) => ({
+      rolls: [{ category: 'attack', ...extra }],
+    });
+    // 1 mode chosen
+    ok({ mode: 'chosen', modeQuote: 'choose' });
+    reject({ mode: 'chosen' }, /modeQuote/);
+    reject({ modeQuote: 'x' }, /only valid on mode "chosen"/);
+    // 2 holders + holderQualifier
+    ok({ holder: 'checkers-against-holder' });
+    ok({
+      holder: 'creatures-in-area',
+      area: { shape: 'radius', feet: 30, quote: '30 feet' },
+    });
+    reject({ holder: 'creatures-in-area' }, /area is required/);
+    ok({
+      holderQualifier: {
+        creatureTypes: ['undead', 'fiend'],
+        attackClass: 'opportunity',
+        perceives: ['sight'],
+        quote: 'q',
+      },
+    });
+    reject({ holderQualifier: { quote: 'q' } }, /must narrow by/);
+    reject(
+      { holderQualifier: { creatureTypes: ['robot'], quote: 'q' } },
+      /creatureTypes/,
+    );
+    reject({ holderQualifier: { attackClass: 'opportunity' } }, /quote/);
+    // 3 area
+    ok({
+      area: {
+        shape: 'radius',
+        feet: 10,
+        quote: '10 feet',
+        upgrades: [{ feet: 30, quote: '30 feet' }],
+      },
+    });
+    reject({ area: { shape: 'cone', feet: 10, quote: 'q' } }, /shape/);
+    reject(
+      { area: { shape: 'radius', feet: 0, quote: 'q' } },
+      /positive number/,
+    );
+    reject(
+      { area: { shape: 'radius', feet: 5, quote: 'q', upgrades: [] } },
+      /non-empty/,
+    );
+    // 4 target kinds + abilityCheck target
+    for (const kind of [
+      'self',
+      'record-target',
+      'ally-within-5ft-of-target',
+      'below-max-hit-points',
+      'attached-to-self',
+      'has-not-taken-a-turn',
+    ]) {
+      ok({ target: { kind } });
+    }
+    ok({
+      rolls: [{ category: 'abilityCheck' }],
+      target: { kind: 'record-target', quote: 'against the target' },
+    });
+    reject(
+      { rolls: [{ category: 'abilityCheck' }], target: { kind: 'self' } },
+      /quote is required/,
+    );
+    reject({ target: { kind: 'friend' } }, /kind must be one of/);
+    // 5 purposeQuote
+    ok(scope({ purposeQuote: 'made to hide' }));
+    reject(scope({ purposeQuote: '' }), /purposeQuote/);
+    // 6 occurrence
+    for (const kind of ['next', 'first', 'repeat-save']) {
+      ok(scope({ occurrence: { kind, quote: 'q' } }));
+    }
+    reject(scope({ occurrence: { kind: 'last', quote: 'q' } }), /kind/);
+    reject(scope({ occurrence: { kind: 'next' } }), /quote/);
+    // 7 gates
+    ok({
+      gates: [
+        { kind: 'on-hit', quote: 'q' },
+        { kind: 'within-distance', quote: 'q', feet: 5 },
+        { kind: 'quoted', quote: 'q' },
+      ],
+    });
+    reject({ gates: [{ kind: 'beyond-distance', quote: 'q' }] }, /feet/);
+    reject({ gates: [{ kind: 'on-hit', quote: 'q', feet: 5 }] }, /distance/);
+    reject({ gates: [{ kind: 'maybe', quote: 'q' }] }, /kind must be/);
+    // 8 activation
+    ok({ activation: { kind: 'reaction', quote: 'q' } });
+    reject({ activation: { kind: 'always', quote: 'q' } }, /kind must be/);
+    reject({ activation: { kind: 'elective' } }, /quote/);
+    // 9 suspensions + startsAfterQuote
+    ok({ suspensions: [{ quote: 'unless' }] });
+    reject({ suspensions: [] }, /non-empty/);
+    reject({ suspensions: [{ quote: 'q', extra: 1 }] }, /unsupported key/);
+    ok({ window: { kind: 'while', quote: 'q', startsAfterQuote: 'after' } });
+    reject(
+      { window: { kind: 'while', quote: 'q', startsAfterQuote: '' } },
+      /startsAfterQuote/,
+    );
+    // 10 exclusions
+    ok({ exclusions: [{ quote: 'other' }] });
+    reject({ exclusions: [{}] }, /quote/);
+    // 11 optionQuote
+    ok({ binding: { optionQuote: 'Blinding Sickness' } });
+    reject({ binding: { optionQuote: '' } }, /optionQuote/);
+    reject(
+      { binding: { choiceOptionId: 'a', optionQuote: 'b' } },
+      /no choiceOptionId/,
+    );
+  });
+
+  it('walks every new quote field verbatim-checkable', () => {
+    const v = effect({
+      mode: 'chosen',
+      modeQuote: 'm',
+      holderQualifier: { attackClass: 'opportunity', quote: 'hq' },
+      area: {
+        shape: 'radius',
+        feet: 10,
+        quote: 'aq',
+        upgrades: [{ feet: 30, quote: 'uq' }],
+      },
+      rolls: [
+        {
+          category: 'attack',
+          purposeQuote: 'pq',
+          occurrence: { kind: 'next', quote: 'oq' },
+        },
+      ],
+      gates: [{ kind: 'on-hit', quote: 'gq' }],
+      activation: { kind: 'elective', quote: 'acq' },
+      suspensions: [{ quote: 'sq' }],
+      exclusions: [{ quote: 'eq' }],
+      window: { kind: 'while', quote: 'wq', startsAfterQuote: 'saq' },
+      binding: { optionQuote: 'bq' },
+    }) as unknown as ModifierCensusRow['value'];
+    expect(rollModifierQuotes(v).map((q) => q.quote)).toEqual(
+      expect.arrayContaining([
+        'm',
+        'hq',
+        'aq',
+        'uq',
+        'pq',
+        'oq',
+        'gq',
+        'acq',
+        'sq',
+        'eq',
+        'wq',
+        'saq',
+        'bq',
+      ]),
+    );
   });
 });
 
