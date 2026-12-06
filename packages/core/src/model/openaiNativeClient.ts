@@ -212,22 +212,33 @@ interface ParsedResponse {
   readonly output: readonly JsonObject[];
 }
 
+/** A provider token count: a nonnegative integer, else unknown. */
 function tokenCount(value: unknown): number | undefined {
-  return typeof value === 'number' && Number.isFinite(value) && value >= 0
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
     ? value
     : undefined;
 }
 
+/**
+ * Map Responses usage. Input and output counts are required: if either is
+ * missing or invalid the whole usage is reported as unavailable rather than
+ * fabricated as zero. Optional cache counts are kept only when valid.
+ */
 function parseUsage(raw: unknown): ModelUsage | undefined {
   if (!isJsonObject(raw)) return undefined;
+  const inputTokens = tokenCount(raw.input_tokens);
+  const outputTokens = tokenCount(raw.output_tokens);
+  if (inputTokens === undefined || outputTokens === undefined) {
+    return undefined;
+  }
   const details = isJsonObject(raw.input_tokens_details)
     ? raw.input_tokens_details
     : {};
   const cacheRead = tokenCount(details.cached_tokens);
   const cacheWrite = tokenCount(details.cache_write_tokens);
   return {
-    inputTokens: tokenCount(raw.input_tokens) ?? 0,
-    outputTokens: tokenCount(raw.output_tokens) ?? 0,
+    inputTokens,
+    outputTokens,
     ...(cacheRead !== undefined ? { cacheReadTokens: cacheRead } : {}),
     ...(cacheWrite !== undefined ? { cacheWriteTokens: cacheWrite } : {}),
   };
@@ -408,9 +419,11 @@ function parseResponse(
   const reason = isJsonObject(raw.incomplete_details)
     ? raw.incomplete_details.reason
     : undefined;
+  // Tool calls run only from a response that explicitly completed: an
+  // omitted status or any incomplete_details reason counts as truncated.
   if (
     callIds.size > 0 &&
-    (unfinishedCall || (status !== undefined && status !== 'completed'))
+    (unfinishedCall || status !== 'completed' || reason != null)
   ) {
     const statusLabel = safeIdentifier(status) ?? 'completed';
     const reasonLabel = safeIdentifier(reason);

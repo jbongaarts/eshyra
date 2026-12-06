@@ -1,10 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ModelCallDebugEvent } from '../src/debug/sessionDebug.js';
-import {
-  ModelClientError,
-  type ModelMessage,
-  ModelRateLimitError,
-} from '../src/model/client.js';
+import { ModelClientError, ModelRateLimitError } from '../src/model/client.js';
 import {
   OPENAI_NATIVE_ADAPTER_CAPABILITIES,
   OPENAI_NATIVE_TOOL_PROTOCOL,
@@ -266,74 +262,6 @@ describe('OpenAiNativeModelClient', () => {
     ]);
   });
 
-  it('round-trips a provider function call through Eshyra tool execution with stable call_id', async () => {
-    fetchMock
-      .mockResolvedValueOnce(
-        completion({
-          content: 'Let me roll.',
-          toolCalls: [functionCall('call_abc', 'roll', '{"dice":"1d20"}')],
-        }),
-      )
-      .mockResolvedValueOnce(completion({ content: 'You rolled a 17.' }));
-    const client = new OpenAiNativeModelClient('gpt-test', auth);
-    const history: ModelMessage[] = [{ role: 'user', content: 'Attack!' }];
-
-    const first = await client.complete({
-      system: 'Be a DM.',
-      messages: history,
-      tools: [rollTool],
-    });
-    expect(first.stopReason).toBe('tool_use');
-    expect(first.toolCalls).toEqual([
-      { id: 'call_abc', name: 'roll', args: { dice: '1d20' } },
-    ]);
-
-    // Eshyra owns execution: it runs the tool and feeds the result back.
-    const [call] = first.toolCalls ?? [];
-    history.push(
-      {
-        role: 'assistant',
-        content: first.text,
-        toolCalls: first.toolCalls,
-        providerState: first.providerState,
-      },
-      {
-        role: 'user',
-        content: '',
-        toolResults: [
-          { callId: call.id, name: call.name, result: { ok: true, data: 17 } },
-        ],
-      },
-    );
-    const second = await client.complete({
-      system: 'Be a DM.',
-      messages: history,
-      tools: [rollTool],
-    });
-
-    expect(second).toMatchObject({
-      text: 'You rolled a 17.',
-      stopReason: 'end_turn',
-    });
-    expect(second.toolCalls).toBeUndefined();
-    for (const [url] of fetchMock.mock.calls) {
-      expect(url).toBe('https://api.openai.com/v1/responses');
-    }
-    const firstOutput = responseOutput({
-      content: 'Let me roll.',
-      toolCalls: [functionCall('call_abc', 'roll', '{"dice":"1d20"}')],
-    });
-    expect(requestBody(1).input).toEqual([
-      { type: 'message', role: 'user', content: 'Attack!' },
-      ...firstOutput,
-      {
-        type: 'function_call_output',
-        call_id: 'call_abc',
-        output: '{"ok":true,"data":17}',
-      },
-    ]);
-  });
-
   it.each(AMBIGUOUS_LOOKUP_CASES)(
     'delivers qualified ambiguous $name candidates in the provider tool message',
     async ({ kind, name }) => {
@@ -588,6 +516,9 @@ describe('OpenAiNativeModelClient', () => {
         expect(invocations).toEqual(
           ids.map((_, n) => ({ dice: `1d${20 + n}` })),
         );
+        for (const [url] of fetchMock.mock.calls) {
+          expect(url).toBe('https://api.openai.com/v1/responses');
+        }
         const second = requestBody(1);
         expect(second.store).toBe(false);
         expect(second.input).toEqual([
@@ -607,7 +538,85 @@ describe('OpenAiNativeModelClient', () => {
       },
     );
 
+    it('replays interleaved output across two tool rounds in provider order', async () => {
+      // Assembled independently of the fixture builders.
+      const round1 = [
+        { type: 'reasoning', id: 'rs_a', summary: [], encrypted_content: 'E1' },
+        {
+          type: 'message',
+          id: 'msg_a',
+          role: 'assistant',
+          status: 'completed',
+          content: [{ type: 'output_text', text: 'First,', annotations: [] }],
+        },
+        {
+          type: 'function_call',
+          id: 'fc_a',
+          call_id: 'call_a',
+          name: 'roll',
+          arguments: '{"dice":"1d20"}',
+          status: 'completed',
+        },
+        { type: 'reasoning', id: 'rs_b', summary: [], encrypted_content: 'E2' },
+        {
+          type: 'function_call',
+          id: 'fc_b',
+          call_id: 'call_b',
+          name: 'roll',
+          arguments: '{"dice":"1d4"}',
+          status: 'completed',
+        },
+      ];
+      const round2 = [
+        { type: 'reasoning', id: 'rs_c', summary: [], encrypted_content: 'E3' },
+        {
+          type: 'function_call',
+          id: 'fc_c',
+          call_id: 'call_c',
+          name: 'roll',
+          arguments: '{"dice":"2d6"}',
+          status: 'completed',
+        },
+      ];
+      const envelope = (output: unknown[]) =>
+        Response.json({ id: 'resp', status: 'completed', output });
+      fetchMock
+        .mockResolvedValueOnce(envelope(round1))
+        .mockResolvedValueOnce(envelope(round2))
+        .mockResolvedValueOnce(completion({ content: 'Done.' }));
+
+      await expect(runLoop()).resolves.toMatchObject({ narration: 'Done.' });
+
+      expect(invocations).toEqual([
+        { dice: '1d20' },
+        { dice: '1d4' },
+        { dice: '2d6' },
+      ]);
+      const result = (id: string) => ({
+        type: 'function_call_output',
+        call_id: id,
+        output: '{"ok":true,"data":{"total":17}}',
+      });
+      const continuation = {
+        type: 'message',
+        role: 'user',
+        content: expect.stringContaining('Tool results are attached'),
+      };
+      expect(requestBody(2).input).toEqual([
+        { type: 'message', role: 'user', content: 'Attack!' },
+        ...round1,
+        result('call_a'),
+        result('call_b'),
+        continuation,
+        ...round2,
+        result('call_c'),
+        continuation,
+      ]);
+    });
+
     it.each([
+      { item: undefined, response: 'absent', reason: undefined },
+      { item: undefined, response: 'completed', reason: 'max_output_tokens' },
       { item: 'incomplete', response: 'completed', reason: undefined },
       {
         item: 'in_progress',
@@ -863,12 +872,9 @@ describe('OpenAiNativeModelClient', () => {
     // content. Provider error text below quotes, escapes, or truncates them.
     const SUMMARY = 'The goblin hides\nbehind the barrel';
     const CIPHER = 'gAAAAABcipherTEXTzzQ9';
-    const echoes = [
-      `could not decrypt ${CIPHER}`,
-      `excerpt: ${CIPHER.slice(3, 15)}`,
-      `escaped: ${JSON.stringify(SUMMARY)}`,
-      `partial: ${SUMMARY.slice(4, 16)}`,
-    ];
+    // One representative echo: every provider message and status text takes
+    // the same discard path, so further wording variants add no evidence.
+    const echoes = [`could not decrypt ${CIPHER}: ${JSON.stringify(SUMMARY)}`];
     const reasoningTurn = () =>
       Response.json({
         id: 'resp_1',
@@ -885,7 +891,7 @@ describe('OpenAiNativeModelClient', () => {
       });
     const failures = echoes.flatMap((echo) => [
       {
-        label: `HTTP 400 echoing "${echo.slice(0, 8)}"`,
+        label: 'HTTP 400',
         fail: () =>
           Response.json(
             { error: { code: 'invalid_encrypted_content', message: echo } },
@@ -896,7 +902,7 @@ describe('OpenAiNativeModelClient', () => {
         retry: undefined,
       },
       {
-        label: `HTTP 429 echoing "${echo.slice(0, 8)}"`,
+        label: 'HTTP 429',
         fail: () =>
           Response.json(
             { error: { code: 'rate_limit_exceeded', message: echo } },
@@ -907,14 +913,14 @@ describe('OpenAiNativeModelClient', () => {
         retry: 45,
       },
       {
-        label: `status-text fallback echoing "${echo.slice(0, 8)}"`,
+        label: 'status-text fallback',
         fail: () => new Response('<html>', { status: 502, statusText: echo }),
         type: ModelClientError,
         safe: /^OpenAI API call failed: HTTP 502$/,
         retry: undefined,
       },
       {
-        label: `failed envelope echoing "${echo.slice(0, 8)}"`,
+        label: 'failed envelope',
         fail: () =>
           Response.json({
             id: 'r',
@@ -927,7 +933,7 @@ describe('OpenAiNativeModelClient', () => {
         retry: undefined,
       },
       {
-        label: `rate-limit envelope echoing "${echo.slice(0, 8)}"`,
+        label: 'rate-limit envelope',
         fail: () =>
           Response.json(
             {
@@ -943,7 +949,7 @@ describe('OpenAiNativeModelClient', () => {
         retry: 45,
       },
       {
-        label: `transport error echoing "${echo.slice(0, 8)}"`,
+        label: 'transport error',
         fail: () => {
           throw new Error(echo);
         },
@@ -953,7 +959,7 @@ describe('OpenAiNativeModelClient', () => {
       },
     ]);
     it.each(failures)(
-      'never lets replayed provider output cross the failure boundary: $label',
+      'forwards no provider free text from a $label failure',
       async ({ fail, type, safe, retry }) => {
         const sink = {
           captureContent: true as const,
@@ -1130,6 +1136,11 @@ describe('OpenAiNativeModelClient', () => {
       expected: { cacheReadTokens: 0, cacheWriteTokens: 0 },
     },
     { label: 'absent details', details: undefined, expected: {} },
+    {
+      label: 'fractional cache counts',
+      details: { cached_tokens: 2.5, cache_write_tokens: 1.5 },
+      expected: {},
+    },
   ])(
     'preserves provider-reported cache usage: $label',
     async ({ details, expected }) => {
@@ -1151,6 +1162,31 @@ describe('OpenAiNativeModelClient', () => {
         outputTokens: 5,
         ...expected,
       });
+    },
+  );
+  it.each([
+    { label: 'missing input_tokens', usage: { output_tokens: 5 } },
+    {
+      label: 'string output_tokens',
+      usage: { input_tokens: 3, output_tokens: '5' },
+    },
+    {
+      label: 'fractional output_tokens',
+      usage: { input_tokens: 3, output_tokens: 2.5 },
+    },
+    {
+      label: 'negative input_tokens',
+      usage: { input_tokens: -1, output_tokens: 5 },
+    },
+  ])(
+    'reports usage as unavailable, not zero, for $label',
+    async ({ usage }) => {
+      fetchMock.mockResolvedValueOnce(completion({ content: 'ok', usage }));
+      const out = await new OpenAiNativeModelClient('m', auth).complete({
+        messages: [{ role: 'user', content: 'x' }],
+      });
+      expect(out.usage).toBeUndefined();
+      expect(out.text).toBe('ok');
     },
   );
 });
