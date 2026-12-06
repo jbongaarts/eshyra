@@ -161152,15 +161152,37 @@
         "effects": [
           {
             "kind": "rollModifier",
-            "subject": "caster",
             "mode": "advantage",
-            "scope": "the check"
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "strength"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "If the target is Medium or smaller"
+            }
           },
           {
             "kind": "rollModifier",
-            "subject": "caster",
             "mode": "advantage",
-            "scope": "the check"
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "strength"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "If the target is Medium or smaller"
+            }
           }
         ],
         "scaling": {
@@ -161909,9 +161931,19 @@
         "effects": [
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "advantage",
-            "scope": "Wisdom saving throws and death saving throws, and regains the maximum number of hit points possible from any healing"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "wisdom"
+                ]
+              },
+              {
+                "category": "deathSave"
+              }
+            ]
           }
         ]
       }
@@ -161986,15 +162018,38 @@
         "effects": [
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "disadvantage",
-            "scope": "ability checks and saving throws made with that ability score"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "abilityCheck"
+              },
+              {
+                "category": "savingThrow"
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While cursed"
+            }
           },
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "disadvantage",
-            "scope": "attack rolls against you"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ],
+            "target": {
+              "kind": "quoted",
+              "quote": "against you"
+            },
+            "window": {
+              "kind": "while",
+              "quote": "While cursed"
+            }
           }
         ],
         "scaling": {
@@ -162392,7 +162447,23 @@
             "increase": "1d8",
             "baseSlotLevel": 4
           }
-        }
+        },
+        "effects": [
+          {
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "quoted",
+            "holderQuote": "a plant creature or a magical plant",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "constitution"
+                ]
+              }
+            ]
+          }
+        ]
       },
       "upcast": {
         "sourceKind": "higher-slot",
@@ -162645,9 +162716,16 @@
         "effects": [
           {
             "kind": "rollModifier",
-            "subject": "other-creatures",
             "mode": "disadvantage",
-            "scope": "attack rolls against you"
+            "holder": "attackers-against-holder",
+            "rolls": [
+              {
+                "category": "attack",
+                "reliesOn": [
+                  "sight"
+                ]
+              }
+            ]
           }
         ]
       }
@@ -163197,7 +163275,26 @@
             "additionalTargets": 1,
             "baseSlotLevel": 1
           }
-        }
+        },
+        "effects": [
+          {
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "wisdom"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "if you or your companions are fighting it"
+            }
+          }
+        ]
       },
       "upcast": {
         "sourceKind": "higher-slot",
@@ -163287,9 +163384,21 @@
         "effects": [
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "disadvantage",
-            "scope": "attack rolls against you until the end of your next turn"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ],
+            "target": {
+              "kind": "quoted",
+              "quote": "against you"
+            },
+            "window": {
+              "kind": "until",
+              "quote": "If you hit an undead target, it also has disadvantage on attack rolls against you until the end of your next turn"
+            }
           }
         ],
         "scaling": {
@@ -165762,39 +165871,147 @@
         "effects": [
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "disadvantage",
-            "scope": "Wisdom checks and Wisdom saving throws and is blinded"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "wisdom"
+                ]
+              },
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "wisdom"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "Blinding Sickness"
+            }
           },
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "disadvantage",
-            "scope": "Strength checks, Strength saving throws, and attack rolls that use Strength"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "strength"
+                ]
+              },
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "strength"
+                ]
+              },
+              {
+                "category": "attack",
+                "ability": [
+                  "strength"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "Filth Fever"
+            }
           },
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "disadvantage",
-            "scope": "Charisma checks and vulnerability to all damage"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "charisma"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "Flesh Rot"
+            }
           },
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "disadvantage",
-            "scope": "Intelligence checks and Intelligence saving throws, and the creature behaves as if under the effects of the confusion spell during combat"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "intelligence"
+                ]
+              },
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "intelligence"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "Mindfire"
+            }
           },
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "disadvantage",
-            "scope": "Dexterity checks, Dexterity saving throws, and attack rolls that use Dexterity"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "dexterity"
+                ]
+              },
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "dexterity"
+                ]
+              },
+              {
+                "category": "attack",
+                "ability": [
+                  "dexterity"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "Seizure"
+            }
           },
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "disadvantage",
-            "scope": "Constitution checks and Constitution saving throws"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "constitution"
+                ]
+              },
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "constitution"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "Slimy Doom"
+            }
           }
         ]
       }
@@ -166011,6 +166228,29 @@
           {
             "dice": "2d8",
             "type": "bludgeoning"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "quoted",
+            "holderQuote": "A creature caught in the vortex",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "strength"
+                ],
+                "skill": [
+                  "Athletics"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "to try to swim away from the vortex"
+            }
           }
         ]
       },
@@ -167914,6 +168154,23 @@
             "condition": "frightened",
             "relation": "removes"
           }
+        ],
+        "effects": [
+          {
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "quoted",
+            "holderQuote": "celestials, elementals, fey, fiends, and undead",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ],
+            "target": {
+              "kind": "quoted",
+              "quote": "against you"
+            }
+          }
         ]
       },
       "componentMaterials": "holy water or powdered silver and iron"
@@ -168276,9 +168533,20 @@
         "effects": [
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "advantage",
-            "scope": "the saving throw"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "wisdom"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "If you or creatures that are friendly to you are fighting it"
+            }
           }
         ],
         "scaling": {
@@ -168417,9 +168685,20 @@
         "effects": [
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "advantage",
-            "scope": "the saving throw"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "wisdom"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "If you or creatures that are friendly to you are fighting it"
+            }
           }
         ],
         "scaling": {
@@ -168525,9 +168804,20 @@
         "effects": [
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "advantage",
-            "scope": "the saving throw"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "wisdom"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "If you or creatures that are friendly to you are fighting it"
+            }
           }
         ],
         "scaling": {
@@ -168659,6 +168949,25 @@
           {
             "dice": "3d6",
             "type": "psychic"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "wisdom"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "If you have a body part, lock of hair, clipping from a nail, or similar portion of the target’s body"
+            }
           }
         ]
       },
@@ -168931,39 +169240,105 @@
           },
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "advantage",
-            "scope": "Constitution checks"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "constitution"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "until",
+              "quote": "the target gains that effect until the spell ends. Bear’s Endurance. The target has advantage on Constitution checks"
+            }
           },
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "advantage",
-            "scope": "Strength checks, and his or her carrying capacity doubles"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "strength"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "until",
+              "quote": "the target gains that effect until the spell ends"
+            }
           },
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "advantage",
-            "scope": "Dexterity checks"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "dexterity"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "until",
+              "quote": "the target gains that effect until the spell ends"
+            }
           },
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "advantage",
-            "scope": "Charisma checks"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "charisma"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "until",
+              "quote": "the target gains that effect until the spell ends"
+            }
           },
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "advantage",
-            "scope": "Intelligence checks"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "intelligence"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "until",
+              "quote": "the target gains that effect until the spell ends"
+            }
           },
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "advantage",
-            "scope": "Wisdom checks"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "wisdom"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "until",
+              "quote": "the target gains that effect until the spell ends"
+            }
           }
         ],
         "scaling": {
@@ -169073,15 +169448,49 @@
         "effects": [
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "advantage",
-            "scope": "Strength checks and Strength saving throws"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "strength"
+                ]
+              },
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "strength"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "until",
+              "quote": "Until the spell ends"
+            }
           },
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "disadvantage",
-            "scope": "Strength checks and Strength saving throws"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "strength"
+                ]
+              },
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "strength"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "until",
+              "quote": "Until the spell ends"
+            }
           }
         ]
       },
@@ -169225,15 +169634,40 @@
         "effects": [
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "advantage",
-            "scope": "the save"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "wisdom"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "if you or your companions are fighting a creature"
+            }
           },
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "disadvantage",
-            "scope": "Wisdom (Perception) checks made to perceive any creature other than you until the spell ends or until the target can no longer hear you"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "wisdom"
+                ],
+                "skill": [
+                  "Perception"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "until",
+              "quote": "On a failed save, the target has disadvantage on Wisdom (Perception) checks made to perceive any creature other than you until the spell ends or until the target can no longer hear you"
+            }
           }
         ]
       }
@@ -169482,9 +169916,20 @@
           },
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "disadvantage",
-            "scope": "attack rolls and ability checks"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "attack"
+              },
+              {
+                "category": "abilityCheck"
+              }
+            ],
+            "window": {
+              "kind": "until",
+              "quote": "Sickened. The target has disadvantage on attack rolls and ability checks. At the end of each of its turns, it can make another Wisdom saving throw. If it succeeds, the effect ends."
+            }
           }
         ]
       }
@@ -169604,6 +170049,21 @@
           {
             "condition": "invisible",
             "relation": "suppresses"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "attackers-against-target",
+            "rolls": [
+              {
+                "category": "attack",
+                "reliesOn": [
+                  "sight"
+                ]
+              }
+            ]
           }
         ]
       }
@@ -171898,15 +172358,29 @@
         "effects": [
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "advantage",
-            "scope": "attack rolls, ability checks, and saving throws"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "attack"
+              },
+              {
+                "category": "abilityCheck"
+              },
+              {
+                "category": "savingThrow"
+              }
+            ]
           },
           {
             "kind": "rollModifier",
-            "subject": "attackers-against-target",
             "mode": "disadvantage",
-            "scope": "attack-rolls"
+            "holder": "attackers-against-target",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ]
           }
         ]
       },
@@ -172159,9 +172633,18 @@
         "effects": [
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "advantage",
-            "scope": "Strength, Dexterity, and Constitution saving throws"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "strength",
+                  "dexterity",
+                  "constitution"
+                ]
+              }
+            ]
           }
         ]
       },
@@ -173416,9 +173899,17 @@
         "effects": [
           {
             "kind": "rollModifier",
-            "subject": "attackers-against-target",
             "mode": "advantage",
-            "scope": "the next attack roll made against this target before the end of your next turn"
+            "holder": "attackers-against-target",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ],
+            "window": {
+              "kind": "until",
+              "quote": "On a hit, the target takes 4d6 radiant damage, and the next attack roll made against this target before the end of your next turn has advantage"
+            }
           }
         ],
         "scaling": {
@@ -173805,9 +174296,16 @@
           },
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "advantage",
-            "scope": "Dexterity saving throws, and it gains an additional action on each of its turns"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "dexterity"
+                ]
+              }
+            ]
           }
         ]
       },
@@ -174059,9 +174557,20 @@
         "effects": [
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "disadvantage",
-            "scope": "attack rolls and ability checks until the start of your next turn"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "attack"
+              },
+              {
+                "category": "abilityCheck"
+              }
+            ],
+            "window": {
+              "kind": "until",
+              "quote": "If it doesn’t drop the object, it has disadvantage on attack rolls and ability checks until the start of your next turn"
+            }
           }
         ],
         "scaling": {
@@ -174252,6 +174761,30 @@
             "condition": "frightened",
             "relation": "immune"
           }
+        ],
+        "effects": [
+          {
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "wisdom"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "duration",
+              "quote": "These benefits last for 24 hours",
+              "duration": {
+                "kind": "timed",
+                "amount": 24,
+                "unit": "hour"
+              }
+            }
+          }
         ]
       },
       "componentMaterials": "a gem-encrusted bowl worth at least 1,000 gp, which the spell consumes"
@@ -174435,9 +174968,20 @@
           },
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "advantage",
-            "scope": "the saving throw if it’s triggered by damage"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "wisdom"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "if it’s triggered by damage"
+            }
           }
         ]
       },
@@ -174737,6 +175281,36 @@
             "condition": "blinded",
             "relation": "applies"
           }
+        ],
+        "effects": [
+          {
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "savingThrow"
+              }
+            ],
+            "window": {
+              "kind": "until",
+              "quote": "until the spell ends"
+            }
+          },
+          {
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "attackers-against-target",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ],
+            "window": {
+              "kind": "until",
+              "quote": "until the spell ends"
+            }
+          }
         ]
       },
       "componentMaterials": "a tiny reliquary worth at least 1,000 gp containing a sacred relic, such as a scrap of cloth from a saint’s robe or a piece of parchment from a religious text"
@@ -174802,9 +175376,24 @@
           },
           {
             "kind": "rollModifier",
-            "subject": "caster",
             "mode": "advantage",
-            "scope": "any Wisdom (Perception) or Wisdom (Survival) check you make to find it"
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "wisdom"
+                ],
+                "skill": [
+                  "Perception",
+                  "Survival"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "until",
+              "quote": "Until the spell ends"
+            }
           }
         ],
         "scaling": {
@@ -175730,9 +176319,33 @@
         "effects": [
           {
             "kind": "rollModifier",
-            "subject": "attackers-against-target",
             "mode": "advantage",
-            "scope": "attack-rolls"
+            "holder": "attackers-against-target",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While the target is affected by this spell"
+            }
+          },
+          {
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "dexterity"
+                ]
+              },
+              {
+                "category": "attack"
+              }
+            ]
           }
         ]
       }
@@ -176750,9 +177363,18 @@
         "effects": [
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "disadvantage",
-            "scope": "attack rolls against targets within the cylinder"
+            "holder": "quoted",
+            "holderQuote": "a creature of the chosen type",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ],
+            "target": {
+              "kind": "quoted",
+              "quote": "targets within the cylinder"
+            }
           }
         ],
         "scaling": {
@@ -177769,6 +178391,31 @@
             "condition": "prone",
             "relation": "applies"
           }
+        ],
+        "effects": [
+          {
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "wisdom"
+                ],
+                "skill": [
+                  "Perception"
+                ],
+                "reliesOn": [
+                  "hearing"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While merged with the stone"
+            }
+          }
         ]
       },
       "ritual": true
@@ -178470,9 +179117,20 @@
         "effects": [
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "advantage",
-            "scope": "the saving throw"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "wisdom"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "If you are fighting the creature"
+            }
           }
         ],
         "scaling": {
@@ -178628,7 +179286,23 @@
             "increase": "1d10",
             "baseSlotLevel": 2
           }
-        }
+        },
+        "effects": [
+          {
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "quoted",
+            "holderQuote": "A shapechanger",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "constitution"
+                ]
+              }
+            ]
+          }
+        ]
       },
       "upcast": {
         "sourceKind": "higher-slot",
@@ -180625,9 +181299,37 @@
         "effects": [
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "advantage",
-            "scope": "any new saving throw against the relevant effect"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "againstQuotes": [
+                  "charmed",
+                  "frightened",
+                  "possessed by such a creature"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "If the target is already charmed, frightened, or possessed by such a creature"
+            }
+          },
+          {
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "quoted",
+            "holderQuote": "Creatures of those types",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ],
+            "target": {
+              "kind": "quoted",
+              "quote": "against the target"
+            }
           }
         ]
       },
@@ -180703,9 +181405,16 @@
           },
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "advantage",
-            "scope": "saving throws against being poisoned, and it has resistance to poison damage"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "againstQuotes": [
+                  "being poisoned"
+                ]
+              }
+            ]
           }
         ]
       }
@@ -181340,9 +182049,23 @@
           },
           {
             "kind": "rollModifier",
-            "subject": "caster",
             "mode": "disadvantage",
-            "scope": "all attack rolls, ability checks, and saving throws"
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "attack"
+              },
+              {
+                "category": "abilityCheck"
+              },
+              {
+                "category": "savingThrow"
+              }
+            ],
+            "window": {
+              "kind": "until",
+              "quote": "Casting this spell to restore life to a creature that has been dead for one year or longer taxes you greatly. Until you finish a long rest"
+            }
           }
         ]
       },
@@ -182311,7 +183034,23 @@
             "increase": "1d8",
             "baseSlotLevel": 2
           }
-        }
+        },
+        "effects": [
+          {
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "quoted",
+            "holderQuote": "A creature made of inorganic material such as stone, crystal, or metal",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "constitution"
+                ]
+              }
+            ]
+          }
+        ]
       },
       "upcast": {
         "sourceKind": "higher-slot",
@@ -182608,9 +183347,21 @@
         "effects": [
           {
             "kind": "rollModifier",
-            "subject": "caster",
             "mode": "advantage",
-            "scope": "the attack roll if the target is wearing armor made of metal"
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "attack",
+                "attackForm": [
+                  "melee",
+                  "spell"
+                ]
+              }
+            ],
+            "target": {
+              "kind": "quoted",
+              "quote": "the target is wearing armor made of metal"
+            }
           }
         ],
         "scaling": {
@@ -184284,6 +185035,20 @@
             "level": "bright",
             "radiusFeet": 30,
             "dimAdditionalFeet": 30
+          },
+          {
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "quoted",
+            "holderQuote": "Undead and oozes",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "constitution"
+                ]
+              }
+            ]
           }
         ]
       },
@@ -184370,6 +185135,20 @@
           {
             "kind": "repeatSave",
             "timing": "end-of-each-of-its-turns"
+          },
+          {
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "quoted",
+            "holderQuote": "Undead and oozes",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "constitution"
+                ]
+              }
+            ]
           }
         ]
       },
@@ -184466,9 +185245,25 @@
         "effects": [
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "disadvantage",
-            "scope": "attack rolls and ability checks"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "attack"
+              },
+              {
+                "category": "abilityCheck"
+              }
+            ],
+            "window": {
+              "kind": "duration",
+              "quote": "On a failed save, a target bickers and argues with other creatures for 1 minute",
+              "duration": {
+                "kind": "timed",
+                "amount": 1,
+                "unit": "minute"
+              }
+            }
           },
           {
             "kind": "illusionDiscernment",
@@ -185501,9 +186296,21 @@
         "effects": [
           {
             "kind": "rollModifier",
-            "subject": "caster",
             "mode": "advantage",
-            "scope": "your first attack roll against the target, provided that this spell hasn’t ended"
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ],
+            "target": {
+              "kind": "quoted",
+              "quote": "against the target"
+            },
+            "window": {
+              "kind": "first-turn",
+              "quote": "On your next turn"
+            }
           }
         ]
       }
@@ -185731,9 +186538,17 @@
         "effects": [
           {
             "kind": "rollModifier",
-            "subject": "target",
             "mode": "disadvantage",
-            "scope": "the next attack roll it makes before the end of its next turn"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ],
+            "window": {
+              "kind": "until",
+              "quote": "have disadvantage on the next attack roll it makes before the end of its next turn"
+            }
           }
         ],
         "scaling": {
@@ -186788,6 +187603,42 @@
                 "state": "unable-to-cast-wish"
               }
             }
+          }
+        ],
+        "effects": [
+          {
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "quoted",
+            "holderQuote": "any roll made within the last round",
+            "rolls": [
+              {
+                "category": "attack"
+              },
+              {
+                "category": "abilityCheck"
+              },
+              {
+                "category": "savingThrow"
+              }
+            ]
+          },
+          {
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "quoted",
+            "holderQuote": "any roll made within the last round",
+            "rolls": [
+              {
+                "category": "attack"
+              },
+              {
+                "category": "abilityCheck"
+              },
+              {
+                "category": "savingThrow"
+              }
+            ]
           }
         ]
       }
