@@ -11,12 +11,13 @@
  * "can't become invisible" as "apply Invisible" would do the opposite of the
  * SRD effect.
  *
- * This module is the single shared implementation: the SRD importer's
- * mechanics projection derives relations from it, `kindSchemas` validates
- * against its closed vocabulary, and the `condition-relation-safety` audit
- * gate in `srdAudit.ts` re-derives every emitted relation from the record's
- * own source text so importer output and audit expectations cannot drift
- * (same pattern as `SRD_5_1_TABLE_OWNERS`).
+ * This module owns only the closed relation vocabulary and the lexical fact of
+ * which SRD condition names a text contains. WHICH relation a sentence asserts
+ * is a judgment about prose intent, so it is not computed here: it is recorded
+ * once in the reviewed, source-quoting census
+ * (`conditionRelationCensus.ts`), which the SRD importer emits from and
+ * `srdAudit.ts` checks the committed pack against (eshyra-rv4f). `kindSchemas`
+ * validates against the vocabulary below.
  *
  * ## Relation vocabulary (closed) — contract for deterministic consumers
  *
@@ -54,8 +55,15 @@
  * mentions=`mention`.
  */
 
-/** Closed relation vocabulary; `kindSchemas` validates against this list. */
-export const CONDITION_RELATION_VALUES = [
+import { deepFreeze } from './censusCore.js';
+
+/**
+ * The closed vocabulary and the lexical condition-name list are frozen, and the
+ * importer, census checker and audit read module-private frozen copies rather
+ * than the exports below, so no consumer can reorder or extend what a genuine
+ * build resolves against through an exported alias (eshyra-rv4f.9, S7).
+ */
+const RELATION_VALUES = Object.freeze([
   'applies',
   'removes',
   'prevents',
@@ -66,18 +74,29 @@ export const CONDITION_RELATION_VALUES = [
   'exclusion',
   'gates',
   'mention',
-] as const;
+] as const);
 
-export type ConditionRelation = (typeof CONDITION_RELATION_VALUES)[number];
+/** Closed relation vocabulary; `kindSchemas` validates against this list. */
+export const CONDITION_RELATION_VALUES = Object.freeze([
+  ...RELATION_VALUES,
+]) as typeof RELATION_VALUES;
+
+/** Module-private frozen copy for the census checker (never exported). */
+export function relationVocabulary(): ReadonlySet<string> {
+  return new Set(RELATION_VALUES);
+}
+
+export type ConditionRelation = (typeof RELATION_VALUES)[number];
 
 /**
  * The 14 SRD 5.1 condition names that appear as adjectives in effect prose
  * (Appendix A. Exhaustion never reads as "is exhaustion", but it IS applied
  * by its own phrasing — "suffer(s) one level of exhaustion" (Berserker
- * Frenzy, Sewer Plague, Cackle Fever) — which the applies grammar
- * recognizes; eshyra-o9bd.18.7.5.)
+ * Frenzy, Sewer Plague, Cackle Fever) — so it is recognized lexically here like
+ * the adjectives, and its relation is a reviewed census row like any other;
+ * eshyra-o9bd.18.7.5, eshyra-rv4f.)
  */
-export const MECHANICS_CONDITION_NAMES = [
+const CONDITION_NAMES = Object.freeze([
   'blinded',
   'charmed',
   'deafened',
@@ -93,250 +112,34 @@ export const MECHANICS_CONDITION_NAMES = [
   'restrained',
   'stunned',
   'unconscious',
-] as const;
+] as const);
 
-// "can't" / "cannot" with straight or curly apostrophe.
-const CANT = `(?:can(?:['’])?t|cannot)`;
+/** Frozen public view of the lexical list; `namedConditions` reads the private one. */
+export const MECHANICS_CONDITION_NAMES = Object.freeze([
+  ...CONDITION_NAMES,
+]) as typeof CONDITION_NAMES;
 
-// A comma-separated condition list tail, so list phrasings resolve for every
-// listed condition, not just the first: "can't be charmed, frightened, or
-// possessed" must classify `frightened` too. Items are single words only, so
-// the wildcard cannot swallow an unrelated clause.
-const LIST = String.raw`(?:\w+(?:,\s*(?:(?:or|and)\s+)?|\s+(?:or|and)\s+))*`;
-
-/**
- * Negation immediately preceding an applies-shaped phrase ("it isn't knocked
- * unconscious", "doesn't fall prone", "can't become invisible"). Tested
- * against the text BEFORE a candidate applies match; part of the guard that
- * prevention/negation phrasing can never be emitted as `applies`.
- */
-const NEGATION_BEFORE_RE = new RegExp(
-  String.raw`(?:\b(?:is|are|was|were|does|do|did|has|have|had|would|will|could|should)n(?:['’])?t|\bnot|\bnever|\bnor|\bno longer|\b${CANT}|\bwon(?:['’])?t)\s+(?:\w+\s+)?$`,
-  'i',
-);
-
-/**
- * Whether `re` matches `sentence` at a position NOT immediately preceded by a
- * negation ("isn't knocked unconscious" is not an application of unconscious).
- */
-function matchesWithoutNegation(sentence: string, re: RegExp): boolean {
-  for (const match of sentence.matchAll(re)) {
-    if (!NEGATION_BEFORE_RE.test(sentence.slice(0, match.index))) return true;
-  }
-  return false;
-}
-
-// Checked in this order per sentence; the first matching relation wins. Order
-// matters three ways: an advantage-against-conditions list ("...or knocked
-// unconscious") must be `advantage`, not `applies`; a relative-clause immunity
-// gate ("creatures that can't be charmed are immune") must be `gates`, not
-// `prevents`; and `exclusion` stays ahead of `gates` so the established
-// exclusion phrasings keep their classification.
-const RELATION_PATTERNS: readonly {
-  readonly relation: ConditionRelation;
-  readonly test: (sentence: string, condition: string) => boolean;
-}[] = [
-  {
-    relation: 'removes',
-    test: (s, c) =>
-      // Stillness of Mind (SRD p.28): the governing operation ends the
-      // causing effect; the embedded "be charmed" does not inflict it.
-      // Keep this source grammar bounded, including each list alternative.
-      new RegExp(
-        `\\bend one effect on yourself that is causing you to be ${LIST}${c}\\b`,
-        'i',
-      ).test(s) ||
-      new RegExp(`\\bno longer\\s+(?:being\\s+)?${LIST}${c}\\b`, 'i').test(s) ||
-      new RegExp(`\\bceases?\\s+to\\s+be\\s+${c}\\b`, 'i').test(s) ||
-      new RegExp(`\\b${c}\\s+condition\\s+(?:also\\s+)?ends\\b`, 'i').test(s) ||
-      new RegExp(`\\bremoves?\\s+the\\s+${c}\\b`, 'i').test(s) ||
-      // Lesser Restoration's removal list: "end either one disease or one
-      // condition afflicting it. The condition can be blinded, deafened,
-      // paralyzed, or poisoned."
-      new RegExp(`\\bcondition\\s+can\\s+be\\s+${LIST}${c}\\b`, 'i').test(s) ||
-      // Greater Restoration (eshyra-o9bd.18.7.9): "You can reduce the
-      // target's exhaustion level by one, or end one of the following
-      // effects on the target: • One effect that charmed or petrified the
-      // target …" — both clauses remove, not apply.
-      new RegExp(`\\breduces?\\b[^.;:]*\\b${c}\\s+level\\b`, 'i').test(s) ||
-      new RegExp(
-        `\\bend\\s+one\\s+of\\s+the\\s+following\\s+effects\\b[^.]*\\b${c}\\b`,
-        'i',
-      ).test(s),
-  },
-  {
-    relation: 'suppresses',
-    // Calm Emotions: "You can suppress any effect causing a target to be
-    // charmed or frightened." Suppression pauses the condition's effect; it
-    // neither applies nor ends it.
-    test: (s, c) =>
-      new RegExp(`\\bsuppress\\w*\\b[^.;]*\\b${c}\\b`, 'i').test(s),
-  },
-  {
-    relation: 'immune',
-    // Broad like `advantage` below: SRD immunity clauses are often a list
-    // ("immunity to being charmed and frightened"), so the condition can sit
-    // several words after "immune"/"immunity", not immediately after it.
-    test: (s, c) =>
-      new RegExp(`\\bimmun(?:e|ity)\\b[^.]*\\b${c}\\b`, 'i').test(s) ||
-      new RegExp(`\\bunaffected\\s+by\\b[^.]*\\b${c}\\b`, 'i').test(s),
-  },
-  {
-    relation: 'advantage',
-    test: (s, c) => new RegExp(`\\badvantage\\b[^.]*\\b${c}\\b`, 'i').test(s),
-  },
-  {
-    relation: 'disadvantage',
-    test: (s, c) =>
-      new RegExp(`\\bdisadvantage\\b[^.]*\\b${c}\\b`, 'i').test(s),
-  },
-  {
-    relation: 'exclusion',
-    test: (s, c) =>
-      new RegExp(`\\bignoring\\s+(?:\\w+\\s+){0,2}${c}\\b`, 'i').test(s) ||
-      // "knocked"/"fall(s)" may carry the condition inside a benefit-end or
-      // revert trigger ("It ends early if you are knocked unconscious" —
-      // Rage; "ends early only if you fall unconscious" — Persistent Rage;
-      // "You automatically revert if you fall unconscious" — Wild Shape).
-      // The benefit/form ends when the condition arrives; the feature does
-      // not apply it (eshyra-o9bd.18.7.5).
-      new RegExp(
-        `\\bif\\s+(?:\\w+\\s+){0,3}(?:(?:are|is)\\s+(?:already\\s+)?(?:knocked\\s+)?|falls?\\s+)${c}\\b`,
-        'i',
-      ).test(s) ||
-      // Benefit-eligibility gate phrased as a can't-be list ("To gain this
-      // benefit, you can't be blinded, deafened, or incapacitated" — Danger
-      // Sense). The absence of the condition gates the benefit; nothing is
-      // prevented (eshyra-o9bd.18.7.5).
-      new RegExp(
-        `\\bTo gain (?:this|the) benefit[^.]*\\b${CANT}\\s+be\\b[^.]*\\b${c}\\b`,
-        'i',
-      ).test(s) ||
-      new RegExp(`\\balready\\s+${c}\\b`, 'i').test(s),
-  },
-  {
-    relation: 'gates',
-    test: (s, c) =>
-      // Subordinate-clause precondition: "unless the creature is
-      // incapacitated", "while the vampire is incapacitated in its resting
-      // place", "until the devil is incapacitated or dies". The wildcard
-      // cannot cross a comma, so "If the target is a Large or smaller
-      // creature, it is grappled" keeps its `applies` reading.
-      new RegExp(
-        `\\b(?:if|unless|while|until|once)\\s+[^,;:.]*\\b(?:is|are|was|were|becomes?)\\s+(?:already\\s+)?${c}\\b`,
-        'i',
-      ).test(s) ||
-      // Relative-clause targeting gate: "a creature that is grappled by the
-      // vampire, incapacitated, or restrained".
-      new RegExp(
-        `\\b(?:that|who)\\s+(?:is|are)\\s+(?:already\\s+)?${c}\\b`,
-        'i',
-      ).test(s) ||
-      // Immunity/auto-success gate on the condition: "Creatures that can't be
-      // charmed are immune to this spell", "automatically succeeds ... if it
-      // can't be charmed". The spell doesn't prevent the condition; it is
-      // gated on the target's existing immunity to it.
-      new RegExp(
-        `\\b(?:that|who|if\\s+\\w+)\\s+${CANT}\\s+be(?:come)?\\s+${LIST}${c}\\b`,
-        'i',
-      ).test(s),
-  },
-  {
-    relation: 'prevents',
-    test: (s, c) =>
-      // "The target also can't be charmed, frightened, or possessed by them",
-      // "can't become invisible until the spell ends", "The devil can't be
-      // frightened while it can see an allied creature".
-      new RegExp(
-        `\\b${CANT}\\s+(?:be(?:come)?|being)\\s+${LIST}${c}\\b`,
-        'i',
-      ).test(s) ||
-      // Negated causation: "magical effects can't reduce its speed or cause
-      // it to be restrained" (Kraken's Freedom of Movement trait).
-      new RegExp(
-        `\\b(?:${CANT}|neither|nor)\\b[^,;:.]*\\bcause[sd]?\\b[^,;:.]*\\bbe(?:come)?\\s+${LIST}${c}\\b`,
-        'i',
-      ).test(s),
-  },
-  {
-    relation: 'applies',
-    test: (s, c) =>
-      matchesWithoutNegation(
-        s,
-        // "both" may interpose ("you and the creature are both restrained"
-        // — the Grappler feat's pin applies restrained on success;
-        // eshyra-o9bd.18.7.5).
-        // Cackle Fever's "gains one level of exhaustion" applies the
-        // condition just like the "suffers … levels of" phrasing
-        // (eshyra-o9bd.18.7.9).
-        new RegExp(
-          `\\b(?:becomes?|falls?|be|is|are|knocked|(?:suffers?|gains?)(?:\\s+\\w+)?\\s+levels?\\s+of)\\s+(?:both\\s+)?${c}\\b`,
-          'gi',
-        ),
-      ),
-  },
-];
-
-// A condition can be mentioned in more than one sentence with different
-// relations (sleep's "ignoring unconscious creatures" exclusion clause vs.
-// its "falls unconscious" effect clause; hallow's frightened is removed,
-// prevented, AND inflicted by different chosen effects). When that happens,
-// the state mutation the source text actually performs is what matters most
-// to a deterministic consumer, so `applies`/`removes` outrank the merely
-// descriptive relations — independent of RELATION_PATTERNS' per-sentence
-// match order, which is tuned to avoid false positives within one sentence.
-const AGGREGATION_PRIORITY: readonly ConditionRelation[] = [
-  'applies',
-  'removes',
-  'prevents',
-  'suppresses',
-  'immune',
-  'advantage',
-  'disadvantage',
-  'exclusion',
-  'gates',
-  'mention',
-];
-
-export function splitConditionSentences(text: string): readonly string[] {
-  return text.split(/(?<=[.!?])\s+/).filter((sentence) => sentence.length > 0);
-}
-
-export function classifyConditionRelation(
-  sentences: readonly string[],
-  condition: string,
-): ConditionRelation {
-  const found = new Set<ConditionRelation>();
-  for (const sentence of sentences) {
-    if (!new RegExp(`\\b${condition}\\b`, 'i').test(sentence)) continue;
-    const match = RELATION_PATTERNS.find(({ test }) =>
-      test(sentence, condition),
-    );
-    found.add(match?.relation ?? 'mention');
-  }
-  for (const relation of AGGREGATION_PRIORITY) {
-    if (found.has(relation)) return relation;
-  }
-  return 'mention';
+/** The lexical condition names as a fresh set, for the census checker. */
+export function lexicalConditionNames(): ReadonlySet<string> {
+  return new Set(CONDITION_NAMES);
 }
 
 /**
- * Derive the full `mechanics.conditions` projection for one effect text:
- * one entry per SRD condition name mentioned anywhere in the text, with the
- * aggregated relation.
+ * The SRD condition names a text contains, in `MECHANICS_CONDITION_NAMES`
+ * order. This is lexical name presence (a fact about the text), not intent:
+ * the relation each named condition carries comes from the census.
  */
-export function deriveConditionMechanics(
-  text: string,
-): readonly { condition: string; relation: ConditionRelation }[] {
-  const sentences = splitConditionSentences(text);
-  const out: { condition: string; relation: ConditionRelation }[] = [];
-  for (const condition of MECHANICS_CONDITION_NAMES) {
-    if (new RegExp(`\\b${condition}\\b`, 'i').test(text)) {
-      out.push({
-        condition,
-        relation: classifyConditionRelation(sentences, condition),
-      });
-    }
-  }
-  return out;
+export function namedConditions(text: string): readonly string[] {
+  return CONDITION_NAMES.filter((condition) =>
+    new RegExp(`\\b${condition}\\b`, 'i').test(text),
+  );
 }
+
+// Every exported function and list is frozen, so nothing a genuine build or
+// audit calls can be replaced or extended through an export alias
+// (eshyra-rv4f.11, S7).
+deepFreeze(relationVocabulary);
+deepFreeze(lexicalConditionNames);
+deepFreeze(namedConditions);
+deepFreeze(CONDITION_RELATION_VALUES);
+deepFreeze(MECHANICS_CONDITION_NAMES);

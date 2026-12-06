@@ -1532,11 +1532,12 @@ describe('D&D 5e SRD 5.1 committed pack', () => {
       expect(findings).toEqual([]);
     });
 
-    it('every mechanics.conditions relation re-derives from its source text (eshyra-o9bd.18.3)', () => {
-      // Pack-wide condition-relation safety: the audit re-runs the shared
-      // classifier over every record's prose and flags any stored relation
-      // that disagrees, so prevention/removal/suppression/gating phrasing
-      // can never sit in the pack as relation "applies".
+    it('every mechanics.conditions leaf equals its reviewed census row and quotes the source (eshyra-o9bd.18.3, eshyra-rv4f)', () => {
+      // Pack-wide condition-relation safety: the audit checks every leaf
+      // against the reviewed census (not a classifier) and that each row's
+      // sourceText is verbatim in the owning prose, so prevention/removal/
+      // suppression/gating phrasing can never sit in the pack as relation
+      // "applies" without a reviewed quote saying so.
       const findings = auditSrdStructure(pack).filter(
         (f) => f.category === 'condition-relation-safety',
       );
