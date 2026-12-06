@@ -9,11 +9,16 @@ export interface ModifierCensusRow {
   readonly recordKey: string;
   /** JSON pointer, relative to `record.data`, of the owning `mechanics` object. */
   readonly path: string;
-  /** Index of the entry within that object's `effects` array. */
-  readonly index: number;
   /**
-   * Verbatim printed prose from the OWNING producer's field (`ownerProse`):
-   * must occur in it, and every quote in `value` must occur in this.
+   * 0-based position among that object's modifier rows. The census defines
+   * the order the importer emits the entries in (appended after the object's
+   * other effects), so identity never depends on any heuristic's positions.
+   * Per (recordKey, path) the ordinals are exactly 0..n-1.
+   */
+  readonly ordinal: number;
+  /**
+   * Verbatim printed prose, as carried by the final record for the owning object
+   * (`carriedProse`): must occur in it, and every quote in `value` must occur in this.
    */
   readonly sourceText: string;
   /** The typed decision. */

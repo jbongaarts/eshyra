@@ -473,21 +473,6 @@ const STANDARD_ACTION_MECHANICS: ReadonlyMap<
       actionEconomy: { cost: 'action' },
       effects: [
         {
-          kind: 'attackRollModifier',
-          subject: 'against-actor',
-          mode: 'disadvantage',
-          condition: 'you-can-see-the-attacker',
-          duration: 'until-start-of-your-next-turn',
-        },
-        {
-          kind: 'savingThrowModifier',
-          subject: 'actor',
-          mode: 'advantage',
-          roll: 'saving-throw',
-          abilities: ['dexterity'],
-          duration: 'until-start-of-your-next-turn',
-        },
-        {
           kind: 'benefitEndsWhen',
           conditions: ['you-are-incapacitated', 'your-speed-is-0'],
         },
@@ -498,27 +483,10 @@ const STANDARD_ACTION_MECHANICS: ReadonlyMap<
     'help',
     {
       actionEconomy: { cost: 'action' },
-      // The source offers the attack aid as an "Alternatively": one Help
-      // action grants one of these, never both (eshyra-o9bd.19.3.4).
-      effects: [
-        {
-          kind: 'abilityCheckModifier',
-          subject: 'helped-creature',
-          mode: 'advantage',
-          timing: 'next-ability-check-before-start-of-your-next-turn',
-          constraint: 'check-must-perform-the-task-you-helped-with',
-          choice: { groupId: 'help:use', optionId: 'aid-task' },
-        },
-        {
-          kind: 'attackRollModifier',
-          subject: 'helped-friendly-creature',
-          mode: 'advantage',
-          timing: 'before-your-next-turn',
-          appliesTo: 'first-attack-roll-against-target',
-          targetConstraint: 'target-creature-within-5-feet-of-you',
-          choice: { groupId: 'help:use', optionId: 'aid-attack' },
-        },
-      ],
+      // The Help action's advantage grants (the task aid and the "Alternatively"
+      // attack aid, one per action) are roll modifiers: the reviewed modifier
+      // census is their sole source (eshyra-o5pb.4).
+      effects: [],
     },
   ],
   [
@@ -1180,60 +1148,6 @@ function parseSpellProjectiles(description: string): Mechanics | undefined {
   };
 }
 
-/**
- * Advantage/disadvantage verbs and the subject vocabulary. The subject is
- * resolved as the NEAREST candidate before the verb within the sentence — a
- * lazy any-gap match would bind "If you … are fighting it, it has advantage"
- * to `you` instead of `it` (Dominate Monster) — so the modifier is never
- * emitted with the wrong holder.
- */
-const SPELL_MODIFIER_VERB_RE =
-  /\b(?:ha(?:s|ve)|gains?) (advantage|disadvantage)(?: on ([^.;]+))?/gi;
-
-const SPELL_MODIFIER_SUBJECT_RE =
-  /\b(you|the target|the creature|each target|any creature|it)\b(?![^.;]*\b(?:you|the target|the creature|each target|any creature|it)\b)/i;
-
-/**
- * A subject candidate is NOT the grammatical subject of the modifier verb when
- * it is (a) the object of a preposition ("made against this target", "to it"),
- * (b) inside an embedded clause ("when you cast this spell", "if it ..."), or
- * (c) followed, before the verb, by a different noun phrase that takes the
- * verb ("..., other creatures have", "and the next attack roll ... has").
- * The modifier is then omitted instead of bound to the nearest pronoun
- * (eshyra-o9bd.16.7.1, L1-F3); a compound predicate ("takes 1d4 psychic damage
- * and has disadvantage") keeps its subject.
- */
-const SPELL_MODIFIER_OBJECT_LEAD_RE =
-  /\b(?:against|to|of|at|with|from|on|for|by|when|if|after|before|while|until|unless|once|as)\s+$/i;
-const SPELL_MODIFIER_NEW_SUBJECT_RE =
-  /(?:^|[,;]|\band)\s*(?:the|a|an|other|each|any|another|creatures?)\s/i;
-
-/**
- * Other creatures' advantage/disadvantage on attack rolls against the spell's
- * affected creature, printed with an explicit non-caster subject: Irresistible
- * Dance, "other creatures have advantage on attack rolls against it". The
- * holder is the ATTACKER, so the subject is `attackers-against-target`.
- */
-const SPELL_OTHER_CREATURES_ATTACKERS_RE =
-  /\bother creatures have (advantage|disadvantage) on attack rolls against (?:the target|it)\b/i;
-
-/**
- * An attack roll made against the target, as the modifier's own subject:
- * Guiding Bolt, "the next attack roll made against this target before the end
- * of your next turn has advantage". The printed limit stays verbatim in scope.
- */
-const SPELL_NEXT_ATTACK_AGAINST_TARGET_RE =
-  /\b(the next attack roll made against (?:this|the) target\b[^.;,]*?) (?:has|have) (advantage|disadvantage)\b/i;
-
-const SPELL_MODIFIER_SUBJECTS: ReadonlyMap<string, string> = new Map([
-  ['you', 'caster'],
-  ['the target', 'target'],
-  ['the creature', 'target'],
-  ['it', 'target'],
-  ['each target', 'target'],
-  ['any creature', 'other-creatures'],
-]);
-
 function parseSpellEffects(text: string): readonly Mechanics[] {
   const effects: Mechanics[] = [];
   if (
@@ -1518,69 +1432,8 @@ function parseSpellEffects(text: string): readonly Mechanics[] {
       effects.push({ kind: 'damageResistance', types });
     }
   }
-  // Advantage/disadvantage with an explicit subject, sentence by sentence.
-  for (const sentence of text.split(/(?<=\.)\s+/)) {
-    const trimmedSentence = sentence.trim();
-    const attackersForm =
-      /\battack rolls against (?:the target|it|you) have (advantage|disadvantage)\b/i.exec(
-        trimmedSentence,
-      );
-    if (attackersForm !== null) {
-      effects.push({
-        kind: 'rollModifier',
-        subject: 'attackers-against-target',
-        mode: attackersForm[1].toLowerCase(),
-        scope: 'attack-rolls',
-      });
-      continue;
-    }
-    const otherCreatures =
-      SPELL_OTHER_CREATURES_ATTACKERS_RE.exec(trimmedSentence);
-    if (otherCreatures !== null) {
-      effects.push({
-        kind: 'rollModifier',
-        subject: 'attackers-against-target',
-        mode: otherCreatures[1].toLowerCase(),
-        scope: 'attack-rolls',
-      });
-      continue;
-    }
-    const nextAttack =
-      SPELL_NEXT_ATTACK_AGAINST_TARGET_RE.exec(trimmedSentence);
-    if (nextAttack !== null) {
-      effects.push({
-        kind: 'rollModifier',
-        subject: 'attackers-against-target',
-        mode: nextAttack[2].toLowerCase(),
-        scope: nextAttack[1],
-      });
-      continue;
-    }
-    SPELL_MODIFIER_VERB_RE.lastIndex = 0;
-    for (const verb of trimmedSentence.matchAll(SPELL_MODIFIER_VERB_RE)) {
-      const prefix = trimmedSentence.slice(0, verb.index);
-      const nearest = SPELL_MODIFIER_SUBJECT_RE.exec(prefix);
-      if (nearest === null) continue;
-      if (
-        SPELL_MODIFIER_OBJECT_LEAD_RE.test(prefix.slice(0, nearest.index)) ||
-        SPELL_MODIFIER_NEW_SUBJECT_RE.test(
-          prefix.slice(nearest.index + nearest[0].length),
-        )
-      ) {
-        continue;
-      }
-      const subject = SPELL_MODIFIER_SUBJECTS.get(nearest[1].toLowerCase());
-      if (subject === undefined) continue;
-      effects.push(
-        compact({
-          kind: 'rollModifier',
-          subject,
-          mode: verb[1].toLowerCase(),
-          scope: verb[2] ? verb[2].trim().replace(/[,.]$/, '') : 'attack-rolls',
-        }),
-      );
-    }
-  }
+  // Advantage/disadvantage roll modifiers are not derived here: the reviewed
+  // modifier census (`modifierCensus/`) is their sole source (eshyra-o5pb.4).
   // Metadata-only re-audit grammars (eshyra-o9bd.18.7.9): deterministic
   // semantics that previously hid inside accepted metadata-only spells. Each
   // is one anchored pattern for one reviewed SRD phrasing.
@@ -3226,152 +3079,6 @@ function parseUsage(name: string): Mechanics | undefined {
   });
 }
 
-/** Split into sentences (period-space boundaries; abbreviation-free SRD prose). */
-function sentences(text: string): readonly string[] {
-  return text
-    .split(/(?<=\.)\s+/)
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0);
-}
-
-/**
- * Advantage/disadvantage grammars: attack rolls, ability/skill checks, and
- * saving throws. Scanned sentence-by-sentence so a leading "While in
- * sunlight," style qualifier attaches as `condition` to every modifier the
- * sentence grants. Saving-throw clauses of the pure "against being
- * <condition>" form are skipped — the condition-relation classifier already
- * models those as `grantsAdvantage` relations (eshyra-o9bd.18.3).
- */
-function parseModifierEffects(text: string): readonly Mechanics[] {
-  const out: Mechanics[] = [];
-  for (const sentence of sentences(text)) {
-    const conditionMatch = /^(While [^,]+|When [^,]+),\s/.exec(sentence);
-    const condition = conditionMatch?.[1];
-    for (const match of sentence.matchAll(
-      /\b(?:ha(?:s|ve)|gives you|you gain) (advantage|disadvantage) on ([^.;]+)/gi,
-    )) {
-      const mode = match[1].toLowerCase();
-      // A coordinated ", but …" continuation is a SEPARATE effect (Reckless
-      // Attack's attackers-against-you clause) and must not ride the first
-      // modifier's constraint.
-      const scopeText = match[2].split(/,\s*but\s+/)[0];
-      for (const clause of scopeText.split(/,? as well as (?:on )?/i)) {
-        const skillCheck =
-          /^(?:an? )?(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma)\s+\(([A-Za-z ]+)\) checks?(?: (?:and saving throws )?)?(?:that rely on ([a-z, ]+?(?: (?:and|or) [a-z]+)?))?(?:[ .]|$| if )/.exec(
-            clause.trim(),
-          );
-        // Bare-ability checks, optionally paired with same-ability saves
-        // ("advantage on Strength checks and Strength saving throws" — Rage).
-        const bareCheck =
-          /^(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) checks(?: and (Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throws)?\.?$/.exec(
-            clause.trim(),
-          );
-        if (skillCheck === null && bareCheck !== null) {
-          out.push(
-            compact({
-              kind: 'abilityCheckModifier',
-              mode,
-              ability: bareCheck[1].toLowerCase(),
-              condition,
-            }),
-          );
-          if (bareCheck[2] !== undefined) {
-            out.push(
-              compact({
-                kind: 'savingThrowModifier',
-                mode,
-                abilities: [bareCheck[2].toLowerCase()],
-                condition,
-              }),
-            );
-          }
-          continue;
-        }
-        if (skillCheck !== null) {
-          out.push(
-            compact({
-              kind: 'abilityCheckModifier',
-              mode,
-              ability: skillCheck[1].toLowerCase(),
-              skill: skillCheck[2].toLowerCase().replaceAll(' ', '-'),
-              reliesOn:
-                skillCheck[3] === undefined
-                  ? undefined
-                  : skillCheck[3]
-                      .split(/,\s*|\s+(?:and|or)\s+/)
-                      .map((sense) => sense.trim())
-                      .filter((sense) => sense.length > 0),
-              condition,
-            }),
-          );
-          continue;
-        }
-        const attackRoll =
-          /^(?:an )?(melee |ranged )?(?:weapon |spell )?attack rolls?\b\s*([^.;]*)/.exec(
-            clause.trim(),
-          );
-        if (attackRoll !== null) {
-          const qualifier = attackRoll[2].trim().replace(/[,.]$/, '');
-          out.push(
-            compact({
-              kind: 'attackRollModifier',
-              mode,
-              attackType: attackRoll[1]?.trim(),
-              condition,
-              constraint: qualifier.length > 0 ? qualifier : undefined,
-            }),
-          );
-          continue;
-        }
-        const savingThrow =
-          /^(?:all )?(?:((?:Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma)(?:, (?:Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma))*(?:,? and (?:Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma))?) )?saving throws( and (?:all )?ability checks)?(?: against (.+?))?\.?$/.exec(
-            clause.trim(),
-          );
-        if (savingThrow !== null) {
-          // Keep only the first coordinate clause ("being charmed, and magic
-          // can't put the elf to sleep" → "being charmed") so unrelated
-          // sentence continuations never ride the scope field.
-          const abilities = savingThrow[1]
-            ?.split(/,\s*(?:and\s+)?|\s+and\s+/)
-            .map((ability) => ability.trim().toLowerCase())
-            .filter((ability) => ability.length > 0);
-          const against = savingThrow[3]
-            ?.split(/,\s*(?:and|but)\s+/)[0]
-            .trim()
-            .replace(/[,.]$/, '');
-          // Pure condition clauses ("against being charmed") are owned by
-          // the condition-relation projection; skip to avoid double-counting.
-          if (against !== undefined && /^being [a-z]+$/.test(against)) {
-            continue;
-          }
-          out.push(
-            compact({
-              kind: 'savingThrowModifier',
-              mode,
-              abilities,
-              against,
-              condition,
-            }),
-          );
-          // "… saving throws and all ability checks" (Lamia's Intoxicating
-          // Touch) grants the check-side modifier in the same clause.
-          if (savingThrow[2] !== undefined) {
-            out.push(
-              compact({
-                kind: 'abilityCheckModifier',
-                mode,
-                scope: 'all',
-                condition,
-              }),
-            );
-          }
-        }
-      }
-    }
-  }
-  return out;
-}
-
 /**
  * C1 shape-change grammar (eshyra-o9bd.18.7.9). The 22 reviewed entries use
  * a small, closed set of complete source grammars. Each branch requires every
@@ -4037,8 +3744,7 @@ const CURATED_MULTIPLE_HEADS = {
 
 function parseCreatureEntryEffects(name: string, text: string): Mechanics[] {
   const reckless = parseReckless(name, text);
-  const effects: Mechanics[] =
-    reckless === undefined ? [...parseModifierEffects(text)] : [reckless];
+  const effects: Mechanics[] = reckless === undefined ? [] : [reckless];
   // Source-grounded curated mechanic: the source's Multiple Heads trait is
   // irregular prose whose tracked lifecycle is consumed by the combat engine.
   // Exact matching makes source drift fail closed.
@@ -5201,22 +4907,6 @@ function parseCreatureEntryEffects(name: string, text: string): Mechanics[] {
       to: mindImmunity[1].trim(),
     });
   }
-  // Inscrutable's second deterministic clause: Insight checks against the
-  // sphinx's intentions or sincerity have disadvantage.
-  const insightDisadvantage =
-    /\b(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) \(([A-Za-z ]+)\) checks made to ascertain the [\w'’ ]+ intentions or sincerity have disadvantage\b/.exec(
-      text,
-    );
-  if (insightDisadvantage !== null) {
-    effects.push({
-      kind: 'abilityCheckModifier',
-      mode: 'disadvantage',
-      ability: insightDisadvantage[1].toLowerCase(),
-      skill: insightDisadvantage[2].toLowerCase().replaceAll(' ', '-'),
-      subject: 'checks-against-it',
-      condition: 'made to ascertain its intentions or sincerity',
-    });
-  }
   // Air Form / Water Form: the elemental can end its move inside a hostile
   // creature's space.
   if (/\bcan enter a hostile creature['’]s space and stop there\b/.test(text)) {
@@ -5234,34 +4924,8 @@ function parseCreatureEntryEffects(name: string, text: string): Mechanics[] {
       sense: 'read-surface-thoughts',
       rangeFeet: Number(readThoughts[1]),
     });
-    const socialAdvantage =
-      /\bhas advantage on Wisdom \(Insight\) and Charisma \(([A-Za-z, ]+?)(?:, and ([A-Za-z]+))?\) checks against the target\b/.exec(
-        text,
-      );
-    if (socialAdvantage !== null) {
-      const charismaSkills = [
-        ...socialAdvantage[1].split(/,\s*/),
-        ...(socialAdvantage[2] === undefined ? [] : [socialAdvantage[2]]),
-      ]
-        .map((skill) => skill.trim().toLowerCase())
-        .filter((skill) => skill.length > 0);
-      effects.push({
-        kind: 'abilityCheckModifier',
-        mode: 'advantage',
-        ability: 'wisdom',
-        skill: 'insight',
-        condition: 'while reading the target’s mind',
-      });
-      for (const skill of charismaSkills) {
-        effects.push({
-          kind: 'abilityCheckModifier',
-          mode: 'advantage',
-          ability: 'charisma',
-          skill,
-          condition: 'while reading the target’s mind',
-        });
-      }
-    }
+    // The social-check advantage against the read target is a roll modifier:
+    // the reviewed modifier census is its sole source (eshyra-o5pb.4).
   }
   // Solar Flying Sword: the hovering weapon's command economy is fixed —
   // a bonus action to fly up to 50 feet and attack or return.
@@ -5447,13 +5111,13 @@ function deriveSpellGrants(
 
 /**
  * Feature/trait runtime-effect grammars (eshyra-o9bd.18.7.5). Anchored to the
- * SRD's class-feature and racial-trait phrasings; shared modifier scanning
- * comes from `parseModifierEffects`. Replaces the earlier keyword-presence
+ * SRD's class-feature and racial-trait phrasings; roll modifiers come only
+ * from the reviewed modifier census. Replaces the earlier keyword-presence
  * markers (bare `advantage`/`resistance`/`proficiency`), which fired on any
  * mention and carried no semantics.
  */
 function parseFeatureEffects(text: string): readonly Mechanics[] {
-  const effects: Mechanics[] = [...parseModifierEffects(text)];
+  const effects: Mechanics[] = [];
   const acFormula =
     /\b(?:AC|Armor Class) equals (\d+) \+ your (Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) modifier(?: \+ your (Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) modifier)?(?: \+ your shield['\u2019]s AC bonus)?/i.exec(
       text,
@@ -5669,15 +5333,6 @@ function parseFeatureEffects(text: string): readonly Mechanics[] {
     /(?<![\w+\u2212-])([+\u2212-]\d+) bonus to the damage roll\b/.exec(text);
   if (damageBonus !== null) {
     effects.push({ kind: 'damageBonus', amount: signedNumber(damageBonus[1]) });
-  }
-  const attackersAgainst =
-    /\battack rolls against you have (advantage|disadvantage)\b/i.exec(text);
-  if (attackersAgainst !== null) {
-    effects.push({
-      kind: 'attackRollModifier',
-      subject: 'attackers-against-you',
-      mode: attackersAgainst[1].toLowerCase(),
-    });
   }
   const brutal =
     /\broll (one|two|three) additional weapon damage (?:die|dice) when determining the extra damage for a critical hit\b/i.exec(

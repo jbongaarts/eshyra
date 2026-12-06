@@ -6,7 +6,7 @@ import type { ModifierCensusRow } from './types.js';
  * actions, ancestry traits, conditions, feats, class/subclass features and
  * hazards. Every row is an explicit decision read from the owning printed
  * sentence; none copies the heuristic's value. Kept sorted by
- * (recordKey, path, index).
+ * (recordKey, path, ordinal).
  *
  * Deliberate omissions, each reported on eshyra-vwcl.4:
  * - `rule:*` and `table:*` printed modifiers: those records carry the prose in
@@ -29,7 +29,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'action:dodge',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'Until the start of your next turn, any attack roll made against you has disadvantage if you can see the attacker, and you make Dexterity saving throws with advantage.',
     value: {
@@ -52,7 +52,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'action:dodge',
     path: '/mechanics',
-    index: 1,
+    ordinal: 1,
     sourceText:
       'Until the start of your next turn, any attack roll made against you has disadvantage if you can see the attacker, and you make Dexterity saving throws with advantage.',
     value: {
@@ -69,7 +69,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'action:help',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'When you take the Help action, the creature you aid gains advantage on the next ability check it makes to perform the task you are helping with, provided that it makes the check before the start of your next turn.',
     value: {
@@ -93,7 +93,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'action:help',
     path: '/mechanics',
-    index: 1,
+    ordinal: 1,
     sourceText:
       'Alternatively, you can aid a friendly creature in attacking a creature within 5 feet of you. You feint, distract the target, or in some other way team up to make your ally’s attack more effective. If your ally attacks the target before your next turn, the first attack roll is made with advantage.',
     value: {
@@ -119,7 +119,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'ancestry:dwarf',
     path: '/traits/6/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText: 'You have advantage on saving throws against poison',
     value: {
       mode: 'advantage',
@@ -133,7 +133,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'ancestry:elf',
     path: '/traits/7/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'You have advantage on saving throws against being charmed, and magic can’t put you to sleep.',
     value: {
@@ -149,7 +149,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'ancestry:gnome',
     path: '/traits/6/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'You have advantage on all Intelligence, Wisdom, and Charisma saving throws against magic.',
     value: {
@@ -171,7 +171,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'ancestry:half-elf',
     path: '/traits/6/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'You have advantage on saving throws against being charmed, and magic can’t put you to sleep.',
     value: {
@@ -187,7 +187,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'ancestry:halfling',
     path: '/traits/6/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText: 'You have advantage on saving throws against being frightened.',
     value: {
       mode: 'advantage',
@@ -202,7 +202,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'ancestry:high-elf',
     path: '/traits/7/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'You have advantage on saving throws against being charmed, and magic can’t put you to sleep.',
     value: {
@@ -218,7 +218,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'ancestry:hill-dwarf',
     path: '/traits/6/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText: 'You have advantage on saving throws against poison',
     value: {
       mode: 'advantage',
@@ -232,7 +232,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'ancestry:lightfoot-halfling',
     path: '/traits/6/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText: 'You have advantage on saving throws against being frightened.',
     value: {
       mode: 'advantage',
@@ -247,7 +247,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'ancestry:rock-gnome',
     path: '/traits/6/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'You have advantage on all Intelligence, Wisdom, and Charisma saving throws against magic.',
     value: {
@@ -271,7 +271,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'condition:blinded',
     path: '/mechanics',
-    index: 2,
+    ordinal: 0,
     sourceText:
       'Attack rolls against the creature have advantage, and the creature’s attack rolls have disadvantage.',
     value: {
@@ -286,7 +286,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'condition:blinded',
     path: '/mechanics',
-    index: 3,
+    ordinal: 1,
     sourceText:
       'Attack rolls against the creature have advantage, and the creature’s attack rolls have disadvantage.',
     value: {
@@ -301,7 +301,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'condition:charmed',
     path: '/mechanics',
-    index: 1,
+    ordinal: 0,
     sourceText:
       'The charmer has advantage on any ability check to interact socially with the creature.',
     value: {
@@ -325,7 +325,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'condition:frightened',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'A frightened creature has disadvantage on ability checks and attack rolls while the source of its fear is within line of sight.',
     value: {
@@ -345,7 +345,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'condition:frightened',
     path: '/mechanics',
-    index: 1,
+    ordinal: 1,
     sourceText:
       'A frightened creature has disadvantage on ability checks and attack rolls while the source of its fear is within line of sight.',
     value: {
@@ -364,7 +364,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'condition:invisible',
     path: '/mechanics',
-    index: 3,
+    ordinal: 0,
     sourceText:
       'Attack rolls against the creature have disadvantage, and the creature’s attack rolls have advantage.',
     value: {
@@ -379,7 +379,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'condition:invisible',
     path: '/mechanics',
-    index: 4,
+    ordinal: 1,
     sourceText:
       'Attack rolls against the creature have disadvantage, and the creature’s attack rolls have advantage.',
     value: {
@@ -394,7 +394,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'condition:paralyzed',
     path: '/mechanics',
-    index: 4,
+    ordinal: 0,
     sourceText: 'Attack rolls against the creature have advantage.',
     value: {
       mode: 'advantage',
@@ -408,7 +408,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'condition:petrified',
     path: '/mechanics',
-    index: 7,
+    ordinal: 0,
     sourceText: 'Attack rolls against the creature have advantage.',
     value: {
       mode: 'advantage',
@@ -422,7 +422,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'condition:poisoned',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'A poisoned creature has disadvantage on attack rolls and ability checks.',
     value: {
@@ -438,7 +438,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'condition:poisoned',
     path: '/mechanics',
-    index: 1,
+    ordinal: 1,
     sourceText:
       'A poisoned creature has disadvantage on attack rolls and ability checks.',
     value: {
@@ -453,7 +453,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'condition:prone',
     path: '/mechanics',
-    index: 1,
+    ordinal: 0,
     sourceText: 'The creature has disadvantage on attack rolls.',
     value: {
       mode: 'disadvantage',
@@ -467,7 +467,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'condition:prone',
     path: '/mechanics',
-    index: 2,
+    ordinal: 1,
     sourceText:
       'An attack roll against the creature has advantage if the attacker is within 5 feet of the creature.',
     value: {
@@ -489,7 +489,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'condition:prone',
     path: '/mechanics',
-    index: 3,
+    ordinal: 2,
     sourceText:
       'An attack roll against the creature has advantage if the attacker is within 5 feet of the creature. Otherwise, the attack roll has disadvantage.',
     value: {
@@ -511,7 +511,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'condition:restrained',
     path: '/mechanics',
-    index: 2,
+    ordinal: 0,
     sourceText:
       'Attack rolls against the creature have advantage, and the creature’s attack rolls have disadvantage.',
     value: {
@@ -526,7 +526,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'condition:restrained',
     path: '/mechanics',
-    index: 3,
+    ordinal: 1,
     sourceText:
       'Attack rolls against the creature have advantage, and the creature’s attack rolls have disadvantage.',
     value: {
@@ -541,7 +541,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'condition:restrained',
     path: '/mechanics',
-    index: 4,
+    ordinal: 2,
     sourceText: 'The creature has disadvantage on Dexterity saving throws.',
     value: {
       mode: 'disadvantage',
@@ -555,7 +555,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'condition:stunned',
     path: '/mechanics',
-    index: 4,
+    ordinal: 0,
     sourceText: 'Attack rolls against the creature have advantage.',
     value: {
       mode: 'advantage',
@@ -569,7 +569,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'condition:unconscious',
     path: '/mechanics',
-    index: 7,
+    ordinal: 0,
     sourceText: 'Attack rolls against the creature have advantage.',
     value: {
       mode: 'advantage',
@@ -585,7 +585,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'feat:grappler',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'You have advantage on attack rolls against a creature you are grappling.',
     value: {
@@ -607,7 +607,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'feature:barbarian:danger-sense',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'You have advantage on Dexterity saving throws against effects that you can see, such as traps and spells. To gain this benefit, you can’t be blinded, deafened, or incapacitated.',
     value: {
@@ -633,7 +633,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'feature:barbarian:feral-instinct',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'By 7th level, your instincts are so honed that you have advantage on initiative rolls.',
     value: {
@@ -649,7 +649,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'feature:barbarian:rage',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While raging, you gain the following benefits if you aren’t wearing heavy armor: • You have advantage on Strength checks and Strength saving throws.',
     value: {
@@ -670,7 +670,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'feature:barbarian:rage',
     path: '/mechanics',
-    index: 1,
+    ordinal: 1,
     sourceText:
       'While raging, you gain the following benefits if you aren’t wearing heavy armor: • You have advantage on Strength checks and Strength saving throws.',
     value: {
@@ -691,7 +691,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'feature:barbarian:reckless-attack',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'When you make your first attack on your turn, you can decide to attack recklessly. Doing so gives you advantage on melee weapon attack rolls using Strength during this turn, but attack rolls against you have advantage until your next turn.',
     value: {
@@ -720,7 +720,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'feature:barbarian:reckless-attack',
     path: '/mechanics',
-    index: 1,
+    ordinal: 1,
     sourceText:
       'When you make your first attack on your turn, you can decide to attack recklessly. Doing so gives you advantage on melee weapon attack rolls using Strength during this turn, but attack rolls against you have advantage until your next turn.',
     value: {
@@ -739,7 +739,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'feature:bard:countercharm',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'As an action, you can start a performance that lasts until the end of your next turn. During that time, you and any friendly creatures within 30 feet of you have advantage on saving throws against being frightened or charmed. A creature must be able to hear you to gain this benefit.',
     value: {
@@ -761,7 +761,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'feature:bard:countercharm',
     path: '/mechanics',
-    index: 1,
+    ordinal: 1,
     sourceText:
       'As an action, you can start a performance that lasts until the end of your next turn. During that time, you and any friendly creatures within 30 feet of you have advantage on saving throws against being frightened or charmed. A creature must be able to hear you to gain this benefit.',
     value: {
@@ -785,7 +785,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'feature:circle-of-the-land:lands-stride',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'In addition, you have advantage on saving throws against plants that are magically created or manipulated to impede movement, such those created by the entangle spell.',
     value: {
@@ -807,7 +807,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'feature:hunter:defensive-tactics',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText: 'Opportunity attacks against you are made with disadvantage.',
     value: {
       mode: 'disadvantage',
@@ -826,7 +826,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'feature:hunter:defensive-tactics',
     path: '/mechanics',
-    index: 1,
+    ordinal: 1,
     sourceText: 'You have advantage on saving throws against being frightened.',
     value: {
       mode: 'advantage',
@@ -842,7 +842,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'feature:oath-of-devotion:holy-nimbus',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'In addition, for the duration, you have advantage on saving throws against spells cast by fiends or undead.',
     value: {
@@ -868,7 +868,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'feature:paladin:fighting-style',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'Protection When a creature you can see attacks a target other than you that is within 5 feet of you, you can use your reaction to impose disadvantage on the attack roll. You must be wielding a shield.',
     value: {
@@ -893,7 +893,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'feature:ranger:favored-enemy',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'You have advantage on Wisdom (Survival) checks to track your favored enemies, as well as on Intelligence checks to recall information about them.',
     value: {
@@ -918,7 +918,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'feature:ranger:favored-enemy',
     path: '/mechanics',
-    index: 1,
+    ordinal: 1,
     sourceText:
       'You have advantage on Wisdom (Survival) checks to track your favored enemies, as well as on Intelligence checks to recall information about them.',
     value: {
@@ -941,7 +941,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'feature:ranger:lands-stride',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'In addition, you have advantage on saving throws against plants that are magically created or manipulated to impede movement, such those created by the entangle spell.',
     value: {
@@ -963,7 +963,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'feature:sorcerer:metamagic',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'When you cast a spell that forces a creature to make a saving throw to resist its effects, you can spend 3 sorcery points to give one target of the spell disadvantage on its first saving throw made against the spell.',
     value: {
@@ -987,7 +987,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'feature:thief:supreme-sneak',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'Starting at 9th level, you have advantage on a Dexterity (Stealth) check if you move no more than half your speed on the same turn.',
     value: {
@@ -1015,7 +1015,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'hazard:collapsing-roof',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'A character without thieves’ tools can attempt this check with disadvantage using any edged weapon or edged tool.',
     value: {
@@ -1039,7 +1039,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'hazard:falling-net',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'A character without thieves’ tools can attempt this check with disadvantage using any edged weapon or edged tool.',
     value: {

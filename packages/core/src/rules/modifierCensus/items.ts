@@ -5,7 +5,7 @@ import type { ModifierCensusRow } from './types.js';
  * every advantage/disadvantage roll modifier on magic-item records (curses
  * included). Each row is an explicit decision by the named model from the
  * printed sentence in the record's `description`; `notes` records the old
- * heuristic value a row replaces. Kept sorted by (recordKey, path, index).
+ * heuristic value a row replaces. Kept sorted by (recordKey, path, ordinal).
  *
  * Equipment records carry no `mechanics.effects` modifiers: their advantage and
  * disadvantage prints (antitoxin, crowbar, magnifying glass, ram, lance, the
@@ -16,7 +16,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:belt-of-dwarvenkind',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While wearing this belt, you gain the following benefits: • Your Constitution score increases by 2, to a maximum of 20. • You have advantage on Charisma (Persuasion) checks made to interact with dwarves.',
     value: {
@@ -46,7 +46,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:belt-of-dwarvenkind',
     path: '/mechanics',
-    index: 1,
+    ordinal: 1,
     sourceText:
       'If you aren’t a dwarf, you gain the following additional benefits while wearing the belt: • You have advantage on saving throws against poison, and you have resistance against poison damage.',
     value: {
@@ -73,7 +73,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:berserker-axe',
     path: '/mechanics',
-    index: 3,
+    ordinal: 0,
     sourceText:
       'You also have disadvantage on attack rolls with weapons other than this one, unless no foe is within 60 feet of you that you can see or hear.',
     value: {
@@ -105,7 +105,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:boots-of-elvenkind',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While you wear these boots, your steps make no sound, regardless of the surface you are moving across. You also have advantage on Dexterity (Stealth) checks that rely on moving silently.',
     value: {
@@ -135,7 +135,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:boots-of-speed',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'If you do, the boots double your walking speed, and any creature that makes an opportunity attack against you has disadvantage on the attack roll.',
     value: {
@@ -163,7 +163,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:candle-of-invocation',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While lit, the candle sheds dim light in a 30-foot radius. Any creature within that light whose alignment matches that of the candle makes attack rolls, saving throws, and ability checks with advantage.',
     value: {
@@ -198,7 +198,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:cloak-of-displacement',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While you wear this cloak, it projects an illusion that makes you appear to be standing in a place near your actual location, causing any creature to have disadvantage on attack rolls against you. If you take damage, the property ceases to function until the start of your next turn. This property is suppressed while you are incapacitated, restrained, or otherwise unable to move.',
     value: {
@@ -225,7 +225,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:cloak-of-elvenkind',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While you wear this cloak with its hood up, Wisdom (Perception) checks made to see you have disadvantage, and you have advantage on Dexterity (Stealth) checks made to hide, as the cloak’s color shifts to camouflage you.',
     value: {
@@ -256,7 +256,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:cloak-of-elvenkind',
     path: '/mechanics',
-    index: 1,
+    ordinal: 1,
     sourceText:
       'While you wear this cloak with its hood up, Wisdom (Perception) checks made to see you have disadvantage, and you have advantage on Dexterity (Stealth) checks made to hide, as the cloak’s color shifts to camouflage you.',
     value: {
@@ -286,7 +286,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:cloak-of-the-bat',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While wearing this cloak, you have advantage on Dexterity (Stealth) checks.',
     value: {
@@ -312,7 +312,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:demon-armor',
     path: '/mechanics',
-    index: 3,
+    ordinal: 0,
     sourceText:
       'While wearing the armor, you have disadvantage on attack rolls against demons and on saving throws against their spells and special abilities.',
     value: {
@@ -347,7 +347,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:dragon-scale-mail',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While wearing this armor, you gain a +1 bonus to AC, you have advantage on saving throws against the Frightful Presence and breath weapons of dragons, and you have resistance to one damage type that is determined by the kind of dragon that provided the scales (see the table).',
     value: {
@@ -375,7 +375,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:dragon-scale-mail',
     path: '/mechanics',
-    index: 1,
+    ordinal: 1,
     sourceText:
       'While wearing this armor, you gain a +1 bonus to AC, you have advantage on saving throws against the Frightful Presence and breath weapons of dragons, and you have resistance to one damage type that is determined by the kind of dragon that provided the scales (see the table).',
     value: {
@@ -403,7 +403,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:eyes-of-minute-seeing',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While wearing them, you can see much better than normal out to a range of 1 foot. You have advantage on Intelligence (Investigation) checks that rely on sight while searching an area or studying an object within that range.',
     value: {
@@ -436,7 +436,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:eyes-of-the-eagle',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While wearing them, you have advantage on Wisdom (Perception) checks that rely on sight.',
     value: {
@@ -463,7 +463,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:holy-avenger',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While you hold the drawn sword, it creates an aura in a 10-foot radius around you. You and all creatures friendly to you in the aura have advantage on saving throws against spells and other magical effects. If you have 17 or more levels in the paladin class, the radius of the aura increases to 30 feet.',
     value: {
@@ -492,7 +492,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:holy-avenger',
     path: '/mechanics',
-    index: 3,
+    ordinal: 1,
     sourceText:
       'While you hold the drawn sword, it creates an aura in a 10-foot radius around you. You and all creatures friendly to you in the aura have advantage on saving throws against spells and other magical effects. If you have 17 or more levels in the paladin class, the radius of the aura increases to 30 feet.',
     value: {
@@ -521,7 +521,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:iron-flask',
     path: '/mechanics',
-    index: 1,
+    ordinal: 0,
     sourceText:
       'If the target is native to a plane of existence other than the one you’re on, the target must succeed on a DC 17 Wisdom saving throw or be trapped in the flask. If the target has been trapped by the flask before, it has advantage on the saving throw.',
     value: {
@@ -547,7 +547,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:mantle-of-spell-resistance',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'You have advantage on saving throws against spells while you wear this cloak.',
     value: {
@@ -572,7 +572,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:mirror-of-life-trapping',
     path: '/mechanics',
-    index: 1,
+    ordinal: 0,
     sourceText:
       'Any creature other than you that sees its reflection in the activated mirror while within 30 feet of it must succeed on a DC 15 Charisma saving throw or be trapped, along with anything it is wearing or carrying, in one of the mirror’s twelve extradimensional cells. This saving throw is made with advantage if the creature knows the mirror’s nature, and constructs succeed on the saving throw automatically.',
     value: {
@@ -598,7 +598,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:necklace-of-adaptation',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While wearing this necklace, you can breathe normally in any environment, and you have advantage on saving throws made against harmful gases and vapors (such as cloudkill and stinking cloud effects, inhaled poisons, and the breath weapons of some dragons).',
     value: {
@@ -624,7 +624,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:oathbow',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'When you make a ranged attack roll with this weapon against your sworn enemy, you have advantage on the roll.',
     value: {
@@ -655,7 +655,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:oathbow',
     path: '/mechanics',
-    index: 3,
+    ordinal: 1,
     sourceText:
       'While your sworn enemy lives, you have disadvantage on attack rolls with all other weapons.',
     value: {
@@ -684,7 +684,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:potion-of-climbing',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'When you drink this potion, you gain a climbing speed equal to your walking speed for 1 hour. During this time, you have advantage on Strength (Athletics) checks you make to climb.',
     value: {
@@ -718,7 +718,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:potion-of-climbing',
     path: '/mechanics',
-    index: 2,
+    ordinal: 1,
     sourceText:
       'When you drink this potion, you gain a climbing speed equal to your walking speed for 1 hour. During this time, you have advantage on Strength (Athletics) checks you make to climb.',
     value: {
@@ -753,7 +753,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:ring-of-elemental-command',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While wearing this ring, you have advantage on attack rolls against elementals from the linked plane, and they have disadvantage on attack rolls against you.',
     value: {
@@ -782,7 +782,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:ring-of-elemental-command',
     path: '/mechanics',
-    index: 1,
+    ordinal: 1,
     sourceText:
       'While wearing this ring, you have advantage on attack rolls against elementals from the linked plane, and they have disadvantage on attack rolls against you.',
     value: {
@@ -810,7 +810,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:ring-of-spell-turning',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While wearing this ring, you have advantage on saving throws against any spell that targets only you (not in an area of effect).',
     value: {
@@ -838,7 +838,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:robe-of-eyes',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While you wear the robe, you gain the following benefits: • The robe lets you see in all directions, and you have advantage on Wisdom (Perception) checks that rely on sight.',
     value: {
@@ -865,7 +865,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:robe-of-scintillating-colors',
     path: '/mechanics',
-    index: 1,
+    ordinal: 0,
     sourceText:
       'While you wear it, you can use an action and expend 1 charge to cause the garment to display a shifting pattern of dazzling hues until the end of your next turn. During this time, the robe sheds bright light in a 30-foot radius and dim light for an additional 30 feet. Creatures that can see you have disadvantage on attack rolls against you.',
     value: {
@@ -893,7 +893,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:robe-of-the-archmagi',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'You gain these benefits while wearing the robe: • If you aren’t wearing armor, your base Armor Class is 15 + your Dexterity modifier. • You have advantage on saving throws against spells and other magical effects.',
     value: {
@@ -919,7 +919,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:rod-of-alertness',
     path: '/mechanics',
-    index: 5,
+    ordinal: 0,
     sourceText:
       'Alertness. While holding the rod, you have advantage on Wisdom (Perception) checks and on rolls for initiative.',
     value: {
@@ -948,7 +948,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:rope-of-climbing',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While knotted, the rope shortens to a 50-foot length and grants advantage on checks made to climb it.',
     value: {
@@ -975,7 +975,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:scarab-of-protection',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'It provides two benefits while it is on your person: • You have advantage on saving throws against spells.',
     value: {
@@ -1001,7 +1001,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:spellguard-shield',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While holding this shield, you have advantage on saving throws against spells and other magical effects, and spell attacks have disadvantage against you.',
     value: {
@@ -1027,7 +1027,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:spellguard-shield',
     path: '/mechanics',
-    index: 1,
+    ordinal: 1,
     sourceText:
       'While holding this shield, you have advantage on saving throws against spells and other magical effects, and spell attacks have disadvantage against you.',
     value: {
@@ -1053,7 +1053,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:staff-of-the-magi',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'Spell Absorption. While holding the staff, you have advantage on saving throws against spells.',
     value: {
@@ -1078,7 +1078,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:wand-of-binding',
     path: '/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'Assisted Escape. While holding the wand, you can use your reaction to expend 1 charge and gain advantage on a saving throw you make to avoid being paralyzed or restrained, or you can expend 1 charge and gain advantage on any check you make to escape a grapple.',
     value: {
@@ -1105,7 +1105,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'magic-item:wand-of-binding',
     path: '/mechanics',
-    index: 1,
+    ordinal: 1,
     sourceText:
       'Assisted Escape. While holding the wand, you can use your reaction to expend 1 charge and gain advantage on a saving throw you make to avoid being paralyzed or restrained, or you can expend 1 charge and gain advantage on any check you make to escape a grapple.',
     value: {

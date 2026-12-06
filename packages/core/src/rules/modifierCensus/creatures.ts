@@ -5,17 +5,16 @@ import type { ModifierCensusRow } from './types.js';
  * census contract of eshyra-o5pb.4, schema of eshyra-e36b). One row per typed
  * `rollModifier` effect of a creature trait or action, each decided by
  * claude-sonnet-5-5 from the owning entry's printed text. Sorted by
- * (recordKey, path, index).
+ * (recordKey, path, ordinal).
  *
- * A row's `index` is the position of its entry in the owning
- * `mechanics.effects` array as the importer builds it: a heuristic entry the
- * row replaces keeps its index, an entry the heuristic omitted is appended.
+ * A row's `ordinal` is its 0-based position among the owning object's modifier
+ * rows; the census defines the order the importer emits them in.
  */
 export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:adult-gold-dragon',
     path: '/actions/7/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'Each creature in that area must succeed on a DC 21 Strength saving throw or have disadvantage on Strength-based attack rolls, Strength checks, and Strength saving throws for 1 minute.',
     value: {
@@ -38,7 +37,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:ancient-gold-dragon',
     path: '/actions/7/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'Each creature in that area must succeed on a DC 24 Strength saving throw or have disadvantage on Strength-based attack rolls, Strength checks, and Strength saving throws for 1 minute.',
     value: {
@@ -61,7 +60,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:androsphinx',
     path: '/traits/0/mechanics',
-    index: 1,
+    ordinal: 0,
     sourceText:
       'Wisdom (Insight) checks made to ascertain the sphinx’s intentions or sincerity have disadvantage.',
     value: {
@@ -83,7 +82,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:ankheg',
     path: '/actions/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'Until this grapple ends, the ankheg can bite only the grappled creature and has advantage on attack rolls to do so.',
     value: {
@@ -101,7 +100,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:archmage',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The archmage has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -122,7 +121,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:assassin',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'During its first turn, the assassin has advantage on attack rolls against any creature that hasn’t taken a turn.',
     value: {
@@ -145,7 +144,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:baboon',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The baboon has advantage on an attack roll against a creature if at least one of the baboon’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     value: {
@@ -168,7 +167,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:badger',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The badger has advantage on Wisdom (Perception) checks that rely on smell.',
     value: {
@@ -189,7 +188,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:balor',
     path: '/traits/2/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The balor has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -210,7 +209,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:barbed-devil',
     path: '/traits/2/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The devil has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -231,7 +230,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:bat',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The bat has advantage on Wisdom (Perception) checks that rely on hearing.',
     value: {
@@ -252,7 +251,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:bearded-devil',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The devil has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -273,7 +272,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:black-bear',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The bear has advantage on Wisdom (Perception) checks that rely on smell.',
     value: {
@@ -294,7 +293,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:blink-dog',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The dog has advantage on Wisdom (Perception) checks that rely on hearing or smell.',
     value: {
@@ -315,7 +314,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:blood-hawk',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The hawk has advantage on Wisdom (Perception) checks that rely on sight.',
     value: {
@@ -336,7 +335,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:blood-hawk',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The hawk has advantage on an attack roll against a creature if at least one of the hawk’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     value: {
@@ -359,7 +358,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:bone-devil',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The devil has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -380,7 +379,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:brown-bear',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The bear has advantage on Wisdom (Perception) checks that rely on smell.',
     value: {
@@ -401,7 +400,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:cat',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The cat has advantage on Wisdom (Perception) checks that rely on smell.',
     value: {
@@ -422,7 +421,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:chain-devil',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The devil has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -443,7 +442,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:clay-golem',
     path: '/actions/2/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'Until the end of its next turn, the golem magically gains a +2 bonus to its AC, has advantage on Dexterity saving throws, and can use its slam attack as a bonus action.',
     value: {
@@ -458,7 +457,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:clay-golem',
     path: '/traits/3/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The golem has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -479,7 +478,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:cloaker',
     path: '/actions/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While attached, the cloaker can make this attack only against the target and has advantage on the attack roll.',
     value: {
@@ -497,7 +496,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:cloaker',
     path: '/traits/2/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While in bright light, the cloaker has disadvantage on attack rolls and Wisdom (Perception) checks that rely on sight.',
     value: {
@@ -522,7 +521,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:cloud-giant',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The giant has advantage on Wisdom (Perception) checks that rely on smell.',
     value: {
@@ -543,7 +542,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:cult-fanatic',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The fanatic has advantage on saving throws against being charmed or frightened.',
     value: {
@@ -564,7 +563,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:cultist',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The cultist has advantage on saving throws against being charmed or frightened.',
     value: {
@@ -585,7 +584,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:darkmantle',
     path: '/actions/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While attached to the target, the darkmantle can attack no other creature except the target but has advantage on its attack rolls.',
     value: {
@@ -603,7 +602,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:death-dog',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The dog has advantage on Wisdom (Perception) checks and on saving throws against being blinded, charmed, deafened, frightened, stunned, or knocked unconscious.',
     value: {
@@ -634,7 +633,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:deva',
     path: '/traits/2/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The deva has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -655,7 +654,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:dire-wolf',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The wolf has advantage on Wisdom (Perception) checks that rely on hearing or smell.',
     value: {
@@ -676,7 +675,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:dire-wolf',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The wolf has advantage on an attack roll against a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     value: {
@@ -699,7 +698,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:doppelganger',
     path: '/actions/2/mechanics',
-    index: 1,
+    ordinal: 0,
     sourceText:
       'While reading the target’s mind, the doppelganger has advantage on Wisdom (Insight) and Charisma (Deception, Intimidation, and Persuasion) checks against the target.',
     value: {
@@ -725,7 +724,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:doppelganger',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'In the first round of a combat, the doppelganger has advantage on attack rolls against any creature it has surprised.',
     value: {
@@ -746,7 +745,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:drider',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The drider has advantage on saving throws against being charmed, and magic can’t put the drider to sleep.',
     value: {
@@ -760,7 +759,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:drider',
     path: '/traits/3/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While in sunlight, the drider has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.',
     value: {
@@ -785,7 +784,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:dryad',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The dryad has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -806,7 +805,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:duergar',
     path: '/actions/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While enlarged, the duergar is Large, doubles its damage dice on Strength-based weapon attacks (included in the attacks), and makes Strength checks and Strength saving throws with advantage.',
     value: {
@@ -824,7 +823,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:duergar',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The duergar has advantage on saving throws against poison, spells, and illusions, as well as to resist being charmed or paralyzed.',
     value: {
@@ -851,7 +850,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:duergar',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While in sunlight, the duergar has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.',
     value: {
@@ -876,7 +875,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:eagle',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The eagle has advantage on Wisdom (Perception) checks that rely on sight.',
     value: {
@@ -897,7 +896,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:elf-drow',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The drow has advantage on saving throws against being charmed, and magic can’t put the drow to sleep.',
     value: {
@@ -911,7 +910,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:elf-drow',
     path: '/traits/2/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While in sunlight, the drow has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.',
     value: {
@@ -936,7 +935,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:erinyes',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The erinyes has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -957,7 +956,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:ettin',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The ettin has advantage on Wisdom (Perception) checks and on saving throws against being blinded, charmed, deafened, frightened, stunned, and knocked unconscious.',
     value: {
@@ -988,7 +987,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:flesh-golem',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'If the golem takes fire damage, it has disadvantage on attack rolls and ability checks until the end of its next turn.',
     value: {
@@ -1005,7 +1004,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:flesh-golem',
     path: '/traits/4/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The golem has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -1026,7 +1025,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:gelatinous-cube',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'Other creatures can enter the space, but a creature that does so is subjected to the cube’s Engulf and has disadvantage on the saving throw.',
     value: {
@@ -1045,7 +1044,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:ghast',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The ghast and any ghouls within 30 feet of it have advantage on saving throws against effects that turn undead.',
     value: {
@@ -1066,7 +1065,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:ghast',
     path: '/traits/1/mechanics',
-    index: 1,
+    ordinal: 1,
     sourceText:
       'The ghast and any ghouls within 30 feet of it have advantage on saving throws against effects that turn undead.',
     value: {
@@ -1088,7 +1087,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:giant-badger',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The badger has advantage on Wisdom (Perception) checks that rely on smell.',
     value: {
@@ -1109,7 +1108,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:giant-bat',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The bat has advantage on Wisdom (Perception) checks that rely on hearing.',
     value: {
@@ -1130,7 +1129,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:giant-eagle',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The eagle has advantage on Wisdom (Perception) checks that rely on sight.',
     value: {
@@ -1151,7 +1150,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:giant-goat',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The goat has advantage on Strength and Dexterity saving throws made against effects that would knock it prone.',
     value: {
@@ -1171,7 +1170,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:giant-octopus',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The octopus has advantage on Dexterity (Stealth) checks made while underwater.',
     value: {
@@ -1192,7 +1191,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:giant-owl',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The owl has advantage on Wisdom (Perception) checks that rely on hearing or sight.',
     value: {
@@ -1213,7 +1212,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:giant-rat',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The rat has advantage on Wisdom (Perception) checks that rely on smell.',
     value: {
@@ -1234,7 +1233,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:giant-rat',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The rat has advantage on an attack roll against a creature if at least one of the rat’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     value: {
@@ -1257,7 +1256,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:giant-shark',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The shark has advantage on melee attack rolls against any creature that doesn’t have all its hit points.',
     value: {
@@ -1279,7 +1278,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:giant-vulture',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The vulture has advantage on Wisdom (Perception) checks that rely on sight or smell.',
     value: {
@@ -1300,7 +1299,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:giant-vulture',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The vulture has advantage on an attack roll against a creature if at least one of the vulture’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     value: {
@@ -1323,7 +1322,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:giant-weasel',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The weasel has advantage on Wisdom (Perception) checks that rely on hearing or smell.',
     value: {
@@ -1344,7 +1343,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:glabrezu',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The glabrezu has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -1365,7 +1364,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:gladiator',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The gladiator has advantage on saving throws against being frightened.',
     value: {
@@ -1379,7 +1378,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:gnome-deep-svirfneblin',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The gnome has advantage on Dexterity (Stealth) checks made to hide in rocky terrain.',
     value: {
@@ -1402,7 +1401,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:gnome-deep-svirfneblin',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The gnome has advantage on Intelligence, Wisdom, and Charisma saving throws against magic.',
     value: {
@@ -1424,7 +1423,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:goat',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The goat has advantage on Strength and Dexterity saving throws made against effects that would knock it prone.',
     value: {
@@ -1444,7 +1443,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:gold-dragon-wyrmling',
     path: '/actions/3/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'Each creature in that area must succeed on a DC 13 Strength saving throw or have disadvantage on Strength-based attack rolls, Strength checks, and Strength saving throws for 1 minute.',
     value: {
@@ -1467,7 +1466,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:grick',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The grick has advantage on Dexterity (Stealth) checks made to hide in rocky terrain.',
     value: {
@@ -1490,7 +1489,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:griffon',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The griffon has advantage on Wisdom (Perception) checks that rely on sight.',
     value: {
@@ -1511,7 +1510,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:grimlock',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The grimlock has advantage on Wisdom (Perception) checks that rely on hearing or smell.',
     value: {
@@ -1532,7 +1531,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:grimlock',
     path: '/traits/2/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The grimlock has advantage on Dexterity (Stealth) checks made to hide in rocky terrain.',
     value: {
@@ -1555,7 +1554,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:gynosphinx',
     path: '/traits/0/mechanics',
-    index: 1,
+    ordinal: 0,
     sourceText:
       'Wisdom (Insight) checks made to ascertain the sphinx’s intentions or sincerity have disadvantage.',
     value: {
@@ -1577,7 +1576,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:hawk',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The hawk has advantage on Wisdom (Perception) checks that rely on sight.',
     value: {
@@ -1598,7 +1597,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:hell-hound',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The hound has advantage on Wisdom (Perception) checks that rely on hearing or smell.',
     value: {
@@ -1619,7 +1618,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:hell-hound',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The hound has advantage on an attack roll against a creature if at least one of the hound’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     value: {
@@ -1642,7 +1641,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:hezrou',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The hezrou has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -1663,7 +1662,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:hippogriff',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The hippogriff has advantage on Wisdom (Perception) checks that rely on sight.',
     value: {
@@ -1684,7 +1683,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:horned-devil',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The devil has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -1705,7 +1704,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:hunter-shark',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The shark has advantage on melee attack rolls against any creature that doesn’t have all its hit points.',
     value: {
@@ -1727,7 +1726,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:hydra',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While it has more than one head, the hydra has advantage on saving throws against being blinded, charmed, deafened, frightened, stunned, and knocked unconscious.',
     value: {
@@ -1756,7 +1755,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:hyena',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The hyena has advantage on an attack roll against a creature if at least one of the hyena’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     value: {
@@ -1779,7 +1778,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:ice-devil',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The devil has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -1800,7 +1799,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:imp',
     path: '/traits/2/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The imp has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -1821,7 +1820,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:iron-golem',
     path: '/traits/2/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The golem has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -1842,7 +1841,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:jackal',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The jackal has advantage on Wisdom (Perception) checks that rely on hearing or smell.',
     value: {
@@ -1863,7 +1862,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:jackal',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The jackal has advantage on an attack roll against a creature if at least one of the jackal’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     value: {
@@ -1886,7 +1885,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:killer-whale',
     path: '/traits/2/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The whale has advantage on Wisdom (Perception) checks that rely on hearing.',
     value: {
@@ -1907,7 +1906,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:knight',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The knight has advantage on saving throws against being frightened.',
     value: {
@@ -1921,7 +1920,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:kobold',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While in sunlight, the kobold has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.',
     value: {
@@ -1946,7 +1945,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:kobold',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The kobold has advantage on an attack roll against a creature if at least one of the kobold’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     value: {
@@ -1969,7 +1968,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:lamia',
     path: '/actions/3/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'Until the curse ends, the target has disadvantage on Wisdom saving throws and all ability checks.',
     value: {
@@ -1989,7 +1988,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:lich',
     path: '/traits/3/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The lich has advantage on saving throws against any effect that turns undead.',
     value: {
@@ -2010,7 +2009,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:lion',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The lion has advantage on Wisdom (Perception) checks that rely on smell.',
     value: {
@@ -2031,7 +2030,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:lion',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The lion has advantage on an attack roll against a creature if at least one of the lion’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     value: {
@@ -2054,7 +2053,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:marilith',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The marilith has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -2075,7 +2074,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:mastiff',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The mastiff has advantage on Wisdom (Perception) checks that rely on hearing or smell.',
     value: {
@@ -2096,7 +2095,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:mimic',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText: 'Ability checks made to escape this grapple have disadvantage.',
     value: {
       mode: 'disadvantage',
@@ -2112,7 +2111,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:mimic',
     path: '/traits/3/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The mimic has advantage on attack rolls against any creature grappled by it.',
     value: {
@@ -2132,7 +2131,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:mule',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The mule has advantage on Strength and Dexterity saving throws made against effects that would knock it prone.',
     value: {
@@ -2152,7 +2151,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:mummy-lord',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The mummy lord has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -2173,7 +2172,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:nalfeshnee',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The nalfeshnee has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -2194,7 +2193,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:night-hag',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The hag has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -2215,7 +2214,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:octopus',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The octopus has advantage on Dexterity (Stealth) checks made while underwater.',
     value: {
@@ -2236,7 +2235,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:owl',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The owl has advantage on Wisdom (Perception) checks that rely on hearing or sight.',
     value: {
@@ -2257,7 +2256,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:owlbear',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The owlbear has advantage on Wisdom (Perception) checks that rely on sight or smell.',
     value: {
@@ -2278,7 +2277,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:panther',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The panther has advantage on Wisdom (Perception) checks that rely on smell.',
     value: {
@@ -2299,7 +2298,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:pit-fiend',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The pit fiend has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -2320,7 +2319,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:planetar',
     path: '/traits/3/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The planetar has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -2341,7 +2340,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:polar-bear',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The bear has advantage on Wisdom (Perception) checks that rely on smell.',
     value: {
@@ -2362,7 +2361,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:pseudodragon',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The pseudodragon has advantage on Wisdom (Perception) checks that rely on sight, hearing, or smell.',
     value: {
@@ -2383,7 +2382,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:pseudodragon',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The pseudodragon has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -2404,7 +2403,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:quasit',
     path: '/actions/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The target can repeat the saving throw at the end of each of its turns, with disadvantage if the quasit is within line of sight, ending the effect on itself on a success.',
     value: {
@@ -2425,7 +2424,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:quasit',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The quasit has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -2446,7 +2445,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:quipper',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The quipper has advantage on melee attack rolls against any creature that doesn’t have all its hit points.',
     value: {
@@ -2468,7 +2467,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:rakshasa',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'It has advantage on saving throws against all other spells and magical effects.',
     value: {
@@ -2491,7 +2490,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:rat',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The rat has advantage on Wisdom (Perception) checks that rely on smell.',
     value: {
@@ -2512,7 +2511,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:reef-shark',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The shark has advantage on an attack roll against a creature if at least one of the shark’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     value: {
@@ -2535,7 +2534,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:roc',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The roc has advantage on Wisdom (Perception) checks that rely on sight.',
     value: {
@@ -2556,7 +2555,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:roper',
     path: '/actions/2/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'Until the grapple ends, the target is restrained and has disadvantage on Strength checks and Strength saving throws, and the roper can’t use the same tendril on another target.',
     value: {
@@ -2574,7 +2573,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:saber-toothed-tiger',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The tiger has advantage on Wisdom (Perception) checks that rely on smell.',
     value: {
@@ -2595,7 +2594,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:sahuagin',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The sahuagin has advantage on melee attack rolls against any creature that doesn’t have all its hit points.',
     value: {
@@ -2617,7 +2616,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:satyr',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The satyr has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -2638,7 +2637,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:scout',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The scout has advantage on Wisdom (Perception) checks that rely on hearing or sight.',
     value: {
@@ -2659,7 +2658,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:sea-hag',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'Until the start of its next turn, a creature that averts its eyes has disadvantage on attack rolls against the hag.',
     value: {
@@ -2680,7 +2679,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:sea-hag',
     path: '/traits/1/mechanics',
-    index: 1,
+    ordinal: 1,
     sourceText:
       'A creature can repeat the saving throw at the end of each of its turns, with disadvantage if the hag is within line of sight, ending the effect on itself on a success.',
     value: {
@@ -2701,7 +2700,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:shadow',
     path: '/traits/2/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While in sunlight, the shadow has disadvantage on attack rolls, ability checks, and saving throws.',
     value: {
@@ -2722,7 +2721,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:solar',
     path: '/traits/3/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The solar has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -2743,7 +2742,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:specter',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While in sunlight, the specter has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.',
     value: {
@@ -2768,7 +2767,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:stone-giant',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The giant has advantage on Dexterity (Stealth) checks made to hide in rocky terrain.',
     value: {
@@ -2791,7 +2790,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:stone-golem',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The golem has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -2812,7 +2811,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:swarm-of-bats',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The swarm has advantage on Wisdom (Perception) checks that rely on hearing.',
     value: {
@@ -2833,7 +2832,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:swarm-of-quippers',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The swarm has advantage on melee attack rolls against any creature that doesn’t have all its hit points.',
     value: {
@@ -2855,7 +2854,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:swarm-of-rats',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The swarm has advantage on Wisdom (Perception) checks that rely on smell.',
     value: {
@@ -2876,7 +2875,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:tarrasque',
     path: '/actions/5/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'A creature can repeat the saving throw at the end of each of its turns, with disadvantage if the tarrasque is within line of sight, ending the effect on itself on a success.',
     value: {
@@ -2897,7 +2896,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:tarrasque',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The tarrasque has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -2918,7 +2917,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:thug',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The thug has advantage on an attack roll against a creature if at least one of the thug’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     value: {
@@ -2941,7 +2940,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:tiger',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The tiger has advantage on Wisdom (Perception) checks that rely on smell.',
     value: {
@@ -2962,7 +2961,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:tribal-warrior',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The warrior has advantage on an attack roll against a creature if at least one of the warrior’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     value: {
@@ -2985,7 +2984,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:troll',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The troll has advantage on Wisdom (Perception) checks that rely on smell.',
     value: {
@@ -3006,7 +3005,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:unicorn',
     path: '/traits/2/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The unicorn has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -3027,7 +3026,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:vampire',
     path: '/traits/0/mechanics',
-    index: 2,
+    ordinal: 0,
     sourceText:
       'While in mist form, the vampire can’t take any actions, speak, or manipulate objects. It is weightless, has a flying speed of 20 feet, can hover, and can enter a hostile creature’s space and stop there. In addition, if air can pass through a space, the mist can do so without squeezing, and it can’t pass through water. It has advantage on Strength, Dexterity, and Constitution saving throws, and it is immune to all nonmagical damage, except the damage it takes from sunlight.',
     value: {
@@ -3049,7 +3048,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:vampire',
     path: '/traits/9/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While in sunlight, it has disadvantage on attack rolls and ability checks.',
     value: {
@@ -3066,7 +3065,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:vampire-spawn',
     path: '/traits/6/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While in sunlight, it has disadvantage on attack rolls and ability checks.',
     value: {
@@ -3083,7 +3082,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:vrock',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The vrock has advantage on saving throws against spells and other magical effects.',
     value: {
@@ -3104,7 +3103,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:vulture',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The vulture has advantage on Wisdom (Perception) checks that rely on sight or smell.',
     value: {
@@ -3125,7 +3124,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:vulture',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The vulture has advantage on an attack roll against a creature if at least one of the vulture’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     value: {
@@ -3148,7 +3147,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:weasel',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The weasel has advantage on Wisdom (Perception) checks that rely on hearing or smell.',
     value: {
@@ -3169,7 +3168,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:werebear',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The werebear has advantage on Wisdom (Perception) checks that rely on smell.',
     value: {
@@ -3190,7 +3189,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:wererat',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The wererat has advantage on Wisdom (Perception) checks that rely on smell.',
     value: {
@@ -3211,7 +3210,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:weretiger',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The weretiger has advantage on Wisdom (Perception) checks that rely on hearing or smell.',
     value: {
@@ -3232,7 +3231,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:werewolf',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The werewolf has advantage on Wisdom (Perception) checks that rely on hearing or smell.',
     value: {
@@ -3253,7 +3252,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:wight',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While in sunlight, the wight has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.',
     value: {
@@ -3278,7 +3277,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:winter-wolf',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The wolf has advantage on Wisdom (Perception) checks that rely on hearing or smell.',
     value: {
@@ -3299,7 +3298,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:winter-wolf',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The wolf has advantage on an attack roll against a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     value: {
@@ -3322,7 +3321,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:winter-wolf',
     path: '/traits/2/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The wolf has advantage on Dexterity (Stealth) checks made to hide in snowy terrain.',
     value: {
@@ -3345,7 +3344,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:wolf',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The wolf has advantage on Wisdom (Perception) checks that rely on hearing or smell.',
     value: {
@@ -3366,7 +3365,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:wolf',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The wolf has advantage on attack rolls against a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated.',
     value: {
@@ -3389,7 +3388,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:worg',
     path: '/traits/0/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The worg has advantage on Wisdom (Perception) checks that rely on hearing or smell.',
     value: {
@@ -3410,7 +3409,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:wraith',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'While in sunlight, the wraith has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.',
     value: {
@@ -3435,7 +3434,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:xorn',
     path: '/traits/1/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'The xorn has advantage on Dexterity (Stealth) checks made to hide in rocky terrain.',
     value: {
@@ -3458,7 +3457,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
     recordKey: 'creature:young-gold-dragon',
     path: '/actions/5/mechanics',
-    index: 0,
+    ordinal: 0,
     sourceText:
       'Each creature in that area must succeed on a DC 17 Strength saving throw or have disadvantage on Strength-based attack rolls, Strength checks, and Strength saving throws for 1 minute.',
     value: {

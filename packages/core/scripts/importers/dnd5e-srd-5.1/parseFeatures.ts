@@ -51,6 +51,7 @@
  * emit a record that can't satisfy the schema.
  */
 
+import { reconstructFeatureText } from '../../../src/rules/conditionRelationCensusCheck.js';
 import {
   hasHeadingTiers,
   isCalloutBoxHeading,
@@ -629,15 +630,9 @@ function featureStartAt(
  * after its heading. Returns `description` unchanged when there are no
  * `sections`.
  */
-export function reconstructFeatureText(
-  description: string,
-  sections?: ReadonlyArray<{ readonly name: string; readonly text: string }>,
-): string {
-  if (sections === undefined || sections.length === 0) return description;
-  return [description, ...sections.flatMap((s) => [s.name, s.text])]
-    .join(' ')
-    .trim();
-}
+// Defined in `conditionRelationCensusCheck.ts` so the census checker reads the
+// identical span; re-exported here for the importer's callers.
+export { reconstructFeatureText };
 
 /**
  * Parse class- and subclass-granted features from the narrowed

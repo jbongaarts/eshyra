@@ -11,24 +11,40 @@
  */
 
 import {
-  assertUniqueSorted,
-  censusKeysMissingFrom,
   compareStrings,
-  type MechanicsSite,
-  mechanicsSites,
+  deepFreeze,
+  ownerProse,
+  pointerSegment,
 } from './censusCore.js';
 import {
+  CENSUS_ADJUDICATOR,
+  CENSUS_MODEL_IDS,
   CONDITION_RELATION_CENSUS,
   type ConditionRelationCensusRow,
 } from './conditionRelationCensus.js';
 import {
-  CONDITION_RELATION_VALUES,
-  MECHANICS_CONDITION_NAMES,
+  lexicalConditionNames,
+  relationVocabulary,
 } from './conditionRelations.js';
 import type { RulesRecord } from './types.js';
 
-const CONDITION_NAMES: ReadonlySet<string> = new Set(MECHANICS_CONDITION_NAMES);
-const RELATIONS: ReadonlySet<string> = new Set(CONDITION_RELATION_VALUES);
+// The feature/hazard prose helpers live in `censusCore.ts` (one definition of
+// "the prose a producer read", shared by every census family). Re-exported here
+// because the producers import them from the condition-census checker.
+export {
+  featureOptionTexts,
+  reconstructFeatureText,
+  SPHERE_HAZARD_KEY,
+  SPHERE_VERSION_MARKER,
+  sphereRecordText,
+  stripFeatureOptionText,
+} from './censusCore.js';
+
+// Built once at module load from module-private frozen lists, so no exported
+// alias can change what the importer or audit accepts (eshyra-rv4f.9, S7).
+const CONDITION_NAMES: ReadonlySet<string> = lexicalConditionNames();
+const RELATIONS: ReadonlySet<string> = relationVocabulary();
+const MODEL_IDS: ReadonlySet<string> = new Set(CENSUS_MODEL_IDS);
 const MECHANICS_POINTER_RE = /^(?:\/[^/~]+)*\/mechanics$/;
 
 function censusRowId(
@@ -48,6 +64,8 @@ function censusRowId(
 export function validateConditionRelationCensus(
   rows: readonly ConditionRelationCensusRow[],
 ): void {
+  const seen = new Set<string>();
+  let previous: ConditionRelationCensusRow | undefined;
   for (const row of rows) {
     const id = censusRowId(row.recordKey, row.path, row.condition);
     if (row.recordKey.length === 0) {
@@ -78,52 +96,204 @@ export function validateConditionRelationCensus(
         `condition census row sourceText does not name its condition (${id})`,
       );
     }
+    if (!MODEL_IDS.has(row.decidedBy)) {
+      throw new Error(
+        `condition census row decidedBy ${JSON.stringify(row.decidedBy)} is not a known model id (${id})`,
+      );
+    }
+    if (row.ambiguity !== 'low' && row.ambiguity !== 'high') {
+      throw new Error(
+        `condition census row ambiguity must be "low" or "high" (${id})`,
+      );
+    }
+    if (row.ambiguity === 'high') {
+      if (
+        typeof row.ambiguityBasis !== 'string' ||
+        row.ambiguityBasis.trim() !== row.ambiguityBasis ||
+        row.ambiguityBasis === ''
+      ) {
+        throw new Error(
+          `condition census row with ambiguity "high" needs a non-empty, trimmed ambiguityBasis (${id})`,
+        );
+      }
+      if (row.decidedBy !== CENSUS_ADJUDICATOR) {
+        throw new Error(
+          `condition census row with ambiguity "high" must be adjudicated by ${CENSUS_ADJUDICATOR} (${id})`,
+        );
+      }
+    } else if (row.ambiguityBasis !== undefined) {
+      throw new Error(
+        `condition census row with ambiguity "low" must not carry an ambiguityBasis (${id})`,
+      );
+    }
+    if (seen.has(id)) {
+      throw new Error(`condition census has a duplicate row (${id})`);
+    }
+    seen.add(id);
+    if (
+      previous !== undefined &&
+      (compareStrings(previous.recordKey, row.recordKey) ||
+        compareStrings(previous.path, row.path) ||
+        compareStrings(previous.condition, row.condition)) > 0
+    ) {
+      throw new Error(`condition census is not sorted at (${id})`);
+    }
+    previous = row;
   }
-  assertUniqueSorted(
-    rows,
-    'condition census',
-    (row) => censusRowId(row.recordKey, row.path, row.condition),
-    (a, b) =>
-      compareStrings(a.recordKey, b.recordKey) ||
-      compareStrings(a.path, b.path) ||
-      compareStrings(a.condition, b.condition),
-  );
 }
 
 /** One `mechanics` object that carries a `conditions` array, with its prose. */
-export type ConditionSite = MechanicsSite;
+export interface ConditionSite {
+  /** JSON pointer of the `mechanics` object, relative to `record.data`. */
+  readonly path: string;
+  readonly mechanics: Record<string, unknown>;
+  /**
+   * The prose the owning producer derived `mechanics.conditions` from (see
+   * `ownerProse`), and nothing else.
+   */
+  readonly prose: string;
+  /**
+   * True when a producer witness was supplied but holds no prose for this
+   * site: nothing vouches for what the producer read, so the leaf fails closed.
+   */
+  readonly unwitnessed?: true;
+}
+
+/**
+ * The exact prose each producer read when it derived a `mechanics.conditions`
+ * array, recorded at the moment of derivation and handed to the census
+ * application. The importer validates quotes against this side map, never
+ * against a reconstruction from final data, so later rewriting of the record
+ * (option re-identification, table-span splices, dropped optional fields)
+ * cannot widen or narrow the admitted span (eshyra-rv4f.7, S4). The committed
+ * pack audit has no producer to ask: it validates against prose reconstructed
+ * from the FINAL record (`ownerProse`), which is sound for the shipped pack
+ * (verified over all 398 sites) but is NOT producer-time evidence.
+ */
+function witnessId(recordKey: string, path: string): string {
+  return `${recordKey}\u0000${path}`;
+}
+
+export class ConditionProseWitness {
+  readonly #prose = new Map<string, string>();
+
+  constructor() {
+    Object.freeze(this);
+  }
+
+  /** Record the prose a producer read; a later producer pass supersedes. */
+  record(recordKey: string, path: string, prose: string): void {
+    this.#prose.set(witnessId(recordKey, path), prose);
+  }
+
+  /** Record only when no producer already did (generic pre-transform snapshot). */
+  recordIfAbsent(recordKey: string, path: string, prose: string): void {
+    const id = witnessId(recordKey, path);
+    if (!this.#prose.has(id)) this.#prose.set(id, prose);
+  }
+
+  get(recordKey: string, path: string): string | undefined {
+    return this.#prose.get(witnessId(recordKey, path));
+  }
+}
+
+/**
+ * Snapshot, for every condition site of `records` a producer did not already
+ * witness explicitly, the prose it carries right now. Called on the producers'
+ * raw output, before any later transformation (embedded-table stripping,
+ * linking, projections) rewrites record prose.
+ */
+export function witnessConditionProse(
+  records: readonly RulesRecord[],
+  witness: ConditionProseWitness,
+): void {
+  for (const record of records) {
+    for (const site of conditionSites(record.data, record.kind, record.key)) {
+      witness.recordIfAbsent(record.key, site.path, site.prose);
+    }
+  }
+}
 
 /**
  * Every `mechanics` object under `data` that has a `conditions` array, paired
- * with the producer-owned prose it was derived from (`ownerProse` in
- * `censusCore.ts`). Shared by the importer and the audit.
+ * with the producer-owned prose it was derived from (`ownerProse`). Shared by
+ * the importer and the audit. The importer passes a `witness` and pairs each
+ * site with the prose its producer recorded; the audit passes none and pairs
+ * with prose reconstructed from the final record (`ownerProse`).
  */
 export function conditionSites(
   data: unknown,
   recordKind: string,
+  recordKey = '',
+  witness?: ConditionProseWitness,
 ): readonly ConditionSite[] {
-  return mechanicsSites(data, recordKind, (mechanics) =>
-    Array.isArray(mechanics.conditions),
-  );
+  const sites: ConditionSite[] = [];
+  const visit = (node: unknown, pointer: string): void => {
+    if (typeof node !== 'object' || node === null) return;
+    if (Array.isArray(node)) {
+      for (const [index, item] of node.entries()) {
+        visit(item, `${pointer}/${index}`);
+      }
+      return;
+    }
+    const obj = node as Record<string, unknown>;
+    const mechanics = obj.mechanics;
+    if (
+      typeof mechanics === 'object' &&
+      mechanics !== null &&
+      !Array.isArray(mechanics) &&
+      Array.isArray((mechanics as Record<string, unknown>).conditions)
+    ) {
+      const path = `${pointer}/mechanics`;
+      const mechanicsObject = mechanics as Record<string, unknown>;
+      if (witness === undefined) {
+        sites.push({
+          path,
+          mechanics: mechanicsObject,
+          prose: ownerProse(obj, pointer !== '', recordKind, recordKey),
+        });
+      } else {
+        const witnessed = witness.get(recordKey, path);
+        sites.push(
+          witnessed === undefined
+            ? { path, mechanics: mechanicsObject, prose: '', unwitnessed: true }
+            : { path, mechanics: mechanicsObject, prose: witnessed },
+        );
+      }
+    }
+    for (const [key, value] of Object.entries(obj)) {
+      if (key !== 'mechanics')
+        visit(value, `${pointer}/${pointerSegment(key)}`);
+    }
+  };
+  visit(data, '');
+  return sites;
 }
 
-/** Census rows grouped by record key, then looked up by (path, condition). */
+/**
+ * Census rows grouped by record key, then looked up by (path, condition). The
+ * index keeps deep-frozen private copies of its rows and returns only frozen
+ * data, so no caller can alias or mutate the authority a build and the audit
+ * both consult (eshyra-rv4f.7, S7).
+ */
 export class ConditionCensusIndex {
-  private readonly byRecord = new Map<
+  readonly #byRecord = new Map<
     string,
     Map<string, ConditionRelationCensusRow>
   >();
 
   constructor(rows: readonly ConditionRelationCensusRow[]) {
     validateConditionRelationCensus(rows);
-    for (const row of rows) {
-      let bucket = this.byRecord.get(row.recordKey);
+    for (const source of rows) {
+      const row = deepFreeze(structuredClone(source));
+      let bucket = this.#byRecord.get(row.recordKey);
       if (bucket === undefined) {
         bucket = new Map();
-        this.byRecord.set(row.recordKey, bucket);
+        this.#byRecord.set(row.recordKey, bucket);
       }
       bucket.set(`${row.path}\u0000${row.condition}`, row);
     }
+    Object.freeze(this);
   }
 
   row(
@@ -131,24 +301,25 @@ export class ConditionCensusIndex {
     path: string,
     condition: string,
   ): ConditionRelationCensusRow | undefined {
-    return this.byRecord.get(recordKey)?.get(`${path}\u0000${condition}`);
+    return this.#byRecord.get(recordKey)?.get(`${path}\u0000${condition}`);
   }
 
   rowsFor(recordKey: string): readonly ConditionRelationCensusRow[] {
-    return [...(this.byRecord.get(recordKey)?.values() ?? [])];
+    return Object.freeze([...(this.#byRecord.get(recordKey)?.values() ?? [])]);
   }
 
   recordKeys(): readonly string[] {
-    return [...this.byRecord.keys()];
+    return Object.freeze([...this.#byRecord.keys()]);
   }
 }
 
-let defaultIndex: ConditionCensusIndex | undefined;
+// Private deep-frozen rows, captured at module load: the genuine import and
+// audit resolve against this index, never a later read of an exported alias.
+const DEFAULT_INDEX = new ConditionCensusIndex(CONDITION_RELATION_CENSUS);
 
-/** The index over the committed census (validated once, on first use). */
+/** The index over the committed census (validated once, at module load). */
 export function conditionCensusIndex(): ConditionCensusIndex {
-  defaultIndex ??= new ConditionCensusIndex(CONDITION_RELATION_CENSUS);
-  return defaultIndex;
+  return DEFAULT_INDEX;
 }
 
 export type ConditionCensusProblemCode =
@@ -156,7 +327,8 @@ export type ConditionCensusProblemCode =
   | 'relation-mismatch'
   | 'quote-not-verbatim'
   | 'row-without-leaf'
-  | 'duplicate-leaf';
+  | 'duplicate-leaf'
+  | 'prose-not-witnessed';
 
 export interface ConditionCensusProblem {
   readonly code: ConditionCensusProblemCode;
@@ -176,11 +348,19 @@ export interface ConditionCensusProblem {
 export function checkRecordAgainstCensus(
   record: RulesRecord,
   index: ConditionCensusIndex,
-  options: { readonly requireEveryRowEmitted?: boolean } = {},
+  options: {
+    readonly requireEveryRowEmitted?: boolean;
+    readonly proseWitness?: ConditionProseWitness;
+  } = {},
 ): readonly ConditionCensusProblem[] {
   const problems: ConditionCensusProblem[] = [];
   const emitted = new Set<string>();
-  for (const site of conditionSites(record.data, record.kind)) {
+  for (const site of conditionSites(
+    record.data,
+    record.kind,
+    record.key,
+    options.proseWitness,
+  )) {
     for (const entry of site.mechanics.conditions as unknown[]) {
       if (typeof entry !== 'object' || entry === null) continue;
       const { condition, relation } = entry as Record<string, unknown>;
@@ -214,7 +394,14 @@ export function checkRecordAgainstCensus(
           detail: `${site.path}.conditions has ${condition} relation ${JSON.stringify(relation)} but the census row says "${row.relation}"`,
         });
       }
-      if (!site.prose.includes(row.sourceText)) {
+      if (site.unwitnessed === true) {
+        problems.push({
+          code: 'prose-not-witnessed',
+          path: site.path,
+          condition,
+          detail: `${site.path}.conditions ${condition} has no producer-recorded prose to validate the census quote against`,
+        });
+      } else if (!site.prose.includes(row.sourceText)) {
         problems.push({
           code: 'quote-not-verbatim',
           path: site.path,
@@ -248,7 +435,8 @@ export function censusRecordsMissingFrom(
   records: readonly Pick<RulesRecord, 'key'>[],
   index: ConditionCensusIndex,
 ): readonly string[] {
-  return censusKeysMissingFrom(records, index.recordKeys());
+  const present = new Set(records.map((record) => record.key));
+  return index.recordKeys().filter((key) => !present.has(key));
 }
 
 export interface ApplyConditionCensusOptions {
@@ -259,6 +447,12 @@ export interface ApplyConditionCensusOptions {
    * row and a verbatim quote) are enforced, not row coverage.
    */
   readonly requireCompleteCensus?: boolean;
+  /**
+   * The prose each producer actually read (see `ConditionProseWitness`). When
+   * given, quotes are validated against it and a site with no witnessed prose
+   * fails closed; when absent the prose is reconstructed from the record.
+   */
+  readonly proseWitness?: ConditionProseWitness;
 }
 
 /**
@@ -281,13 +475,13 @@ export function applyConditionRelationCensus(
   const out: RulesRecord[] = [];
   const problems: string[] = [];
   for (const record of records) {
-    const sites = conditionSites(record.data, record.kind);
+    const sites = conditionSites(record.data, record.kind, record.key);
     if (sites.length === 0 && index.rowsFor(record.key).length === 0) {
       out.push(record);
       continue;
     }
     const data = structuredClone(record.data);
-    for (const site of conditionSites(data, record.kind)) {
+    for (const site of conditionSites(data, record.kind, record.key)) {
       for (const entry of site.mechanics.conditions as unknown[]) {
         if (typeof entry !== 'object' || entry === null) continue;
         const leaf = entry as Record<string, unknown>;
@@ -299,6 +493,9 @@ export function applyConditionRelationCensus(
     const next: RulesRecord = { ...record, data };
     for (const problem of checkRecordAgainstCensus(next, index, {
       requireEveryRowEmitted: options.requireCompleteCensus === true,
+      ...(options.proseWitness === undefined
+        ? {}
+        : { proseWitness: options.proseWitness }),
     })) {
       problems.push(`${record.key}: ${problem.detail}`);
     }
@@ -316,3 +513,19 @@ export function applyConditionRelationCensus(
   }
   return out;
 }
+
+// Every class, prototype, static and function this module exports is
+// deep-frozen, so no genuine build or audit can be redirected by replacing a
+// method through an exported alias or `Object.getPrototypeOf(instance)`: the
+// witness's get/record/recordIfAbsent, the index methods, and every helper
+// (eshyra-rv4f.9 S7, eshyra-rv4f.11 S7). New exports must be added here; the
+// export-walk test in conditionCensusImmutability.test.ts fails otherwise.
+deepFreeze(ConditionProseWitness);
+deepFreeze(ConditionCensusIndex);
+deepFreeze(validateConditionRelationCensus);
+deepFreeze(witnessConditionProse);
+deepFreeze(conditionSites);
+deepFreeze(conditionCensusIndex);
+deepFreeze(checkRecordAgainstCensus);
+deepFreeze(censusRecordsMissingFrom);
+deepFreeze(applyConditionRelationCensus);

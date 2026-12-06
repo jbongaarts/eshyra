@@ -5,7 +5,7 @@ import type { ModifierCensusRow } from './types.js';
  * Reviewed modifier-census rows for the spells emitter group (eshyra-vwcl.2).
  * Every row is an explicit decision by the model named in `decidedBy`, read
  * from the printed sentence of the owning spell (`description` plus
- * `higherLevels`). Kept sorted by (recordKey, path, index).
+ * `higherLevels`). Kept sorted by (recordKey, path, ordinal).
  *
  * Conventions used by this table, where the schema has no dedicated field:
  * - A spell-wide effect ("for the duration", "until the spell ends") carries
@@ -21,7 +21,7 @@ const DECIDER = 'claude-sonnet-5-5';
 
 function row(
   recordKey: string,
-  index: number,
+  ordinal: number,
   sourceText: string,
   value: RollModifierValue,
   ambiguity: 'low' | 'high',
@@ -30,7 +30,7 @@ function row(
   return {
     recordKey,
     path: '/mechanics',
-    index,
+    ordinal,
     sourceText,
     value,
     decidedBy: DECIDER,
@@ -458,7 +458,7 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   ),
   row(
     'spell:enhance-ability',
-    1,
+    0,
     'Choose one of the following effects; the target gains that effect until the spell ends. Bear’s Endurance. The target has advantage on Constitution checks.',
     {
       mode: 'advantage',
@@ -478,7 +478,7 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   ),
   row(
     'spell:enhance-ability',
-    2,
+    1,
     'Choose one of the following effects; the target gains that effect until the spell ends. Bear’s Endurance. The target has advantage on Constitution checks. It also gains 2d6 temporary hit points, which are lost when the spell ends. Bull’s Strength. The target has advantage on Strength checks, and his or her carrying capacity doubles.',
     {
       mode: 'advantage',
@@ -498,7 +498,7 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   ),
   row(
     'spell:enhance-ability',
-    3,
+    2,
     'Choose one of the following effects; the target gains that effect until the spell ends. Bear’s Endurance. The target has advantage on Constitution checks. It also gains 2d6 temporary hit points, which are lost when the spell ends. Bull’s Strength. The target has advantage on Strength checks, and his or her carrying capacity doubles. Cat’s Grace. The target has advantage on Dexterity checks.',
     {
       mode: 'advantage',
@@ -517,7 +517,7 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   ),
   row(
     'spell:enhance-ability',
-    4,
+    3,
     'Choose one of the following effects; the target gains that effect until the spell ends. Bear’s Endurance. The target has advantage on Constitution checks. It also gains 2d6 temporary hit points, which are lost when the spell ends. Bull’s Strength. The target has advantage on Strength checks, and his or her carrying capacity doubles. Cat’s Grace. The target has advantage on Dexterity checks. It also doesn’t take damage from falling 20 feet or less if it isn’t incapacitated. Eagle’s Splendor. The target has advantage on Charisma checks.',
     {
       mode: 'advantage',
@@ -536,7 +536,7 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   ),
   row(
     'spell:enhance-ability',
-    5,
+    4,
     'Choose one of the following effects; the target gains that effect until the spell ends. Bear’s Endurance. The target has advantage on Constitution checks. It also gains 2d6 temporary hit points, which are lost when the spell ends. Bull’s Strength. The target has advantage on Strength checks, and his or her carrying capacity doubles. Cat’s Grace. The target has advantage on Dexterity checks. It also doesn’t take damage from falling 20 feet or less if it isn’t incapacitated. Eagle’s Splendor. The target has advantage on Charisma checks. Fox’s Cunning. The target has advantage on Intelligence checks.',
     {
       mode: 'advantage',
@@ -555,7 +555,7 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   ),
   row(
     'spell:enhance-ability',
-    6,
+    5,
     'Choose one of the following effects; the target gains that effect until the spell ends. Bear’s Endurance. The target has advantage on Constitution checks. It also gains 2d6 temporary hit points, which are lost when the spell ends. Bull’s Strength. The target has advantage on Strength checks, and his or her carrying capacity doubles. Cat’s Grace. The target has advantage on Dexterity checks. It also doesn’t take damage from falling 20 feet or less if it isn’t incapacitated. Eagle’s Splendor. The target has advantage on Charisma checks. Fox’s Cunning. The target has advantage on Intelligence checks. Owl’s Wisdom. The target has advantage on Wisdom checks.',
     {
       mode: 'advantage',
@@ -656,7 +656,7 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   ),
   row(
     'spell:eyebite',
-    1,
+    0,
     'Sickened. The target has disadvantage on attack rolls and ability checks. At the end of each of its turns, it can make another Wisdom saving throw. If it succeeds, the effect ends.',
     {
       mode: 'disadvantage',
@@ -757,7 +757,7 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   ),
   row(
     'spell:haste',
-    2,
+    0,
     'Until the spell ends, the target’s speed is doubled, it gains a +2 bonus to AC, it has advantage on Dexterity saving throws, and it gains an additional action on each of its turns.',
     {
       mode: 'advantage',
@@ -812,7 +812,7 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   ),
   row(
     'spell:hideous-laughter',
-    1,
+    0,
     'The target has advantage on the saving throw if it’s triggered by damage.',
     {
       mode: 'advantage',
@@ -855,7 +855,7 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   ),
   row(
     'spell:hunters-mark',
-    1,
+    0,
     'Until the spell ends, you deal an extra 1d6 damage to the target whenever you hit it with a weapon attack, and you have advantage on any Wisdom (Perception) or Wisdom (Survival) check you make to find it.',
     {
       mode: 'advantage',
@@ -1028,7 +1028,7 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   ),
   row(
     'spell:protection-from-poison',
-    1,
+    0,
     'For the duration, the target has advantage on saving throws against being poisoned, and it has resistance to poison damage.',
     {
       mode: 'advantage',
@@ -1043,7 +1043,7 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   ),
   row(
     'spell:resurrection',
-    1,
+    0,
     'Casting this spell to restore life to a creature that has been dead for one year or longer taxes you greatly. Until you finish a long rest, you can’t cast spells again, and you have disadvantage on all attack rolls, ability checks, and saving throws.',
     {
       mode: 'disadvantage',
@@ -1102,7 +1102,7 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   ),
   row(
     'spell:sunbeam',
-    1,
+    0,
     'Undead and oozes have disadvantage on this saving throw.',
     {
       mode: 'disadvantage',
@@ -1118,7 +1118,7 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   ),
   row(
     'spell:sunburst',
-    1,
+    0,
     'Undead and oozes have disadvantage on this saving throw.',
     {
       mode: 'disadvantage',

@@ -3,13 +3,43 @@
  * eshyra-o5pb). A census holds an explicit per-row decision about what printed
  * prose means; this module holds only the mechanical parts that every census
  * family shares and that decide nothing about meaning:
+ * - `deepFreeze`: every census module's exports are deep-frozen at module load
+ *   so nothing an importing project can reach is writable (eshyra-rv4f.11, S7);
  * - the owning-prose binding (`ownerProse`): a quote is checked against the
  *   field the producer actually read, never a prose-looking sibling;
  * - the recursive walk that pairs each owning `mechanics` object with that
- *   prose (`mechanicsSites`);
+ *   prose (`mechanicsSites`, `mechanicsOwnerAt`);
  * - canonical-order and uniqueness validation helpers;
  * - the reverse-membership check (`censusKeysMissingFrom`).
  */
+
+/**
+ * Recursively freeze `value`: plain objects, arrays, functions (so a class and
+ * its statics), and every own `prototype`. Reads own property descriptors only
+ * (never invokes a getter), tracks visited objects so cycles such as
+ * `Class.prototype.constructor` terminate, and does NOT short-circuit on an
+ * already-frozen object, so a frozen parent can never hide an unfrozen child.
+ * Built-in prototypes are not reachable through own keys and are left alone.
+ */
+export function deepFreeze<T>(value: T, seen = new WeakSet<object>()): T {
+  if (
+    (typeof value !== 'object' && typeof value !== 'function') ||
+    value === null ||
+    seen.has(value)
+  ) {
+    return value;
+  }
+  seen.add(value);
+  for (const key of Reflect.ownKeys(value)) {
+    const descriptor = Object.getOwnPropertyDescriptor(value, key);
+    if (descriptor === undefined) continue;
+    deepFreeze(descriptor.value, seen);
+    deepFreeze(descriptor.get, seen);
+    deepFreeze(descriptor.set, seen);
+  }
+  Object.freeze(value);
+  return value;
+}
 
 /** JSON-pointer segment escaping (RFC 6901). */
 export function pointerSegment(key: string): string {
@@ -21,16 +51,143 @@ export function compareStrings(a: string, b: string): number {
 }
 
 /**
- * The prose a producer in `mechanicsProjections.ts` reads to build the
- * `mechanics` object it owns, bound by the owner's field:
- * - a spell's own `mechanics` (`deriveSpellMechanics`): `description` plus
- *   `higherLevels`;
- * - any other record's own `mechanics` (action / feature / feat / hazard):
- *   `description`;
- * - a nested entry's `mechanics` (`deriveCreatureEntryMechanics`, ancestry and
- *   background traits): that entry's `text`.
+ * The full printed body of a feature: `description` plus every subsection's
+ * name and text, joined by single spaces (eshyra-o9bd.19.2.2.4 design decision
+ * D4). The feature producer derives `mechanics` from this span, never from
+ * `description` alone, so the census checker reads the identical text. Lives
+ * here, beside the checker, so producer and checker share one definition and
+ * cannot drift; `parseFeatures.ts` re-exports it.
+ */
+export function reconstructFeatureText(
+  description: string,
+  sections?: ReadonlyArray<{ readonly name: string; readonly text: string }>,
+): string {
+  if (sections === undefined || sections.length === 0) return description;
+  return [description, ...sections.flatMap((s) => [s.name, s.text])]
+    .join(' ')
+    .trim();
+}
+
+/**
+ * The option texts of a feature's `choices` that are printed inside
+ * `description` (the same filter `scopeOptionFeatureMechanics` uses).
+ */
+export function featureOptionTexts(
+  description: string,
+  choices: unknown,
+): readonly string[] {
+  if (!Array.isArray(choices)) return [];
+  const texts: string[] = [];
+  for (const choice of choices) {
+    if (typeof choice !== 'object' || choice === null) continue;
+    const options = (choice as Record<string, unknown>).options;
+    if (!Array.isArray(options)) continue;
+    for (const option of options) {
+      if (typeof option !== 'object' || option === null) continue;
+      const text = (option as Record<string, unknown>).text;
+      if (typeof text === 'string' && description.includes(text)) {
+        texts.push(text);
+      }
+    }
+  }
+  return texts;
+}
+
+/**
+ * A feature's own non-option prose: `description` with each option's verbatim
+ * text removed. This is what `scopeOptionFeatureMechanics` re-derives the
+ * parent's saves/conditions/effects/spellGrants from, shared with the checker.
+ */
+export function stripFeatureOptionText(
+  description: string,
+  optionTexts: readonly string[],
+): string {
+  let body = description;
+  for (const text of optionTexts) body = body.replace(text, ' ');
+  return body;
+}
+
+/** The Sphere of Annihilation trap and the marker that ends its record text. */
+export const SPHERE_HAZARD_KEY = 'hazard:sphere-of-annihilation';
+export const SPHERE_VERSION_MARKER = 'Some versions of the trap include';
+
+/**
+ * The Sphere trap's record-level text: the description before the optional
+ * version span. The hazard producer derives the root `mechanics` from exactly
+ * this slice. Undefined when the marker is absent.
+ */
+export function sphereRecordText(description: string): string | undefined {
+  const at = description.indexOf(SPHERE_VERSION_MARKER);
+  return at < 0 ? undefined : description.slice(0, at).trim();
+}
+
+/**
+ * The prose the producer of a record's own root `mechanics` read to build its
+ * `conditions`, derived from the same shared functions the producers call:
+ * - spell (`deriveSpellMechanics`): `description` plus `higherLevels`;
+ * - feature (`buildFeatureData`): `reconstructFeatureText(description,
+ *   sections)`, or, once `scopeOptionFeatureMechanics` re-derived the parent,
+ *   `description` with the option texts stripped;
+ * - the Sphere trap (hazard producer): the pre-version description slice;
+ * - any other record (action / feat / hazard / ...): `description`.
+ */
+function rootProse(
+  owner: Record<string, unknown>,
+  recordKind: string,
+  recordKey: string,
+): string {
+  const str = (value: unknown): string | undefined =>
+    typeof value === 'string' ? value : undefined;
+  const description = str(owner.description) ?? '';
+  if (recordKind === 'spell') {
+    const higherLevels = str(owner.higherLevels);
+    return higherLevels === undefined
+      ? description
+      : `${description} ${higherLevels}`;
+  }
+  if (recordKind === 'feature') {
+    const optionTexts = featureOptionTexts(description, owner.choices);
+    if (optionTexts.length > 0 && owner.sections === undefined) {
+      return stripFeatureOptionText(description, optionTexts);
+    }
+    const sections = Array.isArray(owner.sections)
+      ? (owner.sections as ReadonlyArray<{ name: string; text: string }>)
+      : undefined;
+    return reconstructFeatureText(description, sections);
+  }
+  if (
+    recordKind === 'hazard' &&
+    recordKey === SPHERE_HAZARD_KEY &&
+    Array.isArray(owner.versions)
+  ) {
+    return sphereRecordText(description) ?? description;
+  }
+  return description;
+}
+
+/**
+ * A nested entry's `mechanics` (`deriveCreatureEntryMechanics`, ancestry and
+ * background traits, hazard variants): that entry's `text`.
  */
 export function ownerProse(
+  owner: Record<string, unknown>,
+  nested: boolean,
+  recordKind: string,
+  recordKey: string,
+): string {
+  if (nested) return typeof owner.text === 'string' ? owner.text : '';
+  return rootProse(owner, recordKind, recordKey);
+}
+
+/**
+ * The prose a record CARRIES for the `mechanics` object it owns, with no
+ * producer-specific narrowing: a nested entry's `text`; a spell's `description`
+ * plus `higherLevels`; a feature's full body (`description` plus every
+ * subsection); any other record's `description`. A census with no producer to
+ * witness (the modifier census, applied to final records) quotes this, so its
+ * rows are matched against the text the pack actually ships.
+ */
+export function carriedProse(
   owner: Record<string, unknown>,
   nested: boolean,
   recordKind: string,
@@ -39,12 +196,28 @@ export function ownerProse(
     typeof value === 'string' ? value : undefined;
   if (nested) return str(owner.text) ?? '';
   const description = str(owner.description) ?? '';
-  if (recordKind !== 'spell') return description;
-  const higherLevels = str(owner.higherLevels);
-  return higherLevels === undefined
-    ? description
-    : `${description} ${higherLevels}`;
+  if (recordKind === 'spell') {
+    const higherLevels = str(owner.higherLevels);
+    return higherLevels === undefined
+      ? description
+      : `${description} ${higherLevels}`;
+  }
+  if (recordKind === 'feature') {
+    const sections = Array.isArray(owner.sections)
+      ? (owner.sections as ReadonlyArray<{ name: string; text: string }>)
+      : undefined;
+    return reconstructFeatureText(description, sections);
+  }
+  return description;
 }
+
+/** Binds an owning object to the prose a census quotes. */
+export type ProseOf = (
+  owner: Record<string, unknown>,
+  nested: boolean,
+  recordKind: string,
+  recordKey: string,
+) => string;
 
 /** One `mechanics` object selected by a census family, with its owning prose. */
 export interface MechanicsSite {
@@ -63,6 +236,8 @@ export function mechanicsSites(
   data: unknown,
   recordKind: string,
   select: (mechanics: Record<string, unknown>) => boolean,
+  recordKey = '',
+  proseOf: ProseOf = ownerProse,
 ): readonly MechanicsSite[] {
   const sites: MechanicsSite[] = [];
   const visit = (node: unknown, pointer: string): void => {
@@ -84,7 +259,7 @@ export function mechanicsSites(
       sites.push({
         path: `${pointer}/mechanics`,
         mechanics: mechanics as Record<string, unknown>,
-        prose: ownerProse(obj, pointer !== '', recordKind),
+        prose: proseOf(obj, pointer !== '', recordKind, recordKey),
       });
     }
     for (const [key, value] of Object.entries(obj)) {
@@ -152,6 +327,8 @@ export function mechanicsOwnerAt(
   data: unknown,
   recordKind: string,
   pointer: string,
+  recordKey = '',
+  proseOf: ProseOf = ownerProse,
 ): MechanicsOwner | undefined {
   if (!pointer.endsWith('/mechanics')) return undefined;
   const ownerPointer = pointer.slice(0, -'/mechanics'.length);
@@ -180,6 +357,24 @@ export function mechanicsOwnerAt(
       !Array.isArray(mechanics)
         ? (mechanics as Record<string, unknown>)
         : undefined,
-    prose: ownerProse(owner, ownerPointer !== '', recordKind),
+    prose: proseOf(owner, ownerPointer !== '', recordKind, recordKey),
   };
 }
+
+// Every function this module exports is deep-frozen so no genuine build or
+// audit can be redirected by replacing a helper through an exported alias.
+// New exports must be added here; the export-walk test in
+// conditionCensusImmutability.test.ts fails otherwise.
+deepFreeze(deepFreeze);
+deepFreeze(reconstructFeatureText);
+deepFreeze(featureOptionTexts);
+deepFreeze(stripFeatureOptionText);
+deepFreeze(sphereRecordText);
+deepFreeze(ownerProse);
+deepFreeze(carriedProse);
+deepFreeze(pointerSegment);
+deepFreeze(compareStrings);
+deepFreeze(mechanicsSites);
+deepFreeze(assertUniqueSorted);
+deepFreeze(censusKeysMissingFrom);
+deepFreeze(mechanicsOwnerAt);

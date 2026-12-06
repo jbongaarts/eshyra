@@ -1575,7 +1575,11 @@ function checkCreatureStatlineFidelity(record: RulesRecord): SrdAuditFinding[] {
  * (Branding Smite's "can't become invisible" is the census row `prevents`).
  *
  * Prose pairing is `conditionSites`: `description` (+ `higherLevels` for
- * spells) on the record data, `text` on nested creature entries.
+ * spells) on the record data, `text` on nested creature entries. Scope: this
+ * audit sees only FINAL-record prose, reconstructed from the shipped data, so
+ * it cannot see what a producer read before later rewrites. The importer
+ * validates against producer-recorded prose (`ConditionProseWitness`); this
+ * audit is sound for the shipped pack given that importer check (eshyra-rv4f.9).
  */
 function checkConditionRelationSafety(
   record: RulesRecord,
@@ -1620,7 +1624,11 @@ export interface SrdStructureAuditOptions {
   readonly modifierCensus?: ModifierCensusIndex;
   /** Full-pack bijection for the modifier census (default as for the condition census). */
   readonly requireCompleteModifierCensus?: boolean;
-  /** Demand a modifier-census row for every roll-modifier entry (off until eshyra-vwcl). */
+  /**
+   * Demand a modifier-census row for every roll-modifier entry. Defaults to
+   * `requireCompleteModifierCensus`: on for the committed census, off for the
+   * partial-pack fixtures that opt out of the full-pack bijection.
+   */
   readonly requireEveryModifierCovered?: boolean;
   /** Census to audit against; defaults to the committed census. */
   readonly conditionRelationCensus?: ConditionCensusIndex;
@@ -1665,7 +1673,7 @@ export function auditSrdStructure(
         record,
         modifierCensus,
         requireCompleteModifiers,
-        options.requireEveryModifierCovered === true,
+        options.requireEveryModifierCovered ?? requireCompleteModifiers,
       ),
     );
   }

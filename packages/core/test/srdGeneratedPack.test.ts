@@ -783,7 +783,7 @@ const EXPECTED_PARTIAL_FIELDS: ReadonlyArray<{
   // eshyra-o9bd.19.3.1.1 (O5): four option-bearing features no longer carry
   // parent mechanics derived from one option's prose (defensive-tactics,
   // hunters-prey, superior-hunters-defense, warlock pact-boon).
-  { kind: 'feature', field: 'mechanics', missingCount: 54, totalInKind: 179 },
+  { kind: 'feature', field: 'mechanics', missingCount: 51, totalInKind: 179 },
   // eshyra-o9bd.19.2.1.3.1: the end-of-chapter option-list section a feature
   // body points to, kept apart from `description` as one verbatim span. Only
   // feature:warlock:eldritch-invocations has one in SRD 5.1 (Cleric's Destroy
@@ -1632,21 +1632,20 @@ describe('D&D 5e SRD 5.1 committed pack', () => {
         duration: 'rest-of-turn',
         ruleRef: 'rule:opportunity-attacks',
       });
+      // Help's two advantage grants are census rows, bound to their choice option.
       expect(actionEffects('action:help')).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
-            kind: 'abilityCheckModifier',
-            subject: 'helped-creature',
+            kind: 'rollModifier',
             mode: 'advantage',
-            timing: 'next-ability-check-before-start-of-your-next-turn',
+            rolls: [{ category: 'abilityCheck' }],
+            binding: { choiceOptionId: 'aid-task' },
           }),
           expect.objectContaining({
-            kind: 'attackRollModifier',
-            subject: 'helped-friendly-creature',
+            kind: 'rollModifier',
             mode: 'advantage',
-            appliesTo: 'first-attack-roll-against-target',
-            targetConstraint: 'target-creature-within-5-feet-of-you',
-            choice: { groupId: 'help:use', optionId: 'aid-attack' },
+            rolls: [{ category: 'attack' }],
+            binding: { choiceOptionId: 'aid-attack' },
           }),
         ]),
       );
@@ -1730,19 +1729,25 @@ describe('D&D 5e SRD 5.1 committed pack', () => {
             requiredSense: 'sight',
           },
           {
-            kind: 'attackRollModifier',
-            subject: 'conditioned',
+            kind: 'rollModifier',
             mode: 'disadvantage',
+            holder: 'self',
+            rolls: [{ category: 'attack' }],
+          },
+          {
+            kind: 'rollModifier',
+            mode: 'advantage',
+            holder: 'attackers-against-holder',
+            rolls: [{ category: 'attack' }],
           },
         ]),
       );
       expect(conditionMechanics('condition:restrained').effects).toContainEqual(
         {
-          kind: 'savingThrowModifier',
-          subject: 'conditioned',
+          kind: 'rollModifier',
           mode: 'disadvantage',
-          roll: 'saving-throw',
-          abilities: ['dexterity'],
+          holder: 'self',
+          rolls: [{ category: 'savingThrow', ability: ['dexterity'] }],
         },
       );
       expect(

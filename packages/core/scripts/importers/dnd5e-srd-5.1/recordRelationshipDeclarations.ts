@@ -1067,19 +1067,9 @@ export const DND5E_RECORD_RELATIONSHIP_DECLARATIONS: readonly RecordRelationship
       'data.mechanics.stateMachine.transitions[].condition',
     ),
     prosePrecondition(
-      'action',
-      '/mechanics/effects/*/condition',
-      'data.mechanics.effects[].condition',
-    ),
-    prosePrecondition(
       'ancestry',
       '/traits/*/mechanics/effects/*/condition',
       'data.traits[].mechanics.effects[].condition',
-    ),
-    prosePrecondition(
-      'creature',
-      '/actions/*/mechanics/effects/*/condition',
-      'data.actions[].mechanics.effects[].condition',
     ),
     prosePrecondition(
       'creature',

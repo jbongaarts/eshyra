@@ -577,23 +577,8 @@ describe('deriveActionMechanics standard action semantics (eshyra-o9bd.18.7.2)',
     ]);
   });
 
-  it('Dodge keeps attack disadvantage, Dexterity-save advantage, and loss conditions typed', () => {
+  it('Dodge keeps only its loss conditions typed; its advantage/disadvantage grants are census rows', () => {
     expect(deriveActionMechanics(action('Dodge')).effects).toEqual([
-      {
-        kind: 'attackRollModifier',
-        subject: 'against-actor',
-        mode: 'disadvantage',
-        condition: 'you-can-see-the-attacker',
-        duration: 'until-start-of-your-next-turn',
-      },
-      {
-        kind: 'savingThrowModifier',
-        subject: 'actor',
-        mode: 'advantage',
-        roll: 'saving-throw',
-        abilities: ['dexterity'],
-        duration: 'until-start-of-your-next-turn',
-      },
       {
         kind: 'benefitEndsWhen',
         conditions: ['you-are-incapacitated', 'your-speed-is-0'],
@@ -601,28 +586,8 @@ describe('deriveActionMechanics standard action semantics (eshyra-o9bd.18.7.2)',
     ]);
   });
 
-  it('Help models its two uses as mutually exclusive alternatives', () => {
-    // SRD 5.1 p. 93: the attack aid is introduced with "Alternatively", and
-    // only "the first attack roll" gains advantage.
-    expect(deriveActionMechanics(action('Help')).effects).toEqual([
-      {
-        kind: 'abilityCheckModifier',
-        subject: 'helped-creature',
-        mode: 'advantage',
-        timing: 'next-ability-check-before-start-of-your-next-turn',
-        constraint: 'check-must-perform-the-task-you-helped-with',
-        choice: { groupId: 'help:use', optionId: 'aid-task' },
-      },
-      {
-        kind: 'attackRollModifier',
-        subject: 'helped-friendly-creature',
-        mode: 'advantage',
-        timing: 'before-your-next-turn',
-        appliesTo: 'first-attack-roll-against-target',
-        targetConstraint: 'target-creature-within-5-feet-of-you',
-        choice: { groupId: 'help:use', optionId: 'aid-attack' },
-      },
-    ]);
+  it('Help derives no typed effects from prose: both advantage grants are census rows', () => {
+    expect(deriveActionMechanics(action('Help')).effects).toBeUndefined();
   });
 
   it('Hide links the Dexterity Stealth check to hiding and unseen-attacker rules', () => {
@@ -1119,33 +1084,34 @@ describe('creature entry effect projections (eshyra-o9bd.18.7.3)', () => {
     ).toBeUndefined();
   });
 
-  it('models Magic Resistance as an advantage saving-throw modifier', () => {
-    const mechanics = deriveCreatureEntryMechanics(
-      'Magic Resistance',
-      'The hag has advantage on saving throws against spells and other magical effects.',
-    );
-    expect(mechanics.effects).toEqual([
-      {
-        kind: 'savingThrowModifier',
-        mode: 'advantage',
-        against: 'spells and other magical effects',
-      },
-    ]);
-  });
-
-  it('models Gnome Cunning with the printed ability list', () => {
-    const mechanics = deriveCreatureEntryMechanics(
-      'Gnome Cunning',
-      'The gnome has advantage on Intelligence, Wisdom, and Charisma saving throws against magic.',
-    );
-    expect(mechanics.effects).toEqual([
-      {
-        kind: 'savingThrowModifier',
-        mode: 'advantage',
-        abilities: ['intelligence', 'wisdom', 'charisma'],
-        against: 'magic',
-      },
-    ]);
+  it('derives no roll modifier from creature entry prose (Magic Resistance, Gnome Cunning, Keen Hearing and Smell, Sunlight Sensitivity, Blood Frenzy): the census is the sole source', () => {
+    for (const [name, text] of [
+      [
+        'Magic Resistance',
+        'The hag has advantage on saving throws against spells and other magical effects.',
+      ],
+      [
+        'Gnome Cunning',
+        'The gnome has advantage on Intelligence, Wisdom, and Charisma saving throws against magic.',
+      ],
+      [
+        'Keen Hearing and Smell',
+        'The wolf has advantage on Wisdom (Perception) checks that rely on hearing or smell.',
+      ],
+      [
+        'Sunlight Sensitivity',
+        'While in sunlight, the drow has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.',
+      ],
+      [
+        'Blood Frenzy',
+        'The shark has advantage on melee attack rolls against any creature that doesn’t have all its hit points.',
+      ],
+    ] as const) {
+      expect(
+        deriveCreatureEntryMechanics(name, text).effects,
+        name,
+      ).toBeUndefined();
+    }
   });
 
   it('skips a pure "against being <condition>" clause (owned by condition relations)', () => {
@@ -1156,59 +1122,6 @@ describe('creature entry effect projections (eshyra-o9bd.18.7.3)', () => {
     expect(mechanics.effects).toBeUndefined();
     // The relation (`advantage`) is a reviewed census row, not a projection.
     expect(mechanics.conditions).toEqual([{ condition: 'frightened' }]);
-  });
-
-  it('models Keen Hearing and Smell as an ability-check modifier with senses', () => {
-    const mechanics = deriveCreatureEntryMechanics(
-      'Keen Hearing and Smell',
-      'The wolf has advantage on Wisdom (Perception) checks that rely on hearing or smell.',
-    );
-    expect(mechanics.effects).toEqual([
-      {
-        kind: 'abilityCheckModifier',
-        mode: 'advantage',
-        ability: 'wisdom',
-        skill: 'perception',
-        reliesOn: ['hearing', 'smell'],
-      },
-    ]);
-  });
-
-  it('models Sunlight Sensitivity with the shared While-condition on both modifiers', () => {
-    const mechanics = deriveCreatureEntryMechanics(
-      'Sunlight Sensitivity',
-      'While in sunlight, the drow has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight.',
-    );
-    expect(mechanics.effects).toEqual([
-      {
-        kind: 'attackRollModifier',
-        mode: 'disadvantage',
-        condition: 'While in sunlight',
-      },
-      {
-        kind: 'abilityCheckModifier',
-        mode: 'disadvantage',
-        ability: 'wisdom',
-        skill: 'perception',
-        reliesOn: ['sight'],
-        condition: 'While in sunlight',
-      },
-    ]);
-  });
-
-  it('models Blood Frenzy as a melee attack-roll modifier with its constraint', () => {
-    const mechanics = deriveCreatureEntryMechanics(
-      'Blood Frenzy',
-      'The shark has advantage on melee attack rolls against any creature that doesn’t have all its hit points.',
-    );
-    expect(mechanics.effects).toEqual([
-      {
-        kind: 'attackRollModifier',
-        mode: 'advantage',
-        attackType: 'melee',
-        constraint: 'against any creature that doesn’t have all its hit points',
-      },
-    ]);
   });
 
   it('models Legendary Resistance with the per-day usage from the name', () => {
@@ -2043,24 +1956,18 @@ describe('spell effect projections (eshyra-o9bd.18.7.4)', () => {
     ).toEqual([{ kind: 'acMinimum', value: 16 }]);
   });
 
-  it('resolves rollModifier subjects to the NEAREST candidate before the verb (Dominate Monster)', () => {
+  it('derives no rollModifier from spell prose (Dominate Monster): the census is the sole source', () => {
     const mechanics = deriveSpellMechanics(
       baseSpell({
         description:
           'The target must succeed on a Wisdom saving throw or be charmed by you. If you or creatures that are friendly to you are fighting it, it has advantage on the saving throw.',
       }),
     );
-    const modifiers = (mechanics.effects as Array<{ kind: string }>).filter(
-      (effect) => effect.kind === 'rollModifier',
-    );
-    expect(modifiers).toEqual([
-      {
-        kind: 'rollModifier',
-        subject: 'target',
-        mode: 'advantage',
-        scope: 'the saving throw',
-      },
-    ]);
+    expect(
+      ((mechanics.effects as Array<{ kind: string }> | undefined) ?? []).filter(
+        (effect) => effect.kind === 'rollModifier',
+      ),
+    ).toEqual([]);
   });
 
   it('projects Bless roll dice, Pass Without Trace check bonus, and Magic Weapon attack/damage bonus', () => {
@@ -2198,49 +2105,23 @@ describe('feature runtime-effect projections (eshyra-o9bd.18.7.5)', () => {
     ]);
   });
 
-  it('projects Rage: resource reset, ability check/save advantage with condition, and the unconscious early-end as exclusion', () => {
+  it('projects Rage: resource reset and the unconscious early-end; its advantage grants are census rows', () => {
     const mechanics = derive(
       'While raging, you gain the following benefits if you aren’t wearing heavy armor: You have advantage on Strength checks and Strength saving throws. Your rage lasts for 1 minute. It ends early if you are knocked unconscious. Once you have raged the maximum number of times, you must finish a long rest before you can rage again.',
     );
     expect(mechanics.resources).toEqual([{ reset: 'long-rest' }]);
     // The relation (`exclusion`; Rage's early end) is a reviewed census row.
     expect(mechanics.conditions).toEqual([{ condition: 'unconscious' }]);
-    expect(mechanics.effects).toEqual([
-      {
-        kind: 'abilityCheckModifier',
-        mode: 'advantage',
-        ability: 'strength',
-        condition: 'While raging',
-      },
-      {
-        kind: 'savingThrowModifier',
-        mode: 'advantage',
-        abilities: ['strength'],
-        condition: 'While raging',
-      },
-    ]);
+    // The advantage grants are census rows, not projections.
+    expect(mechanics.effects).toBeUndefined();
   });
 
-  it('projects Reckless Attack: melee advantage plus attackers-against-you advantage', () => {
+  it('derives no typed effects from Reckless Attack prose: its advantage grants are census rows', () => {
     const mechanics = derive(
       'When you make your first attack on your turn, you can decide to attack recklessly. Doing so gives you advantage on melee weapon attack rolls using Strength during this turn, but attack rolls against you have advantage until your next turn.',
     );
-    // Exact objects: the actor-side constraint must NOT absorb the
-    // coordinated ", but attack rolls against you …" continuation, which is
-    // its own effect.
-    expect(mechanics.effects).toEqual([
-      {
-        kind: 'attackRollModifier',
-        mode: 'advantage',
-        attackType: 'melee',
-        constraint: 'using Strength during this turn',
-      },
-      {
-        kind: 'attackRollModifier',
-        subject: 'attackers-against-you',
-        mode: 'advantage',
-      },
-    ]);
+    // Both advantage grants (actor-side and attackers-against-you) are census rows.
+    expect(mechanics.effects).toBeUndefined();
   });
 
   it('projects Martial Arts: shared eligibility, progression-backed die, and the bonus-action prerequisite', () => {

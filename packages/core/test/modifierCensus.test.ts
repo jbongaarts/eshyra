@@ -5,7 +5,11 @@ import {
   loadRulesPackFromDirectory,
 } from '../src/internal.js';
 import { validateRollModifierValue } from '../src/rules/kindSchemas.js';
+import { CREATURE_MODIFIER_CENSUS } from '../src/rules/modifierCensus/creatures.js';
+import { FEATURE_MODIFIER_CENSUS } from '../src/rules/modifierCensus/features.js';
 import { MODIFIER_CENSUS } from '../src/rules/modifierCensus/index.js';
+import { ITEM_MODIFIER_CENSUS } from '../src/rules/modifierCensus/items.js';
+import { SPELL_MODIFIER_CENSUS } from '../src/rules/modifierCensus/spells.js';
 import type { ModifierCensusRow } from '../src/rules/modifierCensus/types.js';
 import {
   applyModifierCensus,
@@ -14,6 +18,7 @@ import {
   modifierEffectOf,
   validateModifierCensus,
 } from '../src/rules/modifierCensusCheck.js';
+import { rollModifierQuotes } from '../src/rules/rollModifierShape.js';
 import type { RulesPack, RulesRecord } from '../src/rules/types.js';
 
 const PACK_DIR = join(
@@ -37,7 +42,7 @@ const value = (over: Record<string, unknown> = {}) =>
 const row = (over: Partial<ModifierCensusRow> = {}): ModifierCensusRow => ({
   recordKey: 'creature:test',
   path: '/traits/0/mechanics',
-  index: 0,
+  ordinal: 0,
   sourceText: SOURCE,
   value: value(),
   decidedBy: 'claude-sonnet-5-5',
@@ -200,7 +205,9 @@ describe('modifier census table validation', () => {
     expect(() => validateModifierCensus([row({ path: '/traits/0' })])).toThrow(
       /ending in \/mechanics/,
     );
-    expect(() => validateModifierCensus([row({ index: -1 })])).toThrow(/index/);
+    expect(() => validateModifierCensus([row({ ordinal: -1 })])).toThrow(
+      /ordinal/,
+    );
     expect(() => validateModifierCensus([row({ sourceText: ' x ' })])).toThrow(
       /trimmed/,
     );
@@ -213,13 +220,16 @@ describe('modifier census table validation', () => {
     validateModifierCensus([row({ ambiguity: 'high', basis: 'two readings' })]);
     expect(() => validateModifierCensus([row(), row()])).toThrow(/duplicate/);
     expect(() =>
-      validateModifierCensus([row({ index: 1 }), row({ index: 0 })]),
+      validateModifierCensus([row({ ordinal: 1 }), row({ ordinal: 0 })]),
     ).toThrow(/not sorted/);
+    expect(() => validateModifierCensus([row({ ordinal: 1 })])).toThrow(
+      /ordinals must run 0\.\.n-1/,
+    );
   });
 });
 
-describe('applyModifierCensus: inert and fail-closed importer stage', () => {
-  it('returns the very same records while the census is empty', () => {
+describe('applyModifierCensus: census-defined, fail-closed importer stage', () => {
+  it('returns the very same records for an empty census when nothing is demanded', () => {
     const records = [
       creature([{ kind: 'attackRollModifier', mode: 'advantage' }]),
     ];
@@ -229,18 +239,53 @@ describe('applyModifierCensus: inert and fail-closed importer stage', () => {
     expect(out[0]).toBe(records[0]);
   });
 
-  it('emits the typed effect from a row, replacing or appending', () => {
+  it('drops emitter-written modifier entries and emits the rows in ordinal order, keeping other effects', () => {
     const legacy = { kind: 'attackRollModifier', mode: 'advantage' };
-    const replaced = applyModifierCensus([creature([legacy])], [row()]);
+    const other = { kind: 'damageResistance', types: ['fire'] };
+    const applied = applyModifierCensus(
+      [creature([legacy, other])],
+      [
+        row(),
+        row({
+          ordinal: 1,
+          value: value({ mode: 'disadvantage', target: undefined }),
+          sourceText: SOURCE,
+        }),
+      ],
+    );
     expect(
-      ((replaced[0] as RulesRecord).data as { traits: unknown[] }).traits,
+      ((applied[0] as RulesRecord).data as { traits: unknown[] }).traits,
     ).toEqual([
       expect.objectContaining({
-        mechanics: { effects: [modifierEffectOf(row())] },
+        mechanics: {
+          effects: [
+            other,
+            modifierEffectOf(row()),
+            modifierEffectOf(
+              row({
+                ordinal: 1,
+                value: value({ mode: 'disadvantage', target: undefined }),
+              }),
+            ),
+          ],
+        },
       }),
     ]);
-    const appended = applyModifierCensus([creature()], [row()]);
-    expect(JSON.stringify(appended[0]?.data)).toContain('"rollModifier"');
+    expect(JSON.stringify(applied[0]?.data)).not.toContain(
+      'attackRollModifier',
+    );
+  });
+
+  it('does not treat a numeric bonus as a modifier entry', () => {
+    const bonus = {
+      kind: 'rollModifier',
+      amount: 1,
+      appliesTo: 'saving throws',
+    };
+    const out = applyModifierCensus([creature([bonus])], [], {
+      requireEveryModifierCovered: true,
+    });
+    expect(JSON.stringify(out[0]?.data)).toContain('"amount":1');
   });
 
   it('keeps the magic-item id on the emitted effect', () => {
@@ -249,14 +294,12 @@ describe('applyModifierCensus: inert and fail-closed importer stage', () => {
     expect(effect.kind).toBe('rollModifier');
   });
 
-  it('fails closed on an absent owner, unquoted source, gap, or missing record', () => {
+  it('fails closed on an absent owner, unquoted source, or missing record', () => {
     expect(() =>
       applyModifierCensus(
         [creature()],
         [row({ path: '/traits/5/mechanics' })],
-        {
-          requireCompleteCensus: true,
-        },
+        { requireCompleteCensus: true },
       ),
     ).toThrow(/owning object the record does not have/);
     // Reduced fixture imports skip rows whose owner is absent.
@@ -270,11 +313,23 @@ describe('applyModifierCensus: inert and fail-closed importer stage', () => {
             value: value({ target: undefined, window: undefined }),
           }),
         ],
+        { requireCompleteCensus: true },
       ),
     ).toThrow(/not a verbatim substring of the owning prose/);
-    expect(() =>
-      applyModifierCensus([creature()], [row({ index: 2 })]),
-    ).toThrow(/leaves a gap/);
+    // A reduced fixture that lacks the printed sentence skips the row.
+    expect(
+      JSON.stringify(
+        applyModifierCensus(
+          [creature()],
+          [
+            row({
+              sourceText: 'Not printed anywhere.',
+              value: value({ target: undefined, window: undefined }),
+            }),
+          ],
+        )[0]?.data,
+      ),
+    ).not.toContain('rollModifier');
     expect(() =>
       applyModifierCensus([], [row()], { requireCompleteCensus: true }),
     ).toThrow(/record was not emitted/);
@@ -316,7 +371,9 @@ describe('modifier census audit parity', () => {
     const traits = (reworded.data as { traits: { text: string }[] }).traits;
     traits[0] = { text: 'Other.' };
     expect(
-      checkRecordAgainstModifierCensus(reworded, index).map((p) => p.code),
+      checkRecordAgainstModifierCensus(reworded, index, {
+        requireCompleteCensus: true,
+      }).map((p) => p.code),
     ).toContain('quote-not-verbatim');
   });
 
@@ -337,10 +394,46 @@ describe('modifier census audit parity', () => {
     ).toHaveLength(1);
   });
 
-  it('finds nothing on the committed pack while the committed census is empty', () => {
+  it('finds nothing on the committed pack against the committed census, with full coverage', () => {
     const pack = loadRulesPackFromDirectory(PACK_DIR);
     expect(
       auditSrdStructure(pack).filter((f) => f.category === 'modifier-census'),
     ).toEqual([]);
+  });
+});
+
+describe('committed modifier census invariants', () => {
+  it('is non-empty and every row is decided, quoted verbatim and explained when high', () => {
+    expect(MODIFIER_CENSUS.length).toBeGreaterThan(0);
+    for (const census of [
+      CREATURE_MODIFIER_CENSUS,
+      SPELL_MODIFIER_CENSUS,
+      ITEM_MODIFIER_CENSUS,
+      FEATURE_MODIFIER_CENSUS,
+    ]) {
+      expect(census.length).toBeGreaterThan(0);
+    }
+    for (const r of MODIFIER_CENSUS) {
+      const id = `${r.recordKey} ${r.path} ${r.ordinal}`;
+      expect(r.decidedBy.trim(), id).not.toBe('');
+      for (const { quote } of rollModifierQuotes(r.value)) {
+        expect(r.sourceText, id).toContain(quote);
+      }
+      if (r.ambiguity === 'high') {
+        expect((r.basis ?? '').trim(), id).not.toBe('');
+      }
+    }
+  });
+
+  it('every row quotes prose that the committed pack carries', () => {
+    const pack = loadRulesPackFromDirectory(PACK_DIR);
+    const index = new ModifierCensusIndex(MODIFIER_CENSUS);
+    const problems = pack.records.flatMap((record) =>
+      checkRecordAgainstModifierCensus(record, index, {
+        requireCompleteCensus: true,
+        requireEveryModifierCovered: true,
+      }),
+    );
+    expect(problems).toEqual([]);
   });
 });

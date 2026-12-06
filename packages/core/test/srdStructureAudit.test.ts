@@ -1564,7 +1564,14 @@ describe('condition relation safety (eshyra-rv4f census contract; eshyra-o9bd.18
       relation: ConditionRelation;
       sourceText: string;
     }[],
-  ) => new ConditionCensusIndex(rows);
+  ) =>
+    new ConditionCensusIndex(
+      rows.map((r) => ({
+        ...r,
+        decidedBy: 'gpt-6.2-sol' as const,
+        ambiguity: 'low' as const,
+      })),
+    );
 
   const branding = census([
     {

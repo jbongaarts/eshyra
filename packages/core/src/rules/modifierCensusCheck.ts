@@ -7,13 +7,17 @@
  *
  * Nothing here decides what a sentence means. The census holds that decision;
  * this module only proves, mechanically, that the pack and the census agree
- * and that every row still quotes the printed source. While the tables are
- * empty every entry point is inert: no record is touched and no finding arises.
+ * and that every row still quotes the printed source. The census is the sole
+ * source of `rollModifier` entries: no heuristic emits them, and the importer
+ * applies it to the FINAL record prose, so quotes are matched against the text
+ * the pack carries. Every export of this module is deep-frozen at load.
  */
 
 import {
   assertUniqueSorted,
+  carriedProse,
   censusKeysMissingFrom,
+  deepFreeze,
   mechanicsOwnerAt,
   mechanicsSites,
 } from './censusCore.js';
@@ -31,19 +35,6 @@ import {
 import type { RulesRecord } from './types.js';
 
 const MECHANICS_POINTER_RE = /^(?:\/[^/~]+)*\/mechanics$/;
-
-/**
- * Effect kinds that carry a roll modifier today (the four retired modifier
- * kinds plus `rollModifier`). `requireEveryModifierCovered` demands a census
- * row for each such entry.
- */
-export const MODIFIER_EFFECT_KINDS: ReadonlySet<string> = new Set([
-  'attackRollModifier',
-  'abilityCheckModifier',
-  'savingThrowModifier',
-  'advantage',
-  'rollModifier',
-]);
 
 /**
  * Every quote field of `value` must be a verbatim substring of the row's
@@ -92,9 +83,9 @@ export function validateModifierCensus(
         `modifier census row path must be a pointer ending in /mechanics (${id})`,
       );
     }
-    if (!Number.isInteger(row.index) || row.index < 0) {
+    if (!Number.isInteger(row.ordinal) || row.ordinal < 0) {
       throw new Error(
-        `modifier census row index must be a non-negative integer (${id})`,
+        `modifier census row ordinal must be a non-negative integer (${id})`,
       );
     }
     if (row.sourceText.trim() !== row.sourceText || row.sourceText === '') {
@@ -130,51 +121,94 @@ export function validateModifierCensus(
     modifierCensusRowId,
     compareModifierCensusRows,
   );
+  // The census defines emission order, so each owner's ordinals must be a
+  // gapless 0..n-1 run: a gap would mean a row was lost or never decided.
+  let owner: string | undefined;
+  let expected = 0;
+  for (const row of rows) {
+    const key = `${row.recordKey}\u0000${row.path}`;
+    if (key !== owner) {
+      owner = key;
+      expected = 0;
+    }
+    if (row.ordinal !== expected) {
+      throw new Error(
+        `modifier census ordinals must run 0..n-1 per owning object (${modifierCensusRowId(row)} expected ordinal ${expected})`,
+      );
+    }
+    expected += 1;
+  }
 }
 
-/** Census rows grouped by record key, then looked up by (path, index). */
+/**
+ * Census rows grouped by record key, then by owning `mechanics` pointer, in
+ * ordinal order. The index keeps deep-frozen private copies of its rows and
+ * returns only frozen data, so no caller can alias or mutate the authority a
+ * build and the audit both consult.
+ */
 export class ModifierCensusIndex {
-  private readonly byRecord = new Map<string, Map<string, ModifierCensusRow>>();
+  readonly #byRecord = new Map<
+    string,
+    Map<string, readonly ModifierCensusRow[]>
+  >();
 
   constructor(rows: readonly ModifierCensusRow[]) {
     validateModifierCensus(rows);
-    for (const row of rows) {
-      let bucket = this.byRecord.get(row.recordKey);
-      if (bucket === undefined) {
-        bucket = new Map();
-        this.byRecord.set(row.recordKey, bucket);
+    const grouped = new Map<string, Map<string, ModifierCensusRow[]>>();
+    for (const source of rows) {
+      const row = deepFreeze(structuredClone(source));
+      let paths = grouped.get(row.recordKey);
+      if (paths === undefined) {
+        paths = new Map();
+        grouped.set(row.recordKey, paths);
       }
-      bucket.set(`${row.path}\u0000${row.index}`, row);
+      const list = paths.get(row.path) ?? [];
+      list.push(row);
+      paths.set(row.path, list);
     }
+    for (const [recordKey, paths] of grouped) {
+      this.#byRecord.set(
+        recordKey,
+        new Map([...paths].map(([path, list]) => [path, Object.freeze(list)])),
+      );
+    }
+    Object.freeze(this);
   }
 
-  row(
-    recordKey: string,
-    path: string,
-    index: number,
-  ): ModifierCensusRow | undefined {
-    return this.byRecord.get(recordKey)?.get(`${path}\u0000${index}`);
+  /** The rows of one owning object, in ordinal order. */
+  rowsAt(recordKey: string, path: string): readonly ModifierCensusRow[] {
+    return this.#byRecord.get(recordKey)?.get(path) ?? EMPTY_ROWS;
+  }
+
+  /** The owning `mechanics` pointers a record has rows for. */
+  pathsFor(recordKey: string): readonly string[] {
+    return Object.freeze([...(this.#byRecord.get(recordKey)?.keys() ?? [])]);
   }
 
   rowsFor(recordKey: string): readonly ModifierCensusRow[] {
-    return [...(this.byRecord.get(recordKey)?.values() ?? [])];
+    return Object.freeze(
+      [...(this.#byRecord.get(recordKey)?.values() ?? [])].flat(),
+    );
   }
 
   recordKeys(): readonly string[] {
-    return [...this.byRecord.keys()];
+    return Object.freeze([...this.#byRecord.keys()]);
   }
 
   get isEmpty(): boolean {
-    return this.byRecord.size === 0;
+    return this.#byRecord.size === 0;
   }
 }
 
-let defaultIndex: ModifierCensusIndex | undefined;
+const EMPTY_ROWS: readonly ModifierCensusRow[] = Object.freeze([]);
 
-/** The index over the committed census (validated once, on first use). */
+// Validated and frozen once at module load: the genuine import and audit
+// resolve against this index, never a later read of an exported alias.
+const DEFAULT_INDEX = new ModifierCensusIndex(MODIFIER_CENSUS);
+
+/** The index over the committed census. */
 export function modifierCensusIndex(): ModifierCensusIndex {
-  defaultIndex ??= new ModifierCensusIndex(MODIFIER_CENSUS);
-  return defaultIndex;
+  return DEFAULT_INDEX;
 }
 
 export type ModifierCensusProblemCode =
@@ -186,7 +220,7 @@ export type ModifierCensusProblemCode =
 export interface ModifierCensusProblem {
   readonly code: ModifierCensusProblemCode;
   readonly path: string;
-  readonly index: number;
+  readonly ordinal: number;
   readonly detail: string;
 }
 
@@ -198,9 +232,9 @@ export interface ModifierCensusCheckOptions {
    */
   readonly requireCompleteCensus?: boolean;
   /**
-   * Demand a census row for every emitted roll-modifier entry
-   * (`MODIFIER_EFFECT_KINDS`). Off while heuristics still emit entries the
-   * census has no row for; the row-pass bead (eshyra-vwcl) turns it on.
+   * Demand a census row for every emitted advantage/disadvantage
+   * modifier entry, including entries under owners the census has
+   * no rows for. On for every full import and the committed pack.
    */
   readonly requireEveryModifierCovered?: boolean;
 }
@@ -218,12 +252,56 @@ function canonicalJson(value: unknown): string {
 }
 
 /**
- * Compare one record's `mechanics.effects` entries with its census rows. A
- * row whose owning object is absent, whose sourceText is not verbatim in the
- * owning prose, or whose entry is not exactly the row's typed effect is a
- * problem; with `requireEveryModifierCovered`, so is a modifier entry with no
- * row. The same function judges a committed pack (audit) and an importer
- * build (after the rows were applied).
+ * Whether an `effects` entry is an advantage/disadvantage roll modifier, the
+ * only thing the census decides: the retired `advantage` kind, or any entry
+ * whose `mode` is advantage or disadvantage (`rollModifier`, and the retired
+ * `attackRollModifier`, `abilityCheckModifier`, `savingThrowModifier`,
+ * `rollPenaltyDice` and `checkBonus` that curated emitters still write).
+ * Numeric bonuses (a `+1` to saving throws, an oil's attack bonus) are not
+ * census material: they carry no such `mode`.
+ */
+function isModifierEffect(effect: unknown): boolean {
+  if (typeof effect !== 'object' || effect === null) return false;
+  const { kind, mode } = effect as Record<string, unknown>;
+  return (
+    kind === 'advantage' || mode === 'advantage' || mode === 'disadvantage'
+  );
+}
+
+/**
+ * The modifier entries of one `effects` array, in array order. The census
+ * defines their order, so the n-th modifier entry is the n-th row's effect:
+ * identity is the ordinal, never a position the array happened to have.
+ */
+function modifierEntries(effects: unknown): readonly unknown[] {
+  return Array.isArray(effects) ? effects.filter(isModifierEffect) : [];
+}
+
+/**
+ * The rows that apply to one owning object. A complete import or audit applies
+ * every row (a quote the prose lost is then a problem). A reduced fixture
+ * carries partial prose under real record keys, so there a row whose quote the
+ * fixture prose does not hold is skipped, as the condition census skips rows
+ * for leaves a fixture never emits.
+ */
+function applicableRows(
+  rows: readonly ModifierCensusRow[],
+  prose: string,
+  complete: boolean | undefined,
+): readonly ModifierCensusRow[] {
+  return complete === true
+    ? rows
+    : rows.filter((row) => prose.includes(row.sourceText));
+}
+
+/**
+ * Compare one record's modifier entries with its census rows. For each owning
+ * object the modifier entries of `mechanics.effects` must be exactly the rows'
+ * typed effects in ordinal order; a row whose owning object is absent or whose
+ * sourceText is not verbatim in the owning prose is a problem; with
+ * `requireEveryModifierCovered`, so is any modifier entry no row accounts for.
+ * The same function judges a committed pack (audit) and an importer build
+ * (after the rows were applied).
  */
 export function checkRecordAgainstModifierCensus(
   record: RulesRecord,
@@ -231,61 +309,84 @@ export function checkRecordAgainstModifierCensus(
   options: ModifierCensusCheckOptions = {},
 ): readonly ModifierCensusProblem[] {
   const problems: ModifierCensusProblem[] = [];
-  for (const row of index.rowsFor(record.key)) {
-    const where = `${row.path}.effects[${row.index}]`;
-    const resolved = mechanicsOwnerAt(record.data, record.kind, row.path);
+  const covered = new Set<string>();
+  for (const path of index.pathsFor(record.key)) {
+    const allRows = index.rowsAt(record.key, path);
+    covered.add(path);
+    const resolved = mechanicsOwnerAt(
+      record.data,
+      record.kind,
+      path,
+      record.key,
+      carriedProse,
+    );
     if (resolved === undefined) {
       if (options.requireCompleteCensus === true) {
         problems.push({
           code: 'owner-absent',
-          path: row.path,
-          index: row.index,
-          detail: `modifier census row ${where} names an owning object the record does not have`,
+          path,
+          ordinal: 0,
+          detail: `modifier census rows at ${path} name an owning object the record does not have`,
         });
       }
       continue;
     }
-    if (!resolved.prose.includes(row.sourceText)) {
-      problems.push({
-        code: 'quote-not-verbatim',
-        path: row.path,
-        index: row.index,
-        detail: `${where} census sourceText is not a verbatim substring of the owning prose: ${JSON.stringify(row.sourceText)}`,
-      });
+    const entries = modifierEntries(resolved.mechanics?.effects);
+    const rows = applicableRows(
+      allRows,
+      resolved.prose,
+      options.requireCompleteCensus,
+    );
+    for (const [position, row] of rows.entries()) {
+      const where = `${path} modifier ${row.ordinal}`;
+      if (!resolved.prose.includes(row.sourceText)) {
+        problems.push({
+          code: 'quote-not-verbatim',
+          path,
+          ordinal: row.ordinal,
+          detail: `${where} census sourceText is not a verbatim substring of the owning prose: ${JSON.stringify(row.sourceText)}`,
+        });
+      }
+      const emitted = entries[position];
+      if (
+        emitted === undefined ||
+        canonicalJson(emitted) !== canonicalJson(modifierEffectOf(row))
+      ) {
+        problems.push({
+          code: 'effect-mismatch',
+          path,
+          ordinal: row.ordinal,
+          detail: `${where} is not the census row's typed rollModifier effect (pack has ${emitted === undefined ? 'no entry' : canonicalJson(emitted)})`,
+        });
+      }
     }
-    const effects = resolved.mechanics?.effects;
-    const emitted = Array.isArray(effects) ? effects[row.index] : undefined;
-    if (
-      emitted === undefined ||
-      canonicalJson(emitted) !== canonicalJson(modifierEffectOf(row))
-    ) {
-      problems.push({
-        code: 'effect-mismatch',
-        path: row.path,
-        index: row.index,
-        detail: `${where} is not the census row's typed rollModifier effect (pack has ${emitted === undefined ? 'no entry' : canonicalJson(emitted)})`,
-      });
+    if (options.requireEveryModifierCovered === true) {
+      for (let i = rows.length; i < entries.length; i++) {
+        problems.push({
+          code: 'effect-without-row',
+          path,
+          ordinal: i,
+          detail: `${path} modifier ${i} is an emitted modifier entry but the modifier census has no row for it`,
+        });
+      }
     }
   }
   if (options.requireEveryModifierCovered === true) {
-    for (const site of mechanicsSites(record.data, record.kind, (m) =>
-      Array.isArray(m.effects),
+    for (const site of mechanicsSites(
+      record.data,
+      record.kind,
+      (m) => Array.isArray(m.effects),
+      record.key,
+      carriedProse,
     )) {
-      (site.mechanics.effects as unknown[]).forEach((effect, i) => {
-        if (typeof effect !== 'object' || effect === null) return;
-        const kind = (effect as Record<string, unknown>).kind;
-        if (
-          typeof kind === 'string' &&
-          MODIFIER_EFFECT_KINDS.has(kind) &&
-          index.row(record.key, site.path, i) === undefined
-        ) {
-          problems.push({
-            code: 'effect-without-row',
-            path: site.path,
-            index: i,
-            detail: `${site.path}.effects[${i}] is a ${kind} entry but the modifier census has no row for it`,
-          });
-        }
+      if (covered.has(site.path)) continue;
+      modifierEntries(site.mechanics.effects).forEach((_, i) => {
+        problems.push({
+          code: 'effect-without-row',
+          path: site.path,
+          ordinal: i,
+          detail: `${site.path} modifier ${i} is an emitted modifier entry but the modifier census has no row for it`,
+        });
       });
     }
   }
@@ -304,54 +405,63 @@ export function modifierCensusRecordsMissingFrom(
 }
 
 /**
- * Importer stage: write each census row's typed `rollModifier` effect into
- * its owning `mechanics.effects` array (replacing the entry at the row's
- * index, or appending when the index is the array's end), then prove
- * pack == census. Fails closed — throws — on a row whose owning object is
- * absent (complete import), an index that leaves a gap, a sourceText that is
- * not verbatim in the owning prose, or a row of a record the import never
- * emits. An empty census returns the input records untouched. Returns new
- * records for the rows' owners; inputs are not mutated.
+ * Importer stage: for each owning `mechanics` object the census has rows for,
+ * replace every advantage/disadvantage entry in `effects` with the rows' typed
+ * `rollModifier` effects, appended in ordinal order, then prove pack == census.
+ * Run on the final record prose. Fails closed - throws - on a row
+ * whose owning object is absent (complete import), a sourceText that is not
+ * verbatim in the owning prose, a modifier entry no row accounts for (complete
+ * import), or a row of a record the import never emits. Returns new records
+ * for the rows' owners; inputs are not mutated.
  */
 export function applyModifierCensus(
   records: readonly RulesRecord[],
-  rows: readonly ModifierCensusRow[] = MODIFIER_CENSUS,
+  rows?: readonly ModifierCensusRow[],
   options: ModifierCensusCheckOptions = {},
 ): readonly RulesRecord[] {
   const index =
-    rows === MODIFIER_CENSUS
+    rows === undefined || rows === MODIFIER_CENSUS
       ? modifierCensusIndex()
       : new ModifierCensusIndex(rows);
   const out: RulesRecord[] = [];
   const problems: string[] = [];
-  const coverage = options.requireEveryModifierCovered === true;
   for (const record of records) {
-    const recordRows = index.rowsFor(record.key);
-    if (recordRows.length === 0 && !coverage) {
-      out.push(record);
-      continue;
-    }
-    const data = structuredClone(record.data);
-    for (const row of recordRows) {
-      const resolved = mechanicsOwnerAt(data, record.kind, row.path);
-      if (resolved === undefined) continue; // reported by the check below
-      const mechanics = resolved.mechanics ?? {};
-      if (resolved.mechanics === undefined)
-        resolved.owner.mechanics = mechanics;
-      const effects = Array.isArray(mechanics.effects)
-        ? (mechanics.effects as unknown[])
-        : [];
-      if (row.index > effects.length) {
-        problems.push(
-          `${record.key}: ${row.path}.effects[${row.index}] leaves a gap after ${effects.length} entries`,
+    const paths = index.pathsFor(record.key);
+    let next = record;
+    if (paths.length > 0) {
+      const data = structuredClone(record.data);
+      for (const path of paths) {
+        const resolved = mechanicsOwnerAt(
+          data,
+          record.kind,
+          path,
+          record.key,
+          carriedProse,
         );
-        continue;
+        if (resolved === undefined) continue; // reported by the check below
+        const rows = applicableRows(
+          index.rowsAt(record.key, path),
+          resolved.prose,
+          options.requireCompleteCensus,
+        );
+        if (rows.length === 0) continue;
+        const mechanics = resolved.mechanics ?? {};
+        if (resolved.mechanics === undefined) {
+          resolved.owner.mechanics = mechanics;
+        }
+        // The census is the sole authority for these entries: any the curated
+        // emitters already wrote are dropped and the rows' effects, in ordinal
+        // order, take their place after the owner's other effects.
+        const effects = (
+          Array.isArray(mechanics.effects)
+            ? (mechanics.effects as unknown[])
+            : []
+        ).filter((effect) => !isModifierEffect(effect));
+        for (const row of rows) effects.push(modifierEffectOf(row));
+        mechanics.effects = effects;
       }
-      effects[row.index] = modifierEffectOf(row);
-      mechanics.effects = effects;
+      next = { ...record, data };
     }
-    const next: RulesRecord =
-      recordRows.length === 0 ? record : { ...record, data };
     for (const problem of checkRecordAgainstModifierCensus(
       next,
       index,
@@ -373,3 +483,16 @@ export function applyModifierCensus(
   }
   return out;
 }
+
+// Every function and class this module exports is deep-frozen, so no genuine
+// build or audit can be redirected by replacing a method through an export or
+// `Object.getPrototypeOf(instance)`. New exports must be added here; the
+// export-walk test in conditionCensusImmutability.test.ts fails otherwise.
+deepFreeze(assertModifierQuotesVerbatim);
+deepFreeze(modifierEffectOf);
+deepFreeze(validateModifierCensus);
+deepFreeze(ModifierCensusIndex);
+deepFreeze(modifierCensusIndex);
+deepFreeze(checkRecordAgainstModifierCensus);
+deepFreeze(modifierCensusRecordsMissingFrom);
+deepFreeze(applyModifierCensus);

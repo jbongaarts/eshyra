@@ -187,28 +187,42 @@
         },
         "effects": [
           {
-            "kind": "attackRollModifier",
-            "subject": "against-actor",
-            "mode": "disadvantage",
-            "condition": "you-can-see-the-attacker",
-            "duration": "until-start-of-your-next-turn"
-          },
-          {
-            "kind": "savingThrowModifier",
-            "subject": "actor",
-            "mode": "advantage",
-            "roll": "saving-throw",
-            "abilities": [
-              "dexterity"
-            ],
-            "duration": "until-start-of-your-next-turn"
-          },
-          {
             "kind": "benefitEndsWhen",
             "conditions": [
               "you-are-incapacitated",
               "your-speed-is-0"
             ]
+          },
+          {
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "attackers-against-holder",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ],
+            "window": {
+              "kind": "until",
+              "quote": "Until the start of your next turn, any attack roll made against you has disadvantage if you can see the attacker"
+            }
+          },
+          {
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "dexterity"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "until",
+              "quote": "Until the start of your next turn"
+            }
           }
         ],
         "conditions": [
@@ -254,26 +268,41 @@
         },
         "effects": [
           {
-            "kind": "abilityCheckModifier",
-            "subject": "helped-creature",
+            "kind": "rollModifier",
             "mode": "advantage",
-            "timing": "next-ability-check-before-start-of-your-next-turn",
-            "constraint": "check-must-perform-the-task-you-helped-with",
-            "choice": {
-              "groupId": "help:use",
-              "optionId": "aid-task"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "abilityCheck"
+              }
+            ],
+            "window": {
+              "kind": "until",
+              "quote": "the next ability check it makes to perform the task you are helping with, provided that it makes the check before the start of your next turn"
+            },
+            "binding": {
+              "choiceOptionId": "aid-task"
             }
           },
           {
-            "kind": "attackRollModifier",
-            "subject": "helped-friendly-creature",
+            "kind": "rollModifier",
             "mode": "advantage",
-            "timing": "before-your-next-turn",
-            "appliesTo": "first-attack-roll-against-target",
-            "targetConstraint": "target-creature-within-5-feet-of-you",
-            "choice": {
-              "groupId": "help:use",
-              "optionId": "aid-attack"
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ],
+            "target": {
+              "kind": "quoted",
+              "quote": "a creature within 5 feet of you"
+            },
+            "window": {
+              "kind": "until",
+              "quote": "before your next turn, the first attack roll"
+            },
+            "binding": {
+              "choiceOptionId": "aid-attack"
             }
           }
         ]
@@ -675,14 +704,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
-                "mode": "advantage",
-                "against": "poison"
-              },
-              {
                 "kind": "damageResistance",
                 "types": [
                   "poison"
+                ]
+              },
+              {
+                "kind": "rollModifier",
+                "mode": "advantage",
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "poison"
+                    ]
+                  }
                 ]
               }
             ]
@@ -855,6 +892,21 @@
                 "condition": "charmed",
                 "relation": "advantage"
               }
+            ],
+            "effects": [
+              {
+                "kind": "rollModifier",
+                "mode": "advantage",
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "being charmed"
+                    ]
+                  }
+                ]
+              }
             ]
           }
         },
@@ -954,14 +1006,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "abilities": [
-                  "intelligence",
-                  "wisdom",
-                  "charisma"
-                ],
-                "against": "magic"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "ability": [
+                      "intelligence",
+                      "wisdom",
+                      "charisma"
+                    ],
+                    "againstQuotes": [
+                      "magic"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -1060,6 +1120,21 @@
               {
                 "condition": "charmed",
                 "relation": "advantage"
+              }
+            ],
+            "effects": [
+              {
+                "kind": "rollModifier",
+                "mode": "advantage",
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "being charmed"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -1342,6 +1417,21 @@
                 "condition": "frightened",
                 "relation": "advantage"
               }
+            ],
+            "effects": [
+              {
+                "kind": "rollModifier",
+                "mode": "advantage",
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "being frightened"
+                    ]
+                  }
+                ]
+              }
             ]
           }
         },
@@ -1458,6 +1548,21 @@
               {
                 "condition": "charmed",
                 "relation": "advantage"
+              }
+            ],
+            "effects": [
+              {
+                "kind": "rollModifier",
+                "mode": "advantage",
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "being charmed"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -1636,14 +1741,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
-                "mode": "advantage",
-                "against": "poison"
-              },
-              {
                 "kind": "damageResistance",
                 "types": [
                   "poison"
+                ]
+              },
+              {
+                "kind": "rollModifier",
+                "mode": "advantage",
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "poison"
+                    ]
+                  }
                 ]
               }
             ]
@@ -1930,6 +2043,21 @@
                 "condition": "frightened",
                 "relation": "advantage"
               }
+            ],
+            "effects": [
+              {
+                "kind": "rollModifier",
+                "mode": "advantage",
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "againstQuotes": [
+                      "being frightened"
+                    ]
+                  }
+                ]
+              }
             ]
           }
         },
@@ -2044,14 +2172,22 @@
           "mechanics": {
             "effects": [
               {
-                "kind": "savingThrowModifier",
+                "kind": "rollModifier",
                 "mode": "advantage",
-                "abilities": [
-                  "intelligence",
-                  "wisdom",
-                  "charisma"
-                ],
-                "against": "magic"
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "savingThrow",
+                    "ability": [
+                      "intelligence",
+                      "wisdom",
+                      "charisma"
+                    ],
+                    "againstQuotes": [
+                      "magic"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -9973,14 +10109,24 @@
             "requiredSense": "sight"
           },
           {
-            "kind": "attackRollModifier",
-            "subject": "against-conditioned",
-            "mode": "advantage"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "attackers-against-holder",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ]
           },
           {
-            "kind": "attackRollModifier",
-            "subject": "conditioned",
-            "mode": "disadvantage"
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ]
           }
         ]
       }
@@ -10027,11 +10173,18 @@
             "harmfulOnly": true
           },
           {
-            "kind": "abilityCheckModifier",
-            "subject": "charmer",
-            "target": "conditioned",
+            "kind": "rollModifier",
             "mode": "advantage",
-            "context": "social-interaction"
+            "holder": "quoted",
+            "holderQuote": "The charmer",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "againstQuotes": [
+                  "to interact socially with the creature"
+                ]
+              }
+            ]
           }
         ]
       }
@@ -10258,22 +10411,38 @@
       "mechanics": {
         "effects": [
           {
-            "kind": "abilityCheckModifier",
-            "subject": "conditioned",
-            "mode": "disadvantage",
-            "context": "fear-source-in-line-of-sight"
-          },
-          {
-            "kind": "attackRollModifier",
-            "subject": "conditioned",
-            "mode": "disadvantage",
-            "context": "fear-source-in-line-of-sight"
-          },
-          {
             "kind": "movementRestriction",
             "subject": "conditioned",
             "restriction": "cannot-willingly-move-closer",
             "target": "fear-source"
+          },
+          {
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "abilityCheck"
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "while the source of its fear is within line of sight"
+            }
+          },
+          {
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "while the source of its fear is within line of sight"
+            }
           }
         ]
       }
@@ -10441,14 +10610,24 @@
             ]
           },
           {
-            "kind": "attackRollModifier",
-            "subject": "against-conditioned",
-            "mode": "disadvantage"
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "attackers-against-holder",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ]
           },
           {
-            "kind": "attackRollModifier",
-            "subject": "conditioned",
-            "mode": "advantage"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ]
           }
         ]
       }
@@ -10513,14 +10692,19 @@
             ]
           },
           {
-            "kind": "attackRollModifier",
-            "subject": "against-conditioned",
-            "mode": "advantage"
-          },
-          {
             "kind": "criticalHitOnHit",
             "subject": "against-conditioned",
             "attackerWithinFeet": 5
+          },
+          {
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "attackers-against-holder",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ]
           }
         ]
       }
@@ -10596,11 +10780,6 @@
             "subject": "conditioned"
           },
           {
-            "kind": "attackRollModifier",
-            "subject": "against-conditioned",
-            "mode": "advantage"
-          },
-          {
             "kind": "autoFailSave",
             "subject": "conditioned",
             "roll": "saving-throw",
@@ -10622,6 +10801,16 @@
               "disease"
             ],
             "existingEffects": "suspended-not-neutralized"
+          },
+          {
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "attackers-against-holder",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ]
           }
         ]
       }
@@ -10661,14 +10850,24 @@
       "mechanics": {
         "effects": [
           {
-            "kind": "attackRollModifier",
-            "subject": "conditioned",
-            "mode": "disadvantage"
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ]
           },
           {
-            "kind": "abilityCheckModifier",
-            "subject": "conditioned",
-            "mode": "disadvantage"
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "abilityCheck"
+              }
+            ]
           }
         ]
       }
@@ -10716,21 +10915,42 @@
             "endsBy": "stand-up"
           },
           {
-            "kind": "attackRollModifier",
-            "subject": "conditioned",
-            "mode": "disadvantage"
-          },
-          {
-            "kind": "attackRollModifier",
-            "subject": "against-conditioned",
-            "mode": "advantage",
-            "attackerWithinFeet": 5
-          },
-          {
-            "kind": "attackRollModifier",
-            "subject": "against-conditioned",
+            "kind": "rollModifier",
             "mode": "disadvantage",
-            "attackerBeyondFeet": 5
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ]
+          },
+          {
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "attackers-against-holder",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "if the attacker is within 5 feet of the creature"
+            }
+          },
+          {
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "attackers-against-holder",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "if the attacker is within 5 feet of the creature. Otherwise"
+            }
           }
         ]
       }
@@ -10781,22 +11001,36 @@
             "subject": "conditioned"
           },
           {
-            "kind": "attackRollModifier",
-            "subject": "against-conditioned",
-            "mode": "advantage"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "attackers-against-holder",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ]
           },
           {
-            "kind": "attackRollModifier",
-            "subject": "conditioned",
-            "mode": "disadvantage"
-          },
-          {
-            "kind": "savingThrowModifier",
-            "subject": "conditioned",
+            "kind": "rollModifier",
             "mode": "disadvantage",
-            "roll": "saving-throw",
-            "abilities": [
-              "dexterity"
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ]
+          },
+          {
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "dexterity"
+                ]
+              }
             ]
           }
         ]
@@ -10862,9 +11096,14 @@
             ]
           },
           {
-            "kind": "attackRollModifier",
-            "subject": "against-conditioned",
-            "mode": "advantage"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "attackers-against-holder",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ]
           }
         ]
       }
@@ -10943,14 +11182,19 @@
             ]
           },
           {
-            "kind": "attackRollModifier",
-            "subject": "against-conditioned",
-            "mode": "advantage"
-          },
-          {
             "kind": "criticalHitOnHit",
             "subject": "against-conditioned",
             "attackerWithinFeet": 5
+          },
+          {
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "attackers-against-holder",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ]
           }
         ]
       }
@@ -28203,27 +28447,6 @@
                   "kind": "while",
                   "quote": "While reading the target’s mind"
                 }
-              },
-              {
-                "kind": "abilityCheckModifier",
-                "mode": "advantage",
-                "ability": "charisma",
-                "skill": "deception",
-                "condition": "while reading the target’s mind"
-              },
-              {
-                "kind": "abilityCheckModifier",
-                "mode": "advantage",
-                "ability": "charisma",
-                "skill": "intimidation",
-                "condition": "while reading the target’s mind"
-              },
-              {
-                "kind": "abilityCheckModifier",
-                "mode": "advantage",
-                "ability": "charisma",
-                "skill": "persuasion",
-                "condition": "while reading the target’s mind"
               }
             ]
           }
@@ -28864,16 +29087,6 @@
                   "kind": "while",
                   "quote": "While in sunlight"
                 }
-              },
-              {
-                "kind": "abilityCheckModifier",
-                "mode": "disadvantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "sight"
-                ],
-                "condition": "While in sunlight"
               }
             ]
           }
@@ -29557,16 +29770,6 @@
                   "kind": "while",
                   "quote": "While in sunlight"
                 }
-              },
-              {
-                "kind": "abilityCheckModifier",
-                "mode": "disadvantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "sight"
-                ],
-                "condition": "While in sunlight"
               }
             ]
           }
@@ -30644,16 +30847,6 @@
                   "kind": "while",
                   "quote": "While in sunlight"
                 }
-              },
-              {
-                "kind": "abilityCheckModifier",
-                "mode": "disadvantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "sight"
-                ],
-                "condition": "While in sunlight"
               }
             ]
           }
@@ -32023,6 +32216,10 @@
           "mechanics": {
             "effects": [
               {
+                "kind": "triggeredEffect",
+                "trigger": "If the golem takes fire damage"
+              },
+              {
                 "kind": "rollModifier",
                 "mode": "disadvantage",
                 "holder": "self",
@@ -32038,10 +32235,6 @@
                   "kind": "until",
                   "quote": "until the end of its next turn"
                 }
-              },
-              {
-                "kind": "triggeredEffect",
-                "trigger": "If the golem takes fire damage"
               }
             ]
           }
@@ -42545,6 +42738,16 @@
             ],
             "effects": [
               {
+                "kind": "multipleHeads",
+                "initialHeads": 5,
+                "headDiesWhenDamageInOneTurnAtLeast": 25,
+                "headsRegrownPerDeadHead": 2,
+                "regrowthSuppressedByDamageType": "fire",
+                "hitPointsPerRegrownHead": 10,
+                "deathWhenNoHeads": true,
+                "sourceSpan": "The hydra has five heads."
+              },
+              {
                 "kind": "rollModifier",
                 "mode": "advantage",
                 "holder": "self",
@@ -42565,16 +42768,6 @@
                   "kind": "while",
                   "quote": "While it has more than one head"
                 }
-              },
-              {
-                "kind": "multipleHeads",
-                "initialHeads": 5,
-                "headDiesWhenDamageInOneTurnAtLeast": 25,
-                "headsRegrownPerDeadHead": 2,
-                "regrowthSuppressedByDamageType": "fire",
-                "hitPointsPerRegrownHead": 10,
-                "deathWhenNoHeads": true,
-                "sourceSpan": "The hydra has five heads."
               }
             ]
           }
@@ -43040,7 +43233,7 @@
             "conditions": [
               {
                 "condition": "incapacitated",
-                "relation": "gates"
+                "relation": "exclusion"
               }
             ]
           }
@@ -44371,16 +44564,6 @@
                   "kind": "while",
                   "quote": "While in sunlight"
                 }
-              },
-              {
-                "kind": "abilityCheckModifier",
-                "mode": "disadvantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "sight"
-                ],
-                "condition": "While in sunlight"
               }
             ]
           }
@@ -45021,11 +45204,6 @@
                   "kind": "until",
                   "quote": "Until the curse ends"
                 }
-              },
-              {
-                "kind": "abilityCheckModifier",
-                "mode": "disadvantage",
-                "scope": "all"
               }
             ]
           }
@@ -57901,16 +58079,6 @@
                   "kind": "while",
                   "quote": "While in sunlight"
                 }
-              },
-              {
-                "kind": "abilityCheckModifier",
-                "mode": "disadvantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "sight"
-                ],
-                "condition": "While in sunlight"
               }
             ]
           }
@@ -65756,16 +65924,6 @@
                   "kind": "while",
                   "quote": "While in sunlight"
                 }
-              },
-              {
-                "kind": "abilityCheckModifier",
-                "mode": "disadvantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "sight"
-                ],
-                "condition": "While in sunlight"
               }
             ]
           }
@@ -66667,16 +66825,6 @@
                   "kind": "while",
                   "quote": "While in sunlight"
                 }
-              },
-              {
-                "kind": "abilityCheckModifier",
-                "mode": "disadvantage",
-                "ability": "wisdom",
-                "skill": "perception",
-                "reliesOn": [
-                  "sight"
-                ],
-                "condition": "While in sunlight"
               }
             ]
           }
@@ -78753,9 +78901,18 @@
         ],
         "effects": [
           {
-            "kind": "attackRollModifier",
+            "kind": "rollModifier",
             "mode": "advantage",
-            "constraint": "against a creature you are grappling"
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ],
+            "target": {
+              "kind": "grappled-by-self",
+              "quote": "a creature you are grappling"
+            }
           }
         ]
       }
@@ -78916,12 +79073,24 @@
         ],
         "effects": [
           {
-            "kind": "savingThrowModifier",
+            "kind": "rollModifier",
             "mode": "advantage",
-            "abilities": [
-              "dexterity"
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "dexterity"
+                ],
+                "againstQuotes": [
+                  "effects that you can see, such as traps and spells"
+                ]
+              }
             ],
-            "against": "effects that you can see, such as traps and spells"
+            "window": {
+              "kind": "while",
+              "quote": "you can’t be blinded, deafened, or incapacitated"
+            }
           }
         ]
       }
@@ -79043,6 +79212,18 @@
           {
             "condition": "incapacitated",
             "relation": "gates"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "initiative"
+              }
+            ]
           }
         ]
       }
@@ -79262,26 +79443,46 @@
         ],
         "effects": [
           {
-            "kind": "abilityCheckModifier",
-            "mode": "advantage",
-            "ability": "strength",
-            "condition": "While raging"
-          },
-          {
-            "kind": "savingThrowModifier",
-            "mode": "advantage",
-            "abilities": [
-              "strength"
-            ],
-            "condition": "While raging"
-          },
-          {
             "kind": "damageResistance",
             "types": [
               "bludgeoning",
               "piercing",
               "slashing"
             ]
+          },
+          {
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "strength"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While raging, you gain the following benefits if you aren’t wearing heavy armor"
+            }
+          },
+          {
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "strength"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While raging, you gain the following benefits if you aren’t wearing heavy armor"
+            }
           }
         ]
       }
@@ -79320,15 +79521,42 @@
       "mechanics": {
         "effects": [
           {
-            "kind": "attackRollModifier",
+            "kind": "rollModifier",
             "mode": "advantage",
-            "attackType": "melee",
-            "constraint": "using Strength during this turn"
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "attack",
+                "ability": [
+                  "strength"
+                ],
+                "attackForm": [
+                  "melee",
+                  "weapon"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "duration",
+              "quote": "during this turn",
+              "duration": {
+                "kind": "special"
+              }
+            }
           },
           {
-            "kind": "attackRollModifier",
-            "subject": "attackers-against-you",
-            "mode": "advantage"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "attackers-against-holder",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ],
+            "window": {
+              "kind": "until",
+              "quote": "until your next turn"
+            }
           }
         ]
       }
@@ -79609,9 +79837,41 @@
         ],
         "effects": [
           {
-            "kind": "savingThrowModifier",
+            "kind": "rollModifier",
             "mode": "advantage",
-            "against": "being frightened or charmed"
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "againstQuotes": [
+                  "being frightened",
+                  "charmed"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "until",
+              "quote": "until the end of your next turn"
+            }
+          },
+          {
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "quoted",
+            "holderQuote": "any friendly creatures within 30 feet of you",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "againstQuotes": [
+                  "being frightened",
+                  "charmed"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "until",
+              "quote": "until the end of your next turn"
+            }
           }
         ]
       }
@@ -80434,9 +80694,17 @@
       "mechanics": {
         "effects": [
           {
-            "kind": "savingThrowModifier",
+            "kind": "rollModifier",
             "mode": "advantage",
-            "against": "plants that are magically created or manipulated to impede movement, such those created by the entangle spell"
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "againstQuotes": [
+                  "plants that are magically created or manipulated to impede movement, such those created by the entangle spell"
+                ]
+              }
+            ]
           }
         ]
       }
@@ -82347,7 +82615,41 @@
             }
           ]
         }
-      ]
+      ],
+      "mechanics": {
+        "effects": [
+          {
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "quoted",
+            "holderQuote": "Opportunity attacks against you",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ],
+            "binding": {
+              "choiceOptionId": "defensive-tactics:escape-the-horde"
+            }
+          },
+          {
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "againstQuotes": [
+                  "being frightened"
+                ]
+              }
+            ],
+            "binding": {
+              "choiceOptionId": "defensive-tactics:steel-will"
+            }
+          }
+        ]
+      }
     },
     "source": "SRD 5.1 p. 38",
     "license": {
@@ -83779,9 +84081,26 @@
         ],
         "effects": [
           {
-            "kind": "savingThrowModifier",
+            "kind": "rollModifier",
             "mode": "advantage",
-            "against": "spells cast by fiends or undead"
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "againstQuotes": [
+                  "spells cast by fiends or undead"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "duration",
+              "quote": "for the duration",
+              "duration": {
+                "kind": "timed",
+                "amount": 1,
+                "unit": "minute"
+              }
+            }
           }
         ]
       }
@@ -84242,7 +84561,33 @@
             }
           ]
         }
-      ]
+      ],
+      "mechanics": {
+        "effects": [
+          {
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "quoted",
+            "holderQuote": "a creature you can see",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ],
+            "target": {
+              "kind": "quoted",
+              "quote": "a target other than you that is within 5 feet of you"
+            },
+            "window": {
+              "kind": "while",
+              "quote": "You must be wielding a shield"
+            },
+            "binding": {
+              "choiceOptionId": "fighting-style:protection"
+            }
+          }
+        ]
+      }
     },
     "source": "SRD 5.1 p. 31",
     "license": {
@@ -84777,16 +85122,6 @@
       "source": "class:ranger",
       "level": 1,
       "description": "Beginning at 1st level, you have significant experience studying, tracking, hunting, and even talking to a certain type of enemy. Choose a type of favored enemy: aberrations, beasts, celestials, constructs, dragons, elementals, fey, fiends, giants, monstrosities, oozes, plants, or undead. Alternatively, you can select two races of humanoid (such as gnolls and orcs) as favored enemies. You have advantage on Wisdom (Survival) checks to track your favored enemies, as well as on Intelligence checks to recall information about them. When you gain this feature, you also learn one language of your choice that is spoken by your favored enemies, if they speak one at all. You choose one additional favored enemy, as well as an associated language, at 6th and 14th level. As you gain levels, your choices should reflect the types of monsters you have encountered on your adventures.",
-      "mechanics": {
-        "effects": [
-          {
-            "kind": "abilityCheckModifier",
-            "mode": "advantage",
-            "ability": "wisdom",
-            "skill": "survival"
-          }
-        ]
-      },
       "choices": [
         {
           "id": "favored-enemy",
@@ -84867,7 +85202,46 @@
             "Undercommon"
           ]
         }
-      ]
+      ],
+      "mechanics": {
+        "effects": [
+          {
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "wisdom"
+                ],
+                "skill": [
+                  "Survival"
+                ],
+                "againstQuotes": [
+                  "to track your favored enemies"
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "intelligence"
+                ],
+                "againstQuotes": [
+                  "to recall information about them"
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "source": "SRD 5.1 pp. 35, 36",
     "license": {
@@ -85106,9 +85480,17 @@
       "mechanics": {
         "effects": [
           {
-            "kind": "savingThrowModifier",
+            "kind": "rollModifier",
             "mode": "advantage",
-            "against": "plants that are magically created or manipulated to impede movement, such those created by the entangle spell"
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "againstQuotes": [
+                  "plants that are magically created or manipulated to impede movement, such those created by the entangle spell"
+                ]
+              }
+            ]
           }
         ]
       }
@@ -86465,7 +86847,27 @@
             }
           ]
         }
-      ]
+      ],
+      "mechanics": {
+        "effects": [
+          {
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "againstQuotes": [
+                  "first saving throw made against the spell"
+                ]
+              }
+            ],
+            "binding": {
+              "choiceOptionId": "metamagic:heightened-spell"
+            }
+          }
+        ]
+      }
     },
     "source": "SRD 5.1 p. 44",
     "license": {
@@ -86942,10 +87344,24 @@
       "mechanics": {
         "effects": [
           {
-            "kind": "abilityCheckModifier",
+            "kind": "rollModifier",
             "mode": "advantage",
-            "ability": "dexterity",
-            "skill": "stealth"
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "dexterity"
+                ],
+                "skill": [
+                  "Stealth"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "if you move no more than half your speed on the same turn"
+            }
           }
         ]
       }
@@ -88802,6 +89218,25 @@
             "tool": "thieves-tools",
             "text": "A successful DC 15 Dexterity check using thieves’ tools disables the trip wire harmlessly."
           }
+        ],
+        "effects": [
+          {
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "quoted",
+            "holderQuote": "A character without thieves’ tools",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "dexterity"
+                ],
+                "againstQuotes": [
+                  "using any edged weapon or edged tool"
+                ]
+              }
+            ]
+          }
         ]
       }
     },
@@ -89025,6 +89460,25 @@
             "dc": 10,
             "ability": "strength",
             "text": "A creature can use its action to make a DC 10 Strength check, freeing itself or another creature within its reach on a success."
+          }
+        ],
+        "effects": [
+          {
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "quoted",
+            "holderQuote": "A character without thieves’ tools",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "dexterity"
+                ],
+                "againstQuotes": [
+                  "using any edged weapon or edged tool"
+                ]
+              }
+            ]
           }
         ]
       }
@@ -92863,6 +93317,36 @@
       "mechanics": {
         "effects": [
           {
+            "id": "c2-static-belt-dwarvenkind-poison",
+            "kind": "damageResistance",
+            "types": [
+              "poison"
+            ],
+            "condition": "wearer is not a dwarf"
+          },
+          {
+            "kind": "abilityScoreIncrease",
+            "abilities": [
+              "constitution"
+            ],
+            "amount": 2,
+            "newMaximum": 20,
+            "id": "m2-belt-of-dwarvenkind-constitution-score-increase"
+          },
+          {
+            "kind": "proficiency",
+            "grant": "speak, read, and write Dwarvish",
+            "condition": "if you aren’t a dwarf",
+            "id": "m2-belt-of-dwarvenkind-proficiency-speak-read-and-write-dwarvish"
+          },
+          {
+            "kind": "sense",
+            "sense": "darkvision",
+            "rangeFeet": 60,
+            "condition": "if you aren’t a dwarf",
+            "id": "m3-belt-of-dwarvenkind-sense-darkvision"
+          },
+          {
             "id": "c2-residual-dwarven-persuasion",
             "kind": "rollModifier",
             "mode": "advantage",
@@ -92903,36 +93387,6 @@
               "kind": "while",
               "quote": "If you aren’t a dwarf, you gain the following additional benefits while wearing the belt"
             }
-          },
-          {
-            "id": "c2-static-belt-dwarvenkind-poison",
-            "kind": "damageResistance",
-            "types": [
-              "poison"
-            ],
-            "condition": "wearer is not a dwarf"
-          },
-          {
-            "kind": "abilityScoreIncrease",
-            "abilities": [
-              "constitution"
-            ],
-            "amount": 2,
-            "newMaximum": 20,
-            "id": "m2-belt-of-dwarvenkind-constitution-score-increase"
-          },
-          {
-            "kind": "proficiency",
-            "grant": "speak, read, and write Dwarvish",
-            "condition": "if you aren’t a dwarf",
-            "id": "m2-belt-of-dwarvenkind-proficiency-speak-read-and-write-dwarvish"
-          },
-          {
-            "kind": "sense",
-            "sense": "darkvision",
-            "rangeFeet": 60,
-            "condition": "if you aren’t a dwarf",
-            "id": "m3-belt-of-dwarvenkind-sense-darkvision"
           }
         ]
       },
@@ -93292,6 +93746,12 @@
             "subject": "cursed bearer"
           },
           {
+            "id": "m7-berserker-forced-attacks",
+            "kind": "triggeredEffect",
+            "trigger": "hostile creature damages bearer while axe is in bearer possession and bearer fails DC 15 Wisdom save",
+            "result": "enter berserk state and attack nearest creature each round with the axe"
+          },
+          {
             "id": "m7-berserker-other-weapons",
             "kind": "rollModifier",
             "mode": "disadvantage",
@@ -93311,12 +93771,6 @@
             "binding": {
               "stateId": "m7-berserker-axe-curse"
             }
-          },
-          {
-            "id": "m7-berserker-forced-attacks",
-            "kind": "triggeredEffect",
-            "trigger": "hostile creature damages bearer while axe is in bearer possession and bearer fails DC 15 Wisdom save",
-            "result": "enter berserk state and attack nearest creature each round with the axe"
           }
         ]
       },
@@ -93519,6 +93973,12 @@
       "mechanics": {
         "effects": [
           {
+            "id": "c2-residual-silent-steps",
+            "kind": "triggeredEffect",
+            "trigger": "wearer walks",
+            "result": "footsteps make no sound"
+          },
+          {
             "id": "c2-residual-elvenkind-stealth",
             "kind": "rollModifier",
             "mode": "advantage",
@@ -93541,12 +94001,6 @@
               "kind": "while",
               "quote": "While you wear these boots"
             }
-          },
-          {
-            "id": "c2-residual-silent-steps",
-            "kind": "triggeredEffect",
-            "trigger": "wearer walks",
-            "result": "footsteps make no sound"
           }
         ]
       },
@@ -93872,6 +94326,12 @@
         ],
         "effects": [
           {
+            "kind": "speedMultiplier",
+            "multiplier": 2,
+            "condition": "while the boots are activated by clicking the heels together as a bonus action, until clicked again",
+            "id": "m3-boots-of-speed-speed-multiplier"
+          },
+          {
             "id": "c2-residual-speed-opportunity-attacks",
             "kind": "rollModifier",
             "mode": "disadvantage",
@@ -93886,12 +94346,6 @@
               "kind": "while",
               "quote": "If you do, the boots double your walking speed"
             }
-          },
-          {
-            "kind": "speedMultiplier",
-            "multiplier": 2,
-            "condition": "while the boots are activated by clicking the heels together as a bonus action, until clicked again",
-            "id": "m3-boots-of-speed-speed-multiplier"
           }
         ]
       },
@@ -95402,6 +95856,16 @@
         ],
         "effects": [
           {
+            "id": "c2-cast-gate",
+            "kind": "castSpell",
+            "spellRef": "spell:gate",
+            "duration": {
+              "amount": 1,
+              "unit": "minute"
+            },
+            "concentrationRequired": true
+          },
+          {
             "id": "c2-residual-invocation-zone",
             "kind": "rollModifier",
             "mode": "advantage",
@@ -95422,16 +95886,6 @@
               "kind": "while",
               "quote": "While lit"
             }
-          },
-          {
-            "id": "c2-cast-gate",
-            "kind": "castSpell",
-            "spellRef": "spell:gate",
-            "duration": {
-              "amount": 1,
-              "unit": "minute"
-            },
-            "concentrationRequired": true
           }
         ]
       },
@@ -97379,6 +97833,23 @@
         ],
         "effects": [
           {
+            "id": "c2-cast-polymorph",
+            "kind": "castSpell",
+            "spellRef": "spell:polymorph",
+            "concentrationRequired": true,
+            "duration": {
+              "amount": 1,
+              "unit": "hour"
+            }
+          },
+          {
+            "kind": "speedSet",
+            "mode": "fly",
+            "value": 40,
+            "condition": "only in dim light or darkness, while gripping the cloak’s edges with both hands; ends if you stop gripping or leave dim light/darkness",
+            "id": "m3-cloak-of-the-bat-fly-speed"
+          },
+          {
             "id": "c2-residual-bat-stealth",
             "kind": "rollModifier",
             "mode": "advantage",
@@ -97398,23 +97869,6 @@
               "kind": "while",
               "quote": "While wearing this cloak"
             }
-          },
-          {
-            "id": "c2-cast-polymorph",
-            "kind": "castSpell",
-            "spellRef": "spell:polymorph",
-            "concentrationRequired": true,
-            "duration": {
-              "amount": 1,
-              "unit": "hour"
-            }
-          },
-          {
-            "kind": "speedSet",
-            "mode": "fly",
-            "value": 40,
-            "condition": "only in dim light or darkness, while gripping the cloak’s edges with both hands; ends if you stop gripping or leave dim light/darkness",
-            "id": "m3-cloak-of-the-bat-fly-speed"
           }
         ]
       },
@@ -101193,6 +101647,31 @@
         ],
         "effects": [
           {
+            "id": "c2-static-dragon-scale-mail-ac",
+            "kind": "acBonus",
+            "amount": 1
+          },
+          {
+            "id": "c2-static-dragon-scale-mail-resistance",
+            "kind": "damageResistance",
+            "types": [
+              "acid",
+              "cold",
+              "fire",
+              "lightning",
+              "poison"
+            ],
+            "tableRef": "table:dragon-scale-mail",
+            "selectionField": "dragonType"
+          },
+          {
+            "kind": "sense",
+            "sense": "nearest-dragon-of-matching-type",
+            "rangeMiles": 30,
+            "condition": "as an action; usable once per dawn",
+            "id": "m3-dragon-scale-mail-sense-nearest-dragon-of-matching-type"
+          },
+          {
             "id": "c2-residual-dragon-presence-save",
             "kind": "rollModifier",
             "mode": "advantage",
@@ -101227,31 +101706,6 @@
               "kind": "while",
               "quote": "While wearing this armor"
             }
-          },
-          {
-            "id": "c2-static-dragon-scale-mail-ac",
-            "kind": "acBonus",
-            "amount": 1
-          },
-          {
-            "id": "c2-static-dragon-scale-mail-resistance",
-            "kind": "damageResistance",
-            "types": [
-              "acid",
-              "cold",
-              "fire",
-              "lightning",
-              "poison"
-            ],
-            "tableRef": "table:dragon-scale-mail",
-            "selectionField": "dragonType"
-          },
-          {
-            "kind": "sense",
-            "sense": "nearest-dragon-of-matching-type",
-            "rangeMiles": 30,
-            "condition": "as an action; usable once per dawn",
-            "id": "m3-dragon-scale-mail-sense-nearest-dragon-of-matching-type"
           }
         ]
       },
@@ -109663,6 +110117,21 @@
         ],
         "effects": [
           {
+            "id": "c2-static-holy-avenger-attack-damage",
+            "kind": "attackAndDamageBonus",
+            "amount": 3
+          },
+          {
+            "id": "c2-static-holy-avenger-rider",
+            "kind": "extraDamage",
+            "dice": "2d10",
+            "type": "radiant",
+            "targetTypes": [
+              "fiend",
+              "undead"
+            ]
+          },
+          {
             "id": "c2-residual-holy-avenger-aura-saves",
             "kind": "rollModifier",
             "mode": "advantage",
@@ -109679,21 +110148,6 @@
               "kind": "while",
               "quote": "While you hold the drawn sword, it creates an aura in a 10-foot radius around you"
             }
-          },
-          {
-            "id": "c2-static-holy-avenger-attack-damage",
-            "kind": "attackAndDamageBonus",
-            "amount": 3
-          },
-          {
-            "id": "c2-static-holy-avenger-rider",
-            "kind": "extraDamage",
-            "dice": "2d10",
-            "type": "radiant",
-            "targetTypes": [
-              "fiend",
-              "undead"
-            ]
           },
           {
             "id": "c2-residual-holy-avenger-aura-allies-saves",
@@ -115060,6 +115514,13 @@
             "failedSaveEffect": "trapped in an extradimensional cell with worn and carried items"
           },
           {
+            "id": "c2-residual-mirror-construct-auto-success",
+            "kind": "immunity",
+            "to": "mirror trapping",
+            "appliesTo": "constructs",
+            "resolution": "automatic success"
+          },
+          {
             "id": "c2-residual-mirror-known-save",
             "kind": "rollModifier",
             "mode": "advantage",
@@ -115076,13 +115537,6 @@
               "kind": "while",
               "quote": "if the creature knows the mirror’s nature"
             }
-          },
-          {
-            "id": "c2-residual-mirror-construct-auto-success",
-            "kind": "immunity",
-            "to": "mirror trapping",
-            "appliesTo": "constructs",
-            "resolution": "automatic success"
           }
         ]
       },
@@ -115361,6 +115815,11 @@
       "mechanics": {
         "effects": [
           {
+            "kind": "breathes",
+            "anyEnvironment": true,
+            "id": "m3-necklace-of-adaptation-breathe-any-environment"
+          },
+          {
             "id": "c2-residual-adaptation-gas-saves",
             "kind": "rollModifier",
             "mode": "advantage",
@@ -115377,11 +115836,6 @@
               "kind": "while",
               "quote": "While wearing this necklace"
             }
-          },
-          {
-            "kind": "breathes",
-            "anyEnvironment": true,
-            "id": "m3-necklace-of-adaptation-breathe-any-environment"
           }
         ]
       },
@@ -116196,6 +116650,27 @@
         ],
         "effects": [
           {
+            "id": "c2-residual-oathbow-ignore-cover-range",
+            "kind": "triggeredEffect",
+            "trigger": "ranged attack roll made with this weapon against your sworn enemy",
+            "result": "ignore non-total cover and long-range disadvantage",
+            "ignoresCover": [
+              "half",
+              "three-quarters"
+            ],
+            "ignoresLongRangeDisadvantage": true
+          },
+          {
+            "id": "c2-residual-oathbow-sworn-enemy-extra-damage",
+            "kind": "triggeredEffect",
+            "trigger": "ranged attack roll made with this weapon against your sworn enemy hits",
+            "result": "deal extra piercing damage to the sworn enemy",
+            "extraDamage": {
+              "dice": "3d6",
+              "type": "piercing"
+            }
+          },
+          {
             "id": "c2-residual-oathbow-sworn-enemy-attacks",
             "kind": "rollModifier",
             "mode": "advantage",
@@ -116215,27 +116690,6 @@
             "window": {
               "kind": "while",
               "quote": "When you make a ranged attack roll with this weapon against your sworn enemy"
-            }
-          },
-          {
-            "id": "c2-residual-oathbow-ignore-cover-range",
-            "kind": "triggeredEffect",
-            "trigger": "ranged attack roll made with this weapon against your sworn enemy",
-            "result": "ignore non-total cover and long-range disadvantage",
-            "ignoresCover": [
-              "half",
-              "three-quarters"
-            ],
-            "ignoresLongRangeDisadvantage": true
-          },
-          {
-            "id": "c2-residual-oathbow-sworn-enemy-extra-damage",
-            "kind": "triggeredEffect",
-            "trigger": "ranged attack roll made with this weapon against your sworn enemy hits",
-            "result": "deal extra piercing damage to the sworn enemy",
-            "extraDamage": {
-              "dice": "3d6",
-              "type": "piercing"
             }
           },
           {
@@ -119889,6 +120343,23 @@
         ],
         "effects": [
           {
+            "id": "climbing",
+            "kind": "speedSet",
+            "mode": "climb",
+            "value": "walking-speed",
+            "duration": {
+              "amount": 1,
+              "unit": "hour"
+            }
+          },
+          {
+            "kind": "speedSet",
+            "mode": "climb",
+            "value": "walking-speed",
+            "condition": "for 1 hour after drinking",
+            "id": "m3-potion-of-climbing-climb-speed"
+          },
+          {
             "id": "c2-residual-potion-climb-checks",
             "kind": "rollModifier",
             "mode": "advantage",
@@ -119915,16 +120386,6 @@
                 "amount": 1,
                 "unit": "hour"
               }
-            }
-          },
-          {
-            "id": "climbing",
-            "kind": "speedSet",
-            "mode": "climb",
-            "value": "walking-speed",
-            "duration": {
-              "amount": 1,
-              "unit": "hour"
             }
           },
           {
@@ -119955,13 +120416,6 @@
                 "unit": "hour"
               }
             }
-          },
-          {
-            "kind": "speedSet",
-            "mode": "climb",
-            "value": "walking-speed",
-            "condition": "for 1 hour after drinking",
-            "id": "m3-potion-of-climbing-climb-speed"
           }
         ]
       },
@@ -123549,41 +124003,6 @@
         ],
         "effects": [
           {
-            "id": "c2-residual-elemental-command-attacks",
-            "kind": "rollModifier",
-            "mode": "advantage",
-            "holder": "self",
-            "rolls": [
-              {
-                "category": "attack"
-              }
-            ],
-            "target": {
-              "kind": "quoted",
-              "quote": "elementals from the linked plane"
-            },
-            "window": {
-              "kind": "while",
-              "quote": "While wearing this ring"
-            }
-          },
-          {
-            "id": "c2-residual-elemental-command-defense",
-            "kind": "rollModifier",
-            "mode": "disadvantage",
-            "holder": "quoted",
-            "holderQuote": "elementals from the linked plane",
-            "rolls": [
-              {
-                "category": "attack"
-              }
-            ],
-            "window": {
-              "kind": "while",
-              "quote": "While wearing this ring"
-            }
-          },
-          {
             "id": "c2-dominate-air-elemental",
             "kind": "castSpell",
             "spellRef": "spell:dominate-monster",
@@ -123760,6 +124179,41 @@
               "unit": "minute"
             },
             "concentrationRequired": true
+          },
+          {
+            "id": "c2-residual-elemental-command-attacks",
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ],
+            "target": {
+              "kind": "quoted",
+              "quote": "elementals from the linked plane"
+            },
+            "window": {
+              "kind": "while",
+              "quote": "While wearing this ring"
+            }
+          },
+          {
+            "id": "c2-residual-elemental-command-defense",
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "quoted",
+            "holderQuote": "elementals from the linked plane",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While wearing this ring"
+            }
           }
         ]
       },
@@ -129436,30 +129890,6 @@
       "mechanics": {
         "effects": [
           {
-            "id": "c2-residual-robe-eyes-perception",
-            "kind": "rollModifier",
-            "mode": "advantage",
-            "holder": "self",
-            "rolls": [
-              {
-                "category": "abilityCheck",
-                "ability": [
-                  "wisdom"
-                ],
-                "skill": [
-                  "Perception"
-                ],
-                "reliesOn": [
-                  "sight"
-                ]
-              }
-            ],
-            "window": {
-              "kind": "while",
-              "quote": "While you wear the robe"
-            }
-          },
-          {
             "id": "c2-residual-robe-eyes-cannot-avert",
             "kind": "triggeredEffect",
             "trigger": "wearer would avert gaze from a creature",
@@ -129510,6 +129940,30 @@
             "sense": "see-invisible-and-ethereal",
             "rangeFeet": 120,
             "id": "m3-robe-of-eyes-sense-see-invisible-and-ethereal"
+          },
+          {
+            "id": "c2-residual-robe-eyes-perception",
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "wisdom"
+                ],
+                "skill": [
+                  "Perception"
+                ],
+                "reliesOn": [
+                  "sight"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While you wear the robe"
+            }
           }
         ]
       },
@@ -130191,24 +130645,6 @@
         },
         "effects": [
           {
-            "id": "c2-residual-archmagi-magic-saves",
-            "kind": "rollModifier",
-            "mode": "advantage",
-            "holder": "self",
-            "rolls": [
-              {
-                "category": "savingThrow",
-                "againstQuotes": [
-                  "spells and other magical effects"
-                ]
-              }
-            ],
-            "window": {
-              "kind": "while",
-              "quote": "while wearing the robe"
-            }
-          },
-          {
             "id": "c2-static-archmagi-spell-save-dc",
             "kind": "dcIncrease",
             "amount": 2,
@@ -130239,6 +130675,24 @@
               "white": "good",
               "gray": "neutral",
               "black": "evil"
+            }
+          },
+          {
+            "id": "c2-residual-archmagi-magic-saves",
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "againstQuotes": [
+                  "spells and other magical effects"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "while wearing the robe"
             }
           }
         ]
@@ -139323,24 +139777,6 @@
         ],
         "effects": [
           {
-            "id": "c2-residual-magi-spell-saves",
-            "kind": "rollModifier",
-            "mode": "advantage",
-            "holder": "self",
-            "rolls": [
-              {
-                "category": "savingThrow",
-                "againstQuotes": [
-                  "spells"
-                ]
-              }
-            ],
-            "window": {
-              "kind": "while",
-              "quote": "While holding the staff"
-            }
-          },
-          {
             "id": "c2-cast-conjure-elemental",
             "kind": "castSpell",
             "spellRef": "spell:conjure-elemental",
@@ -139523,6 +139959,24 @@
             "kind": "attackRollModifier",
             "amount": 2,
             "appliesTo": "spell attacks"
+          },
+          {
+            "id": "c2-residual-magi-spell-saves",
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "againstQuotes": [
+                  "spells"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While holding the staff"
+            }
           }
         ]
       },
@@ -146553,6 +147007,28 @@
         ],
         "effects": [
           {
+            "id": "c2-cast-hold-monster",
+            "kind": "castSpell",
+            "spellRef": "spell:hold-monster",
+            "saveDc": 17,
+            "concentrationRequired": true,
+            "duration": {
+              "amount": 1,
+              "unit": "minute"
+            }
+          },
+          {
+            "id": "c2-cast-hold-person",
+            "kind": "castSpell",
+            "spellRef": "spell:hold-person",
+            "saveDc": 17,
+            "concentrationRequired": true,
+            "duration": {
+              "amount": 1,
+              "unit": "minute"
+            }
+          },
+          {
             "id": "c2-residual-assisted-escape-save",
             "kind": "rollModifier",
             "mode": "advantage",
@@ -146586,28 +147062,6 @@
             "window": {
               "kind": "while",
               "quote": "While holding the wand"
-            }
-          },
-          {
-            "id": "c2-cast-hold-monster",
-            "kind": "castSpell",
-            "spellRef": "spell:hold-monster",
-            "saveDc": 17,
-            "concentrationRequired": true,
-            "duration": {
-              "amount": 1,
-              "unit": "minute"
-            }
-          },
-          {
-            "id": "c2-cast-hold-person",
-            "kind": "castSpell",
-            "spellRef": "spell:hold-person",
-            "saveDc": 17,
-            "concentrationRequired": true,
-            "duration": {
-              "amount": 1,
-              "unit": "minute"
             }
           }
         ]
@@ -161717,6 +162171,9 @@
             "type": "force"
           }
         ],
+        "scaling": {
+          "sourceText": "When you cast this spell using a spell slot of 6th level or higher, the damage from the clenched fist option increases by 2d8 and the damage from the grasping hand increases by 2d6 for each slot level above 5th."
+        },
         "effects": [
           {
             "kind": "rollModifier",
@@ -161752,10 +162209,7 @@
               "quote": "If the target is Medium or smaller"
             }
           }
-        ],
-        "scaling": {
-          "sourceText": "When you cast this spell using a spell slot of 6th level or higher, the damage from the clenched fist option increases by 2d8 and the damage from the grasping hand increases by 2d6 for each slot level above 5th."
-        }
+        ]
       },
       "upcast": {
         "sourceKind": "higher-slot",
@@ -162583,6 +163037,9 @@
             "type": "necrotic"
           }
         ],
+        "scaling": {
+          "sourceText": "If you cast this spell using a spell slot of 4th level or higher, the duration is concentration, up to 10 minutes. If you use a spell slot of 5th level or higher, the duration is 8 hours. If you use a spell slot of 7th level or higher, the duration is 24 hours. If you use a 9th level spell slot, the spell lasts until it is dispelled. Using a spell slot of 5th level or higher grants a duration that doesn’t require concentration."
+        },
         "effects": [
           {
             "kind": "rollModifier",
@@ -162619,10 +163076,7 @@
               "quote": "While cursed"
             }
           }
-        ],
-        "scaling": {
-          "sourceText": "If you cast this spell using a spell slot of 4th level or higher, the duration is concentration, up to 10 minutes. If you use a spell slot of 5th level or higher, the duration is 8 hours. If you use a spell slot of 7th level or higher, the duration is 24 hours. If you use a 9th level spell slot, the spell lasts until it is dispelled. Using a spell slot of 5th level or higher grants a duration that doesn’t require concentration."
-        }
+        ]
       },
       "upcast": {
         "sourceKind": "higher-slot",
@@ -163949,6 +164403,13 @@
             "type": "necrotic"
           }
         ],
+        "scaling": {
+          "cantripDamageByLevel": {
+            "5": "2d8",
+            "11": "3d8",
+            "17": "4d8"
+          }
+        },
         "effects": [
           {
             "kind": "rollModifier",
@@ -163968,14 +164429,7 @@
               "quote": "If you hit an undead target, it also has disadvantage on attack rolls against you until the end of your next turn"
             }
           }
-        ],
-        "scaling": {
-          "cantripDamageByLevel": {
-            "5": "2d8",
-            "11": "3d8",
-            "17": "4d8"
-          }
-        }
+        ]
       },
       "scalingSourceKind": "character-level",
       "scalingSourceText": "This spell’s damage increases by 1d8 when you reach 5th level (2d8), 11th level (3d8), and 17th level (4d8)."
@@ -169098,6 +169552,9 @@
             "relation": "applies"
           }
         ],
+        "scaling": {
+          "sourceText": "When you cast this spell with a 5th-level spell slot, the duration is concentration, up to 10 minutes. When you use a 6th-level spell slot, the duration is concentration, up to 1 hour. When you use a spell slot of 7th level or higher, the duration is concentration, up to 8 hours."
+        },
         "effects": [
           {
             "kind": "rollModifier",
@@ -169116,10 +169573,7 @@
               "quote": "If you or creatures that are friendly to you are fighting it"
             }
           }
-        ],
-        "scaling": {
-          "sourceText": "When you cast this spell with a 5th-level spell slot, the duration is concentration, up to 10 minutes. When you use a 6th-level spell slot, the duration is concentration, up to 1 hour. When you use a spell slot of 7th level or higher, the duration is concentration, up to 8 hours."
-        }
+        ]
       },
       "upcast": {
         "sourceKind": "higher-slot",
@@ -169250,6 +169704,9 @@
             "relation": "applies"
           }
         ],
+        "scaling": {
+          "sourceText": "When you cast this spell with a 9th-level spell slot, the duration is concentration, up to 8 hours."
+        },
         "effects": [
           {
             "kind": "rollModifier",
@@ -169268,10 +169725,7 @@
               "quote": "If you or creatures that are friendly to you are fighting it"
             }
           }
-        ],
-        "scaling": {
-          "sourceText": "When you cast this spell with a 9th-level spell slot, the duration is concentration, up to 8 hours."
-        }
+        ]
       },
       "upcast": {
         "sourceKind": "higher-slot",
@@ -169369,6 +169823,9 @@
             "relation": "applies"
           }
         ],
+        "scaling": {
+          "sourceText": "When you cast this spell using a 6th-level spell slot, the duration is concentration, up to 10 minutes. When you use a 7th-level spell slot, the duration is concentration, up to 1 hour. When you use a spell slot of 8th level or higher, the duration is concentration, up to 8 hours."
+        },
         "effects": [
           {
             "kind": "rollModifier",
@@ -169387,10 +169844,7 @@
               "quote": "If you or creatures that are friendly to you are fighting it"
             }
           }
-        ],
-        "scaling": {
-          "sourceText": "When you cast this spell using a 6th-level spell slot, the duration is concentration, up to 10 minutes. When you use a 7th-level spell slot, the duration is concentration, up to 1 hour. When you use a spell slot of 8th level or higher, the duration is concentration, up to 8 hours."
-        }
+        ]
       },
       "upcast": {
         "sourceKind": "higher-slot",
@@ -174464,6 +174918,14 @@
             "type": "radiant"
           }
         ],
+        "scaling": {
+          "sourceText": "When you cast this spell using a spell slot of 2nd level or higher, the damage increases by 1d6 for each slot level above 1st.",
+          "perSlot": {
+            "stat": "damage",
+            "increase": "1d6",
+            "baseSlotLevel": 1
+          }
+        },
         "effects": [
           {
             "kind": "rollModifier",
@@ -174479,15 +174941,7 @@
               "quote": "On a hit, the target takes 4d6 radiant damage, and the next attack roll made against this target before the end of your next turn has advantage"
             }
           }
-        ],
-        "scaling": {
-          "sourceText": "When you cast this spell using a spell slot of 2nd level or higher, the damage increases by 1d6 for each slot level above 1st.",
-          "perSlot": {
-            "stat": "damage",
-            "increase": "1d6",
-            "baseSlotLevel": 1
-          }
-        }
+        ]
       },
       "upcast": {
         "sourceKind": "higher-slot",
@@ -175122,6 +175576,14 @@
             "type": "fire"
           }
         ],
+        "scaling": {
+          "sourceText": "When you cast this spell using a spell slot of 3rd level or higher, the damage increases by 1d8 for each slot level above 2nd.",
+          "perSlot": {
+            "stat": "damage",
+            "increase": "1d8",
+            "baseSlotLevel": 2
+          }
+        },
         "effects": [
           {
             "kind": "rollModifier",
@@ -175140,15 +175602,7 @@
               "quote": "If it doesn’t drop the object, it has disadvantage on attack rolls and ability checks until the start of your next turn"
             }
           }
-        ],
-        "scaling": {
-          "sourceText": "When you cast this spell using a spell slot of 3rd level or higher, the damage increases by 1d8 for each slot level above 2nd.",
-          "perSlot": {
-            "stat": "damage",
-            "increase": "1d8",
-            "baseSlotLevel": 2
-          }
-        }
+        ]
       },
       "upcast": {
         "sourceKind": "higher-slot",
@@ -177928,6 +178382,9 @@
             "relation": "prevents"
           }
         ],
+        "scaling": {
+          "sourceText": "When you cast this spell using a spell slot of 4th level or higher, the duration increases by 1 hour for each slot level above 3rd."
+        },
         "effects": [
           {
             "kind": "rollModifier",
@@ -177944,10 +178401,7 @@
               "quote": "targets within the cylinder"
             }
           }
-        ],
-        "scaling": {
-          "sourceText": "When you cast this spell using a spell slot of 4th level or higher, the duration increases by 1 hour for each slot level above 3rd."
-        }
+        ]
       },
       "upcast": {
         "sourceKind": "higher-slot",
@@ -179682,6 +180136,9 @@
             "relation": "applies"
           }
         ],
+        "scaling": {
+          "sourceText": "If you cast this spell using a spell slot of 6th level or higher, you can alter the target’s memories of an event that took place up to 7 days ago (6th level), 30 days ago (7th level), 1 year ago (8th level), or any time in the creature’s past (9th level)."
+        },
         "effects": [
           {
             "kind": "rollModifier",
@@ -179700,10 +180157,7 @@
               "quote": "If you are fighting the creature"
             }
           }
-        ],
-        "scaling": {
-          "sourceText": "If you cast this spell using a spell slot of 6th level or higher, you can alter the target’s memories of an event that took place up to 7 days ago (6th level), 30 days ago (7th level), 1 year ago (8th level), or any time in the creature’s past (9th level)."
-        }
+        ]
       },
       "upcast": {
         "sourceKind": "higher-slot",
@@ -183912,6 +184366,13 @@
             "type": "lightning"
           }
         ],
+        "scaling": {
+          "cantripDamageByLevel": {
+            "5": "2d8",
+            "11": "3d8",
+            "17": "4d8"
+          }
+        },
         "effects": [
           {
             "kind": "rollModifier",
@@ -183931,14 +184392,7 @@
               "quote": "the target is wearing armor made of metal"
             }
           }
-        ],
-        "scaling": {
-          "cantripDamageByLevel": {
-            "5": "2d8",
-            "11": "3d8",
-            "17": "4d8"
-          }
-        }
+        ]
       },
       "scalingSourceKind": "character-level",
       "scalingSourceText": "The spell’s damage increases by 1d8 when you reach 5th level (2d8), 11th level (3d8), and 17th level (4d8)."
@@ -185812,6 +186266,12 @@
         ],
         "effects": [
           {
+            "kind": "illusionDiscernment",
+            "ability": "intelligence",
+            "skill": "investigation",
+            "dc": "spell-save-dc"
+          },
+          {
             "kind": "rollModifier",
             "mode": "disadvantage",
             "holder": "target",
@@ -185832,12 +186292,6 @@
                 "unit": "minute"
               }
             }
-          },
-          {
-            "kind": "illusionDiscernment",
-            "ability": "intelligence",
-            "skill": "investigation",
-            "dc": "spell-save-dc"
           }
         ]
       },
@@ -187103,6 +187557,13 @@
             "type": "psychic"
           }
         ],
+        "scaling": {
+          "cantripDamageByLevel": {
+            "5": "2d4",
+            "11": "3d4",
+            "17": "4d4"
+          }
+        },
         "effects": [
           {
             "kind": "rollModifier",
@@ -187118,14 +187579,7 @@
               "quote": "have disadvantage on the next attack roll it makes before the end of its next turn"
             }
           }
-        ],
-        "scaling": {
-          "cantripDamageByLevel": {
-            "5": "2d4",
-            "11": "3d4",
-            "17": "4d4"
-          }
-        }
+        ]
       },
       "scalingSourceKind": "character-level",
       "scalingSourceText": "This spell's damage increases by 1d4 when you reach 5th level (2d4), 11th level (3d4), and 17th level (4d4)."

@@ -15,6 +15,8 @@
  * enum here with a one-line doc comment. Never widen `quoted` to avoid that.
  */
 
+import { deepFreeze } from './censusCore.js';
+
 /** Advantage or disadvantage on the rolls the modifier scopes. */
 export const ROLL_MODIFIER_MODES = ['advantage', 'disadvantage'] as const;
 export type RollModifierMode = (typeof ROLL_MODIFIER_MODES)[number];
@@ -181,3 +183,15 @@ export function rollModifierQuotes(
   }
   return out;
 }
+
+// Frozen at module load: the vocabularies and the quote walker validate every
+// census row, so none can be rewritten through an export.
+deepFreeze(ROLL_MODIFIER_MODES);
+deepFreeze(ROLL_MODIFIER_HOLDERS);
+deepFreeze(ROLL_MODIFIER_CATEGORIES);
+deepFreeze(ROLL_MODIFIER_ATTACK_FORMS);
+deepFreeze(ROLL_MODIFIER_SENSES);
+deepFreeze(ROLL_MODIFIER_TARGET_KINDS);
+deepFreeze(ROLL_MODIFIER_WINDOW_KINDS);
+deepFreeze(ROLL_MODIFIER_ABILITIES);
+deepFreeze(rollModifierQuotes);
