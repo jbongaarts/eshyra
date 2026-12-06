@@ -300,6 +300,7 @@ describe('OpenAiNativeModelClient', () => {
     async (status, incompleteReason, expected) => {
       fetchMock.mockResolvedValue(
         completion({
+          content: 'The torch gutters',
           status,
           ...(incompleteReason ? { incompleteReason } : {}),
         }),
@@ -308,6 +309,7 @@ describe('OpenAiNativeModelClient', () => {
         messages: [{ role: 'user', content: 'x' }],
       });
       expect(out.stopReason).toBe(expected);
+      expect(out.text).toBe('The torch gutters');
     },
   );
 
@@ -612,6 +614,96 @@ describe('OpenAiNativeModelClient', () => {
         result('call_c'),
         continuation,
       ]);
+    });
+
+    const message = (content: unknown[]) => ({
+      type: 'message',
+      id: 'msg_x',
+      role: 'assistant',
+      status: 'completed',
+      content,
+    });
+    const refusal = message([
+      { type: 'refusal', refusal: 'I cannot describe that.' },
+    ]);
+    const normal = message([
+      { type: 'output_text', text: 'The door opens.', annotations: [] },
+    ]);
+    const toolRound = () =>
+      completion({
+        toolCalls: [functionCall('call_a', 'roll', '{"dice":"1d20"}')],
+      });
+    const envelope = (output: unknown[], extra: object = {}) =>
+      Response.json({ id: 'resp', status: 'completed', output, ...extra });
+
+    it.each([
+      {
+        label: 'a refusal',
+        final: refusal,
+        narration: 'I cannot describe that.',
+      },
+      { label: 'normal text', final: normal, narration: 'The door opens.' },
+    ])(
+      'delivers $label as the final narration, directly or after a tool round',
+      async ({ final, narration }) => {
+        fetchMock.mockResolvedValueOnce(envelope([final]));
+        await expect(runLoop()).resolves.toMatchObject({ narration });
+
+        fetchMock
+          .mockResolvedValueOnce(toolRound())
+          .mockResolvedValueOnce(envelope([final]));
+        await expect(runLoop()).resolves.toMatchObject({ narration });
+        expect(invocations).toHaveLength(1);
+      },
+    );
+
+    it.each([
+      {
+        label: 'reasoning that exhausted max_output_tokens',
+        response: () =>
+          envelope(
+            [
+              {
+                type: 'reasoning',
+                id: 'rs_x',
+                summary: [],
+                encrypted_content: 'E',
+              },
+            ],
+            {
+              status: 'incomplete',
+              incomplete_details: { reason: 'max_output_tokens' },
+            },
+          ),
+        error:
+          /status "incomplete" \(max_output_tokens\) before producing any output/,
+      },
+      {
+        label: 'a completed response with an empty output array',
+        response: () => envelope([]),
+        error: /returned no output$/,
+      },
+    ])(
+      'fails $label after a tool round as a typed provider error',
+      async ({ response, error }) => {
+        fetchMock
+          .mockResolvedValueOnce(toolRound())
+          .mockResolvedValueOnce(response());
+        const err = await runLoop().catch((e: unknown) => e);
+        expect(err).toBeInstanceOf(ModelClientError);
+        expect(String((err as Error).message)).toMatch(error);
+        expect(invocations).toHaveLength(1);
+      },
+    );
+
+    it('keeps a completed empty message as a successful empty completion', async () => {
+      fetchMock.mockResolvedValueOnce(
+        envelope([message([{ type: 'output_text', text: '' }])]),
+      );
+      const out = await new OpenAiNativeModelClient('m', auth).complete({
+        messages: [{ role: 'user', content: 'x' }],
+      });
+      expect(out).toMatchObject({ text: '', stopReason: 'end_turn' });
     });
 
     it.each([

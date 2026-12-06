@@ -259,7 +259,7 @@ function optionalArray(value: unknown): boolean {
 /**
  * Validate an output `message` item against the Responses output-message
  * contract (assistant role; `output_text` or `refusal` parts only) and return
- * its text. Every part is checked because the item is replayed verbatim as
+ * its text, including any refusal explanation. Every part is checked because the item is replayed verbatim as
  * input on the next round.
  */
 function messageText(item: JsonObject): string[] {
@@ -278,7 +278,11 @@ function messageText(item: JsonObject): string[] {
       optionalArray(part.logprobs)
     ) {
       text.push(part.text);
-    } else if (part.type !== 'refusal' || typeof part.refusal !== 'string') {
+    } else if (part.type === 'refusal' && typeof part.refusal === 'string') {
+      // A refusal is the model's own answer: carry its explanation as the
+      // reply text (as other providers deliver refusals) rather than drop it.
+      text.push(part.refusal);
+    } else {
       throw new ResponsePayloadError('returned a malformed message part');
     }
   }
@@ -348,6 +352,7 @@ function parseResponse(
   const toolCalls: ModelToolCall[] = [];
   const callIds = new Set<string>();
   let unfinishedCall = false;
+  let messageItems = 0;
   for (const item of raw.output) {
     if (!isJsonObject(item) || typeof item.type !== 'string') {
       throw new ResponsePayloadError('returned a malformed output item');
@@ -359,6 +364,7 @@ function parseResponse(
     }
     output.push(item);
     if (item.type === 'message') {
+      messageItems += 1;
       textParts.push(...messageText(item));
     } else if (item.type === 'reasoning') {
       validateReasoning(item);
@@ -431,6 +437,21 @@ function parseResponse(
       `response ended with status "${statusLabel}"` +
         (reasonLabel ? ` (${reasonLabel})` : '') +
         ' before its tool call(s) completed; no tool was executed',
+    );
+  }
+
+  // No assistant message and no call means the provider produced no result
+  // (e.g. a reasoning round that exhausted max_output_tokens, or an empty
+  // output array). That is a provider failure, not an empty completion. A
+  // completed message with empty text remains a successful empty result.
+  if (callIds.size === 0 && messageItems === 0) {
+    const reasonLabel = safeIdentifier(reason);
+    throw new ResponsePayloadError(
+      status === 'completed' && reason == null
+        ? 'returned no output'
+        : `response ended with status "${safeIdentifier(status) ?? 'unknown'}"` +
+            (reasonLabel ? ` (${reasonLabel})` : '') +
+            ' before producing any output',
     );
   }
 
