@@ -39,6 +39,15 @@ const MEASURE_RUN = fileURLToPath(
  *
  * Both shapes were live defects, not hypotheticals: the first escaped a
  * group-only sampler, the second escaped its snapshot-local replacement.
+ *
+ * Every holder keeps its allocation until the root releases them all at once,
+ * HOLD_MS after the last one reports ready, so the overlap the peak measures
+ * does not depend on start-up timing. Fixed per-child hold windows did: under
+ * machine load the children started late, their windows stopped overlapping,
+ * and the sampled peak fell short (eshyra-0uyj). The intermediary lives for
+ * MID_MS (six 250 ms sample intervals, was 700 ms), so its holder is still
+ * admitted when samples are delayed. A start-up that never completes exits
+ * non-zero rather than hanging.
  */
 function holdMemoryScript(
   mb: number,
@@ -46,28 +55,55 @@ function holdMemoryScript(
   detached: number,
   orphanMb = 0,
 ): string {
+  const holders = attached + detached + (orphanMb > 0 ? 1 : 0);
   return `
 import { fork, spawn } from 'node:child_process';
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 const self = new URL(import.meta.url).pathname;
-const hold = (megabytes, delay) => setTimeout(() => {
+const barrier = join(dirname(self), 'barrier');
+const release = join(barrier, 'release');
+const HOLD_MS = 2500;
+const GIVE_UP_MS = 20000;
+const MID_MS = 1500;
+const hold = (megabytes) => {
   const buf = Buffer.alloc(megabytes * 1024 * 1024, 1);
-  setTimeout(() => { if (buf[0] !== 1) throw new Error('unreachable'); }, 2500);
-}, delay);
+  writeFileSync(join(barrier, 'ready-' + process.pid), '');
+  const giveUp = Date.now() + GIVE_UP_MS;
+  const poll = setInterval(() => {
+    if (!existsSync(release) && Date.now() < giveUp) return;
+    clearInterval(poll);
+    if (buf[0] !== 1) throw new Error('unreachable');
+    process.exit(0);
+  }, 50);
+};
 
 if (process.argv[2] === 'child') {
-  hold(${mb}, 0);
+  hold(${mb});
 } else if (process.argv[2] === 'late') {
   // Allocates only AFTER the intermediary that launched it has exited, so its
   // memory is attributable solely through durable ownership.
-  hold(${orphanMb}, 1500);
+  const mid = Number(process.argv[3]);
+  const poll = setInterval(() => {
+    try {
+      process.kill(mid, 0);
+    } catch {
+      clearInterval(poll);
+      hold(${orphanMb});
+    }
+  }, 50);
 } else if (process.argv[2] === 'mid') {
-  const c = spawn(process.execPath, [self, 'late'], {
+  const c = spawn(process.execPath, [self, 'late', String(process.pid)], {
     detached: true,
     stdio: 'ignore',
   });
   c.unref();
-  setTimeout(() => process.exit(0), 700);
+  // Outlive several samples, so the holder is admitted while it is still
+  // linked to the run. An intermediary that exits before any sample is the
+  // KNOWN LIMIT in scripts/measure-run.mjs, not a case this test claims.
+  setTimeout(() => process.exit(0), MID_MS);
 } else {
+  mkdirSync(barrier);
   for (let i = 0; i < ${attached}; i += 1) fork(self, ['child']);
   for (let i = 0; i < ${detached}; i += 1) {
     const c = spawn(process.execPath, [self, 'child'], {
@@ -77,7 +113,20 @@ if (process.argv[2] === 'child') {
     c.unref();
   }
   ${orphanMb > 0 ? "fork(self, ['mid']);" : ''}
-  setTimeout(() => {}, 5000);
+  const giveUp = Date.now() + GIVE_UP_MS;
+  const poll = setInterval(() => {
+    const ready = readdirSync(barrier).filter((n) => n.startsWith('ready-'));
+    if (ready.length >= ${holders}) {
+      clearInterval(poll);
+      setTimeout(() => {
+        writeFileSync(release, '');
+        setTimeout(() => process.exit(0), 300);
+      }, HOLD_MS);
+    } else if (Date.now() > giveUp) {
+      writeFileSync(release, '');
+      process.exit(1);
+    }
+  }, 50);
 }
 `;
 }
