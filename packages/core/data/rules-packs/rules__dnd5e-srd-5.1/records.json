@@ -92864,15 +92864,45 @@
         "effects": [
           {
             "id": "c2-residual-dwarven-persuasion",
-            "kind": "advantage",
-            "roll": "Charisma (Persuasion) checks",
-            "condition": "interacting with dwarves"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "charisma"
+                ],
+                "skill": [
+                  "Persuasion"
+                ],
+                "againstQuotes": [
+                  "interact with dwarves"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While wearing this belt"
+            }
           },
           {
             "id": "c2-residual-dwarven-poison-save",
-            "kind": "advantage",
-            "roll": "saving throws",
-            "condition": "against poison; wearer is not a dwarf"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "againstQuotes": [
+                  "poison"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "If you aren’t a dwarf, you gain the following additional benefits while wearing the belt"
+            }
           },
           {
             "id": "c2-static-belt-dwarvenkind-poison",
@@ -93263,10 +93293,24 @@
           },
           {
             "id": "m7-berserker-other-weapons",
-            "kind": "advantage",
+            "kind": "rollModifier",
             "mode": "disadvantage",
-            "appliesTo": "attack rolls with weapons other than the axe",
-            "exception": "no foe within 60 feet that bearer can see or hear"
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "attack",
+                "attackForm": [
+                  "weapon"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "unless no foe is within 60 feet of you that you can see or hear"
+            },
+            "binding": {
+              "stateId": "m7-berserker-axe-curse"
+            }
           },
           {
             "id": "m7-berserker-forced-attacks",
@@ -93476,9 +93520,27 @@
         "effects": [
           {
             "id": "c2-residual-elvenkind-stealth",
-            "kind": "advantage",
-            "roll": "Dexterity (Stealth) checks",
-            "condition": "rely on moving silently"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "dexterity"
+                ],
+                "skill": [
+                  "Stealth"
+                ],
+                "againstQuotes": [
+                  "moving silently"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While you wear these boots"
+            }
           },
           {
             "id": "c2-residual-silent-steps",
@@ -93811,10 +93873,19 @@
         "effects": [
           {
             "id": "c2-residual-speed-opportunity-attacks",
-            "kind": "rollPenaltyDice",
+            "kind": "rollModifier",
             "mode": "disadvantage",
-            "roll": "opportunity attacks against wearer",
-            "condition": "boots active"
+            "holder": "quoted",
+            "holderQuote": "any creature that makes an opportunity attack against you",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "If you do, the boots double your walking speed"
+            }
           },
           {
             "kind": "speedMultiplier",
@@ -95332,9 +95403,25 @@
         "effects": [
           {
             "id": "c2-residual-invocation-zone",
-            "kind": "advantage",
-            "roll": "attack rolls, saving throws, and ability checks",
-            "condition": "creature within the burning candle's light (dim light in a 30-foot radius) whose alignment matches that of the candle"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "quoted",
+            "holderQuote": "Any creature within that light whose alignment matches that of the candle",
+            "rolls": [
+              {
+                "category": "attack"
+              },
+              {
+                "category": "savingThrow"
+              },
+              {
+                "category": "abilityCheck"
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While lit"
+            }
           },
           {
             "id": "c2-cast-gate",
@@ -96772,10 +96859,18 @@
         "effects": [
           {
             "id": "c2-residual-displacement-attacks",
-            "kind": "rollPenaltyDice",
+            "kind": "rollModifier",
             "mode": "disadvantage",
-            "roll": "attack rolls against wearer",
-            "condition": "displacement active"
+            "holder": "attackers-against-holder",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While you wear this cloak"
+            }
           }
         ]
       },
@@ -96876,16 +96971,52 @@
         "effects": [
           {
             "id": "c2-residual-elvenkind-perception",
-            "kind": "rollPenaltyDice",
+            "kind": "rollModifier",
             "mode": "disadvantage",
-            "roll": "Wisdom (Perception) checks",
-            "condition": "made to see wearer while hood is up"
+            "holder": "quoted",
+            "holderQuote": "made to see you",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "wisdom"
+                ],
+                "skill": [
+                  "Perception"
+                ],
+                "reliesOn": [
+                  "sight"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While you wear this cloak with its hood up"
+            }
           },
           {
             "id": "c2-residual-elvenkind-stealth",
-            "kind": "advantage",
-            "roll": "Dexterity (Stealth) checks",
-            "condition": "made to hide while hood is up"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "dexterity"
+                ],
+                "skill": [
+                  "Stealth"
+                ],
+                "againstQuotes": [
+                  "made to hide"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While you wear this cloak with its hood up"
+            }
           }
         ]
       },
@@ -97249,8 +97380,24 @@
         "effects": [
           {
             "id": "c2-residual-bat-stealth",
-            "kind": "advantage",
-            "roll": "Dexterity (Stealth) checks"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "dexterity"
+                ],
+                "skill": [
+                  "Stealth"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While wearing this cloak"
+            }
           },
           {
             "id": "c2-cast-polymorph",
@@ -100557,12 +100704,28 @@
           },
           {
             "id": "m7-demon-armor-disadvantage",
-            "kind": "advantage",
+            "kind": "rollModifier",
             "mode": "disadvantage",
-            "appliesTo": [
-              "attack rolls against demons",
-              "saving throws against demon spells and special abilities"
-            ]
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "attack"
+              },
+              {
+                "category": "savingThrow",
+                "againstQuotes": [
+                  "their spells and special abilities"
+                ]
+              }
+            ],
+            "target": {
+              "kind": "quoted",
+              "quote": "demons"
+            },
+            "window": {
+              "kind": "while",
+              "quote": "While wearing the armor"
+            }
           }
         ]
       },
@@ -101031,15 +101194,39 @@
         "effects": [
           {
             "id": "c2-residual-dragon-presence-save",
-            "kind": "advantage",
-            "roll": "saving throws",
-            "condition": "against dragons’ Frightful Presence"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "againstQuotes": [
+                  "the Frightful Presence"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While wearing this armor"
+            }
           },
           {
             "id": "c2-residual-dragon-breath-save",
-            "kind": "advantage",
-            "roll": "saving throws",
-            "condition": "against dragon breath weapons"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "againstQuotes": [
+                  "breath weapons of dragons"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While wearing this armor"
+            }
           },
           {
             "id": "c2-static-dragon-scale-mail-ac",
@@ -103602,9 +103789,30 @@
         "effects": [
           {
             "id": "c2-residual-minute-investigation",
-            "kind": "advantage",
-            "roll": "Intelligence (Investigation) checks",
-            "condition": "rely on sight while searching an area or studying an object within 1 foot"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "intelligence"
+                ],
+                "skill": [
+                  "Investigation"
+                ],
+                "reliesOn": [
+                  "sight"
+                ],
+                "againstQuotes": [
+                  "while searching an area or studying an object within that range"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While wearing them"
+            }
           }
         ]
       },
@@ -103677,9 +103885,27 @@
         "effects": [
           {
             "id": "c2-residual-eagle-perception",
-            "kind": "advantage",
-            "roll": "Wisdom (Perception) checks",
-            "condition": "rely on sight"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "wisdom"
+                ],
+                "skill": [
+                  "Perception"
+                ],
+                "reliesOn": [
+                  "sight"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While wearing them"
+            }
           }
         ]
       },
@@ -109438,9 +109664,21 @@
         "effects": [
           {
             "id": "c2-residual-holy-avenger-aura-saves",
-            "kind": "advantage",
-            "roll": "saving throws",
-            "condition": "against spells and other magical effects; you and all creatures friendly to you in the aura while you hold the drawn sword; 10-foot radius, or 30 feet if you have 17 or more levels in the paladin class"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "againstQuotes": [
+                  "spells and other magical effects"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While you hold the drawn sword, it creates an aura in a 10-foot radius around you"
+            }
           },
           {
             "id": "c2-static-holy-avenger-attack-damage",
@@ -109456,6 +109694,24 @@
               "fiend",
               "undead"
             ]
+          },
+          {
+            "id": "c2-residual-holy-avenger-aura-allies-saves",
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "allies-of-self",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "againstQuotes": [
+                  "spells and other magical effects"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While you hold the drawn sword, it creates an aura in a 10-foot radius around you"
+            }
           }
         ]
       },
@@ -112197,9 +112453,21 @@
           },
           {
             "id": "c2-residual-iron-flask-known-save",
-            "kind": "advantage",
-            "roll": "the DC 17 Wisdom saving throw to avoid being trapped in the flask",
-            "condition": "target has been trapped by this flask before"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "wisdom"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "If the target has been trapped by the flask before"
+            }
           }
         ]
       },
@@ -113677,9 +113945,21 @@
         "effects": [
           {
             "id": "c2-residual-spell-resistance-saves",
-            "kind": "advantage",
-            "roll": "saving throws",
-            "condition": "against spells"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "againstQuotes": [
+                  "spells"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "while you wear this cloak"
+            }
           }
         ]
       },
@@ -114781,9 +115061,21 @@
           },
           {
             "id": "c2-residual-mirror-known-save",
-            "kind": "advantage",
-            "roll": "the DC 15 Charisma saving throw to avoid being trapped in the mirror",
-            "condition": "creature knows mirror’s nature"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "ability": [
+                  "charisma"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "if the creature knows the mirror’s nature"
+            }
           },
           {
             "id": "c2-residual-mirror-construct-auto-success",
@@ -115070,9 +115362,21 @@
         "effects": [
           {
             "id": "c2-residual-adaptation-gas-saves",
-            "kind": "advantage",
-            "roll": "saving throws",
-            "condition": "against harmful gases and vapors"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "againstQuotes": [
+                  "harmful gases and vapors"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While wearing this necklace"
+            }
           },
           {
             "kind": "breathes",
@@ -115893,9 +116197,25 @@
         "effects": [
           {
             "id": "c2-residual-oathbow-sworn-enemy-attacks",
-            "kind": "advantage",
-            "roll": "attack rolls",
-            "condition": "ranged attack roll made with this weapon against your sworn enemy"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "attack",
+                "attackForm": [
+                  "ranged"
+                ]
+              }
+            ],
+            "target": {
+              "kind": "quoted",
+              "quote": "your sworn enemy"
+            },
+            "window": {
+              "kind": "while",
+              "quote": "When you make a ranged attack roll with this weapon against your sworn enemy"
+            }
           },
           {
             "id": "c2-residual-oathbow-ignore-cover-range",
@@ -115920,9 +116240,21 @@
           },
           {
             "id": "m7-oathbow-other-weapons",
-            "kind": "advantage",
+            "kind": "rollModifier",
             "mode": "disadvantage",
-            "appliesTo": "attack rolls with all other weapons while sworn enemy lives"
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "attack",
+                "attackForm": [
+                  "weapon"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While your sworn enemy lives, you have disadvantage on attack rolls with all other weapons"
+            }
           }
         ]
       },
@@ -119558,9 +119890,32 @@
         "effects": [
           {
             "id": "c2-residual-potion-climb-checks",
-            "kind": "advantage",
-            "roll": "Strength (Athletics) checks",
-            "condition": "checks to climb during one-hour duration"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "strength"
+                ],
+                "skill": [
+                  "Athletics"
+                ],
+                "againstQuotes": [
+                  "you make to climb"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "duration",
+              "quote": "for 1 hour",
+              "duration": {
+                "kind": "timed",
+                "amount": 1,
+                "unit": "hour"
+              }
+            }
           },
           {
             "id": "climbing",
@@ -119574,14 +119929,31 @@
           },
           {
             "id": "climb-advantage",
-            "kind": "checkBonus",
-            "ability": "strength",
-            "skill": "athletics",
+            "kind": "rollModifier",
             "mode": "advantage",
-            "scope": "checks to climb",
-            "duration": {
-              "amount": 1,
-              "unit": "hour"
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "strength"
+                ],
+                "skill": [
+                  "Athletics"
+                ],
+                "againstQuotes": [
+                  "you make to climb"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "duration",
+              "quote": "for 1 hour",
+              "duration": {
+                "kind": "timed",
+                "amount": 1,
+                "unit": "hour"
+              }
             }
           },
           {
@@ -123178,16 +123550,38 @@
         "effects": [
           {
             "id": "c2-residual-elemental-command-attacks",
-            "kind": "advantage",
-            "roll": "attack rolls",
-            "condition": "target elemental is from linked plane"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ],
+            "target": {
+              "kind": "quoted",
+              "quote": "elementals from the linked plane"
+            },
+            "window": {
+              "kind": "while",
+              "quote": "While wearing this ring"
+            }
           },
           {
             "id": "c2-residual-elemental-command-defense",
-            "kind": "rollPenaltyDice",
+            "kind": "rollModifier",
             "mode": "disadvantage",
-            "roll": "attack rolls against wearer",
-            "condition": "attacker elemental is from linked plane"
+            "holder": "quoted",
+            "holderQuote": "elementals from the linked plane",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While wearing this ring"
+            }
           },
           {
             "id": "c2-dominate-air-elemental",
@@ -127882,9 +128276,21 @@
         "effects": [
           {
             "id": "c2-residual-spell-turning-saves",
-            "kind": "advantage",
-            "roll": "saving throws",
-            "condition": "spell that targets only you (not in an area of effect)"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "againstQuotes": [
+                  "any spell that targets only you (not in an area of effect)"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While wearing this ring"
+            }
           }
         ]
       },
@@ -129031,9 +129437,27 @@
         "effects": [
           {
             "id": "c2-residual-robe-eyes-perception",
-            "kind": "advantage",
-            "roll": "Wisdom (Perception) checks",
-            "condition": "rely on sight"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "wisdom"
+                ],
+                "skill": [
+                  "Perception"
+                ],
+                "reliesOn": [
+                  "sight"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While you wear the robe"
+            }
           },
           {
             "id": "c2-residual-robe-eyes-cannot-avert",
@@ -129375,6 +129799,22 @@
             },
             "targets": "creatures in bright light that can see wearer at activation",
             "duration": "until end of wearer next turn"
+          },
+          {
+            "id": "vwcl-scintillating-colors-attackers-disadvantage",
+            "kind": "rollModifier",
+            "mode": "disadvantage",
+            "holder": "quoted",
+            "holderQuote": "Creatures that can see you",
+            "rolls": [
+              {
+                "category": "attack"
+              }
+            ],
+            "window": {
+              "kind": "until",
+              "quote": "until the end of your next turn"
+            }
           }
         ]
       },
@@ -129752,9 +130192,21 @@
         "effects": [
           {
             "id": "c2-residual-archmagi-magic-saves",
-            "kind": "advantage",
-            "roll": "saving throws",
-            "condition": "against spells and magical effects"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "againstQuotes": [
+                  "spells and other magical effects"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "while wearing the robe"
+            }
           },
           {
             "id": "c2-static-archmagi-spell-save-dc",
@@ -130766,6 +131218,30 @@
             "sense": "invisible-hostile-location",
             "condition": "you and any creature friendly to you while in the bright light of the planted rod (the rod’s head stops glowing and the effect ends after 10 minutes, or when a creature uses an action to pull the rod from the ground): the location of any invisible hostile creature that is also in the bright light",
             "id": "m3-rod-of-alertness-sense-invisible-hostile-location"
+          },
+          {
+            "id": "vwcl-rod-of-alertness-advantage",
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "ability": [
+                  "wisdom"
+                ],
+                "skill": [
+                  "Perception"
+                ]
+              },
+              {
+                "category": "initiative"
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While holding the rod"
+            }
           }
         ]
       },
@@ -132304,6 +132780,26 @@
           {
             "id": "release-rope"
           }
+        ],
+        "effects": [
+          {
+            "id": "vwcl-rope-of-climbing-climb-advantage",
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "target",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "againstQuotes": [
+                  "made to climb it"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While knotted"
+            }
+          }
         ]
       },
       "executionReadiness": {
@@ -132794,9 +133290,21 @@
         "effects": [
           {
             "id": "c2-residual-scarab-spell-saves",
-            "kind": "advantage",
-            "roll": "saving throws",
-            "condition": "against spells while the scarab is on your person"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "againstQuotes": [
+                  "spells"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "while it is on your person"
+            }
           }
         ]
       },
@@ -133914,15 +134422,39 @@
         "effects": [
           {
             "id": "c2-residual-spellguard-saves",
-            "kind": "advantage",
-            "roll": "saving throws",
-            "condition": "against spells and magical effects"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "againstQuotes": [
+                  "spells and other magical effects"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While holding this shield"
+            }
           },
           {
             "id": "c2-residual-spellguard-attacks",
-            "kind": "rollPenaltyDice",
+            "kind": "rollModifier",
             "mode": "disadvantage",
-            "roll": "spell attacks against wearer"
+            "holder": "attackers-against-holder",
+            "rolls": [
+              {
+                "category": "attack",
+                "attackForm": [
+                  "spell"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While holding this shield"
+            }
           }
         ]
       },
@@ -138792,9 +139324,21 @@
         "effects": [
           {
             "id": "c2-residual-magi-spell-saves",
-            "kind": "advantage",
-            "roll": "saving throws",
-            "condition": "against spells"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "againstQuotes": [
+                  "spells"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While holding the staff"
+            }
           },
           {
             "id": "c2-cast-conjure-elemental",
@@ -146010,15 +146554,39 @@
         "effects": [
           {
             "id": "c2-residual-assisted-escape-save",
-            "kind": "advantage",
-            "roll": "saving throw",
-            "condition": "while holding the wand, you use your reaction to expend 1 charge on a saving throw you make to avoid being paralyzed or restrained"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "savingThrow",
+                "againstQuotes": [
+                  "to avoid being paralyzed or restrained"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While holding the wand"
+            }
           },
           {
             "id": "c2-residual-assisted-escape-check",
-            "kind": "advantage",
-            "roll": "ability check",
-            "condition": "while holding the wand, you expend 1 charge on any check you make to escape a grapple"
+            "kind": "rollModifier",
+            "mode": "advantage",
+            "holder": "self",
+            "rolls": [
+              {
+                "category": "abilityCheck",
+                "againstQuotes": [
+                  "to escape a grapple"
+                ]
+              }
+            ],
+            "window": {
+              "kind": "while",
+              "quote": "While holding the wand"
+            }
           },
           {
             "id": "c2-cast-hold-monster",
