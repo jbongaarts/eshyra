@@ -81,7 +81,7 @@ eshyra play
 ```
 
 `OpenAiNativeModelClient` sends the key only as an HTTPS bearer credential to
-the OpenAI Chat Completions endpoint. It is not placed in prompts, tool
+the OpenAI Responses endpoint (`/v1/responses`, `store: false`). It is not placed in prompts, tool
 payloads, diagnostics, or serialized client state. `ESHYRA_MODEL` optionally
 overrides the OpenAI primary-DM model, and `ESHYRA_AUDIT_MODEL` overrides the
 mechanics-auditor model. If OpenAI is the only available provider,
