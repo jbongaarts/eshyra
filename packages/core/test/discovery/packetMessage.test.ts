@@ -111,14 +111,32 @@ function candidateSpan(text: string, candidateKey: string): string {
   return next < 0 ? text.slice(start) : text.slice(start, next);
 }
 
+/**
+ * Default-option renders, shared across this file. One discovery run costs
+ * ~350ms (fresh database, pack install, every stage), and several cases render
+ * the same probe. The result is deeply readonly and rendering is asserted
+ * deterministic below (E10, which deliberately calls `run` directly so it
+ * never reads this cache), so sharing it changes no case's evidence.
+ */
+const defaultRenders = new Map<
+  string,
+  ReturnType<typeof renderContextPacketMessage>
+>();
+
 /** Render one probe and hand back the text, closing the database. */
 function render(
   probeId: string,
   options?: Parameters<typeof run>[1],
 ): ReturnType<typeof renderContextPacketMessage> {
+  if (options === undefined) {
+    const cached = defaultRenders.get(probeId);
+    if (cached !== undefined) return cached;
+  }
   const { trace, db } = run(probeId, options);
   try {
-    return renderContextPacketMessage(trace);
+    const rendered = renderContextPacketMessage(trace);
+    if (options === undefined) defaultRenders.set(probeId, rendered);
+    return rendered;
   } finally {
     db.close();
   }
@@ -652,8 +670,11 @@ describe('context-packet message renderer', () => {
   });
 
   // E9 — section 7.3 and section 13.2: no usage claim, no score.
-  it('claims no model usage and reports no coverage figure', () => {
-    for (const probeId of ['P3', 'P4', 'P8', 'P9', 'P12']) {
+  // One case per probe: each is a full discovery run, and five of them in one
+  // case exceeded the 5s timeout under CI load (eshyra-irmv).
+  it.each(['P3', 'P4', 'P8', 'P9', 'P12'])(
+    'claims no model usage and reports no coverage figure (%s)',
+    (probeId) => {
       const rendered = render(probeId);
       expect(rendered.modelUsageClaim).toBeNull();
       expect(rendered.text).not.toMatch(
@@ -662,8 +683,8 @@ describe('context-packet message renderer', () => {
       expect(rendered.text).not.toMatch(
         /\bthe model (?:used|relied on|consulted)\b/iu,
       );
-    }
-  });
+    },
+  );
 
   // E10 — an empty packet is legible as empty, and rendering is deterministic.
   it('renders an empty packet distinctly and deterministically', () => {
