@@ -114,9 +114,11 @@ function candidateSpan(text: string, candidateKey: string): string {
 /**
  * Default-option renders, shared across this file. One discovery run costs
  * ~350ms (fresh database, pack install, every stage), and several cases render
- * the same probe. The result is deeply readonly and rendering is asserted
- * deterministic below (E10, which deliberately calls `run` directly so it
- * never reads this cache), so sharing it changes no case's evidence.
+ * the same probe. Callers only read the result: it is typed readonly at the
+ * top level, though not deeply (route evidence is a plain Record), so a case
+ * must never mutate what `render` returns. Every miss uses a fresh database
+ * built from fixed fixture inputs. E10 calls `run` directly, so its
+ * determinism check never reads this cache. Explicit options always bypass it.
  */
 const defaultRenders = new Map<
   string,
@@ -247,18 +249,19 @@ function walkClassifiedLeaves(
 
 describe('context-packet message renderer', () => {
   // E1 — source prose reaches the text verbatim, not as a JSON encoding.
-  it('renders dragon and Fireball source prose verbatim', () => {
-    const dragon = render('P3');
-    expect(dragon.text).toContain('or half as much damage on a successful one');
-    const fireball = render('P4');
-    expect(fireball.text).toContain('a 20-foot-radius sphere');
+  // One case per probe, so each discovery run has its own deadline
+  // (eshyra-irmv).
+  it.each([
+    ['dragon', 'P3', 'or half as much damage on a successful one'],
+    ['Fireball', 'P4', 'a 20-foot-radius sphere'],
+  ])('renders %s source prose verbatim', (_name, probeId, prose) => {
+    const rendered = render(probeId);
+    expect(rendered.text).toContain(prose);
     // A prose field that went through JSON.stringify would carry these; the
     // fixture corpus's field-9 substrings are matched against readable text.
-    for (const rendered of [dragon, fireball]) {
-      expect(rendered.text).not.toContain('\\n');
-      expect(rendered.text).not.toContain('\\"');
-      expect(rendered.bytes).toBe(Buffer.byteLength(rendered.text, 'utf8'));
-    }
+    expect(rendered.text).not.toContain('\\n');
+    expect(rendered.text).not.toContain('\\"');
+    expect(rendered.bytes).toBe(Buffer.byteLength(rendered.text, 'utf8'));
   });
 
   /**
@@ -526,7 +529,7 @@ describe('context-packet message renderer', () => {
   // carries the branch (eshyra-o9bd.19.4.3.1), so it must draw no omission
   // note. The success-branch note itself is exercised on a reconstructed
   // omission in projectionLimitProvenance.test.ts.
-  it('discloses each projection limit in its own candidate block', () => {
+  it('discloses each projection limit in its own candidate block (dragon)', () => {
     const dragonSpan = candidateSpan(
       render('P3').text,
       'creature:adult-black-dragon',
@@ -537,10 +540,12 @@ describe('context-packet message renderer', () => {
     expect(dragonSpan).toContain(
       'The source describes an area, but no typed mechanics.area projection exists.',
     );
+  });
 
-    // Fireball's sphere is typed from its printed sentence
-    // (eshyra-o9bd.19.4.1.1), so it draws no area note; the area note itself
-    // is exercised on an untyped area in projectionLimitProvenance.test.ts.
+  // Fireball's sphere is typed from its printed sentence
+  // (eshyra-o9bd.19.4.1.1), so it draws no area note; the area note itself
+  // is exercised on an untyped area in projectionLimitProvenance.test.ts.
+  it('discloses each projection limit in its own candidate block (Fireball)', () => {
     const fireballSpan = candidateSpan(render('P4').text, 'spell:fireball');
     expect(fireballSpan).not.toContain(
       'The source describes an area, but no typed mechanics.area projection exists.',
@@ -614,7 +619,7 @@ describe('context-packet message renderer', () => {
 
   // E6 — campaign material appears beside its governing source material, with
   // the jhpt-owned identity, scope, provenance and lifecycle intact.
-  it('renders a house rule and a ruling inside the governing candidate block', () => {
+  it('renders a house rule inside the governing candidate block', () => {
     const houseRule = candidateSpan(render('P10').text, 'spell:fireball');
     for (const field of [
       'identity=',
@@ -628,7 +633,9 @@ describe('context-packet message renderer', () => {
       'governing records=',
     ])
       expect(houseRule).toContain(field);
+  });
 
+  it('renders a ruling inside the governing candidate block', () => {
     const ruling = candidateSpan(
       render('P7', { executionId: 'with-active-ruling' }).text,
       'magic-item:cube-of-force',
@@ -639,9 +646,11 @@ describe('context-packet message renderer', () => {
   });
 
   // E7 — a must-consider candidate never disappears silently, under EITHER
-  // budget (design section 6.3).
-  it('discloses must-consider overflow from both budgets', () => {
-    for (const budget of [{ maxCandidates: 1 }, { maxPacketBytes: 400 }]) {
+  // budget (design section 6.3). One case per budget: each is a full discovery
+  // run (eshyra-irmv).
+  it.each([{ maxCandidates: 1 }, { maxPacketBytes: 400 }])(
+    'discloses must-consider overflow under budget %o',
+    (budget) => {
       const rendered = render('P9', { budget });
       expect(
         rendered.mustConsiderOverflow.length,
@@ -655,8 +664,8 @@ describe('context-packet message renderer', () => {
         for (const route of item.routes)
           expect(rendered.text).toContain(`route ${route.routeClass}`);
       }
-    }
-  });
+    },
+  );
 
   // E8 — source ambiguity is stated, never silently resolved.
   it('renders a source ambiguity with its interpretations unresolved', () => {
