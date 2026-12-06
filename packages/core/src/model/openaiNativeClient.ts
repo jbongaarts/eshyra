@@ -4,7 +4,6 @@ import {
   type ModelCallTrace,
   type SessionDebugSink,
 } from '../debug/sessionDebug.js';
-import { redactSecrets } from '../memory/turnFailureDiagnostic.js';
 import type {
   ModelAdapterCapabilities,
   ModelClient,
@@ -168,6 +167,33 @@ function toInputItems(message: ModelMessage): OpenAiInputItem[] {
   return items;
 }
 
+/**
+ * Provider-supplied identifiers (error codes/types, tool names, Node error
+ * codes) that are safe to surface. Anything that does not match is dropped:
+ * provider free text can quote request data, including replayed reasoning, so
+ * it never crosses the adapter's failure boundary (eshyra-jn4t).
+ */
+const SAFE_IDENTIFIER = /^[A-Za-z][A-Za-z0-9_.-]{0,63}$/;
+
+function safeIdentifier(value: unknown): string | undefined {
+  return typeof value === 'string' && SAFE_IDENTIFIER.test(value)
+    ? value
+    : undefined;
+}
+
+/** `" (code X)"` from a provider error object's code or type, when safe. */
+function errorCodeSuffix(error: unknown): string {
+  if (!isJsonObject(error)) return '';
+  const code = safeIdentifier(error.code) ?? safeIdentifier(error.type);
+  return code === undefined ? '' : ` (code ${code})`;
+}
+
+/** `' for tool "x"'` when the provider-supplied tool name is safe to show. */
+function forTool(name: unknown): string {
+  const safe = safeIdentifier(name);
+  return safe === undefined ? '' : ` for tool "${safe}"`;
+}
+
 /** A provider payload that violates the Responses contract (fail closed). */
 class ResponsePayloadError extends Error {
   readonly rateLimited: boolean;
@@ -211,6 +237,67 @@ function nonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.length > 0;
 }
 
+function optionalString(value: unknown): boolean {
+  return value === undefined || typeof value === 'string';
+}
+
+function optionalArray(value: unknown): boolean {
+  return value === undefined || value === null || Array.isArray(value);
+}
+
+/**
+ * Validate an output `message` item against the Responses output-message
+ * contract (assistant role; `output_text` or `refusal` parts only) and return
+ * its text. Every part is checked because the item is replayed verbatim as
+ * input on the next round.
+ */
+function messageText(item: JsonObject): string[] {
+  if (item.role !== 'assistant' || !Array.isArray(item.content)) {
+    throw new ResponsePayloadError('returned a malformed message item');
+  }
+  const text: string[] = [];
+  for (const part of item.content) {
+    if (!isJsonObject(part)) {
+      throw new ResponsePayloadError('returned a malformed message part');
+    }
+    if (
+      part.type === 'output_text' &&
+      typeof part.text === 'string' &&
+      optionalArray(part.annotations) &&
+      optionalArray(part.logprobs)
+    ) {
+      text.push(part.text);
+    } else if (part.type !== 'refusal' || typeof part.refusal !== 'string') {
+      throw new ResponsePayloadError('returned a malformed message part');
+    }
+  }
+  return text;
+}
+
+/** Validate a `reasoning` item's replayed fields (content stays opaque). */
+function validateReasoning(item: JsonObject): void {
+  const encrypted = item.encrypted_content;
+  const summaryOk =
+    Array.isArray(item.summary) &&
+    item.summary.every(
+      (part) =>
+        isJsonObject(part) &&
+        part.type === 'summary_text' &&
+        typeof part.text === 'string',
+    );
+  if (
+    !summaryOk ||
+    !(
+      encrypted === undefined ||
+      encrypted === null ||
+      typeof encrypted === 'string'
+    ) ||
+    !optionalArray(item.content)
+  ) {
+    throw new ResponsePayloadError('returned a malformed reasoning item');
+  }
+}
+
 /**
  * Validate and normalize a Responses envelope. Throws
  * {@link ResponsePayloadError} for any failed, error-bearing, or malformed
@@ -233,16 +320,13 @@ function parseResponse(
     throw new ResponsePayloadError('returned a malformed response status');
   }
   if (raw.error !== undefined && raw.error !== null) {
-    const error = isJsonObject(raw.error) ? raw.error : {};
-    const detail =
-      typeof error.message === 'string' ? error.message : 'unspecified error';
     throw new ResponsePayloadError(
-      `response failed: ${detail}`,
-      error.code === 'rate_limit_exceeded',
+      `response failed${errorCodeSuffix(raw.error)}`,
+      isJsonObject(raw.error) && raw.error.code === 'rate_limit_exceeded',
     );
   }
   if (status === 'failed') {
-    throw new ResponsePayloadError('response failed: unspecified error');
+    throw new ResponsePayloadError('response failed');
   }
   if (!Array.isArray(raw.output)) {
     throw new ResponsePayloadError('response contained no output');
@@ -257,25 +341,16 @@ function parseResponse(
     if (!isJsonObject(item) || typeof item.type !== 'string') {
       throw new ResponsePayloadError('returned a malformed output item');
     }
+    if (!optionalString(item.id) || !optionalString(item.status)) {
+      throw new ResponsePayloadError(
+        `returned a malformed ${safeIdentifier(item.type) ?? 'output'} item`,
+      );
+    }
     output.push(item);
     if (item.type === 'message') {
-      if (item.role !== undefined && item.role !== 'assistant') {
-        throw new ResponsePayloadError('returned a message with a bad role');
-      }
-      if (!Array.isArray(item.content)) {
-        throw new ResponsePayloadError('returned a message without content');
-      }
-      for (const part of item.content) {
-        if (!isJsonObject(part) || typeof part.type !== 'string') {
-          throw new ResponsePayloadError('returned a malformed message part');
-        }
-        if (part.type === 'output_text') {
-          if (typeof part.text !== 'string') {
-            throw new ResponsePayloadError('returned malformed output_text');
-          }
-          textParts.push(part.text);
-        }
-      }
+      textParts.push(...messageText(item));
+    } else if (item.type === 'reasoning') {
+      validateReasoning(item);
     } else if (item.type === 'function_call') {
       const { call_id: callId, name, arguments: args } = item;
       if (!nonEmptyString(name)) {
@@ -285,23 +360,18 @@ function parseResponse(
       }
       if (!nonEmptyString(callId)) {
         throw new ResponsePayloadError(
-          `returned function call "${name}" without a call_id`,
+          `returned a function call without a call_id${forTool(name)}`,
         );
       }
       if (callIds.has(callId) || priorCallIds.has(callId)) {
         throw new ResponsePayloadError(
-          `returned duplicate function call_id "${callId}"`,
+          `returned duplicate function call_id${forTool(name)}`,
         );
       }
       callIds.add(callId);
       if (typeof args !== 'string') {
         throw new ResponsePayloadError(
-          `returned non-string arguments for tool "${name}"`,
-        );
-      }
-      if (item.status !== undefined && typeof item.status !== 'string') {
-        throw new ResponsePayloadError(
-          `returned a malformed status for tool "${name}"`,
+          `returned non-string arguments${forTool(name)}`,
         );
       }
       const itemUnfinished =
@@ -319,11 +389,19 @@ function parseResponse(
         if (itemUnfinished) continue;
         throw new ResponsePayloadError(
           validJson
-            ? `returned non-object arguments for tool "${name}"`
-            : `returned invalid JSON arguments for tool "${name}"`,
+            ? `returned non-object arguments${forTool(name)}`
+            : `returned invalid JSON arguments${forTool(name)}`,
         );
       }
       toolCalls.push({ id: callId, name, args: parsedArgs });
+    } else {
+      // Only item types this adapter can validate are replayed. An unknown
+      // type (e.g. a hosted-tool call Eshyra never requested) fails closed.
+      throw new ResponsePayloadError(
+        `returned an unsupported output item type${
+          safeIdentifier(item.type) ? ` "${item.type}"` : ''
+        }`,
+      );
     }
   }
 
@@ -334,9 +412,11 @@ function parseResponse(
     callIds.size > 0 &&
     (unfinishedCall || (status !== undefined && status !== 'completed'))
   ) {
+    const statusLabel = safeIdentifier(status) ?? 'completed';
+    const reasonLabel = safeIdentifier(reason);
     throw new ResponsePayloadError(
-      `response ended with status "${String(status ?? 'completed')}"` +
-        (typeof reason === 'string' ? ` (${reason})` : '') +
+      `response ended with status "${statusLabel}"` +
+        (reasonLabel ? ` (${reasonLabel})` : '') +
         ' before its tool call(s) completed; no tool was executed',
     );
   }
@@ -373,53 +453,120 @@ const MONTHS = [
   'Nov',
   'Dec',
 ] as const;
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
+const LONG_DAYS = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+] as const;
 const MONTH = MONTHS.join('|');
+const TIME = '(\\d{2}):(\\d{2}):(\\d{2})';
 const IMF_FIXDATE = new RegExp(
-  `^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), (\\d{2}) (${MONTH}) (\\d{4}) (\\d{2}):(\\d{2}):(\\d{2}) GMT$`,
+  `^(${DAYS.join('|')}), (\\d{2}) (${MONTH}) (\\d{4}) ${TIME} GMT$`,
 );
 const RFC850_DATE = new RegExp(
-  `^(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), (\\d{2})-(${MONTH})-(\\d{2}) (\\d{2}):(\\d{2}):(\\d{2}) GMT$`,
+  `^(${LONG_DAYS.join('|')}), (\\d{2})-(${MONTH})-(\\d{2}) ${TIME} GMT$`,
 );
 const ASCTIME_DATE = new RegExp(
-  `^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) (${MONTH}) ( \\d|\\d{2}) (\\d{2}):(\\d{2}):(\\d{2}) (\\d{4})$`,
+  `^(${DAYS.join('|')}) (${MONTH}) ( \\d|\\d{2}) ${TIME} (\\d{4})$`,
 );
 
-/** Parse an RFC 9110 HTTP-date (all three accepted forms) to epoch ms. */
+interface HttpDateFields {
+  readonly weekday: number;
+  readonly day: number;
+  readonly month: number;
+  readonly year: number;
+  readonly hh: number;
+  readonly mm: number;
+  readonly ss: number;
+}
+
+/**
+ * Epoch ms for validated fields, or `undefined` when the calendar date,
+ * weekday, or time-of-day is impossible. A leap second (`:60`) is accepted
+ * only at 23:59 UTC and resolves to the following second.
+ */
+function httpDateEpoch(f: HttpDateFields): number | undefined {
+  const date = new Date(Date.UTC(f.year, f.month, f.day));
+  if (
+    date.getUTCFullYear() !== f.year ||
+    date.getUTCMonth() !== f.month ||
+    date.getUTCDate() !== f.day ||
+    date.getUTCDay() !== f.weekday ||
+    f.hh > 23 ||
+    f.mm > 59 ||
+    f.ss > 60 ||
+    (f.ss === 60 && (f.hh !== 23 || f.mm !== 59))
+  ) {
+    return undefined;
+  }
+  return Date.UTC(f.year, f.month, f.day, f.hh, f.mm, f.ss);
+}
+
+function monthIndex(name: string): number {
+  return MONTHS.indexOf(name as (typeof MONTHS)[number]);
+}
+
+/**
+ * Parse an RFC 9110 §5.6.7 HTTP-date (IMF-fixdate, RFC 850, or asctime) to
+ * epoch ms with full semantic validation; malformed dates yield `undefined`.
+ */
 function parseHttpDate(raw: string, now: number): number | undefined {
-  let day: string;
-  let month: string;
-  let year: number;
-  let time: [string, string, string];
   const imf = IMF_FIXDATE.exec(raw);
-  const rfc850 = imf ? null : RFC850_DATE.exec(raw);
-  const asctime = imf || rfc850 ? null : ASCTIME_DATE.exec(raw);
   if (imf) {
-    [day, month] = [imf[1], imf[2]];
-    year = Number(imf[3]);
-    time = [imf[4], imf[5], imf[6]];
-  } else if (rfc850) {
-    [day, month] = [rfc850[1], rfc850[2]];
-    // RFC 9110 §5.6.7: a two-digit year more than 50 years in the future is
-    // the most recent past year with the same last two digits.
-    year = 2000 + Number(rfc850[3]);
-    if (year > new Date(now).getUTCFullYear() + 50) year -= 100;
-    time = [rfc850[4], rfc850[5], rfc850[6]];
-  } else if (asctime) {
-    [month, day] = [asctime[1], asctime[2].trim()];
-    time = [asctime[3], asctime[4], asctime[5]];
-    year = Number(asctime[6]);
-  } else {
-    return undefined;
+    return httpDateEpoch({
+      weekday: DAYS.indexOf(imf[1] as (typeof DAYS)[number]),
+      day: Number(imf[2]),
+      month: monthIndex(imf[3]),
+      year: Number(imf[4]),
+      hh: Number(imf[5]),
+      mm: Number(imf[6]),
+      ss: Number(imf[7]),
+    });
   }
-  const monthIndex = MONTHS.indexOf(month as (typeof MONTHS)[number]);
-  const [hh, mm, ss] = time.map(Number);
-  const at = Date.UTC(year, monthIndex, Number(day), hh, mm, ss);
-  const check = new Date(at);
-  // Reject impossible calendar values (e.g. 31 Feb) instead of rolling over.
-  if (check.getUTCDate() !== Number(day) || hh > 23 || mm > 59 || ss > 60) {
-    return undefined;
+  const rfc850 = RFC850_DATE.exec(raw);
+  if (rfc850) {
+    const fields = {
+      weekday: LONG_DAYS.indexOf(rfc850[1] as (typeof LONG_DAYS)[number]),
+      day: Number(rfc850[2]),
+      month: monthIndex(rfc850[3]),
+      hh: Number(rfc850[5]),
+      mm: Number(rfc850[6]),
+      ss: Number(rfc850[7]),
+    };
+    // A two-digit year that would be more than 50 years after `now` (full
+    // timestamp comparison) is the most recent past year with those digits.
+    const limit = new Date(now);
+    limit.setUTCFullYear(limit.getUTCFullYear() + 50);
+    let year = 2000 + Number(rfc850[4]);
+    const probe = Date.UTC(
+      year,
+      fields.month,
+      fields.day,
+      fields.hh,
+      fields.mm,
+      fields.ss,
+    );
+    if (probe > limit.getTime()) year -= 100;
+    return httpDateEpoch({ ...fields, year });
   }
-  return at;
+  const asctime = ASCTIME_DATE.exec(raw);
+  if (asctime) {
+    return httpDateEpoch({
+      weekday: DAYS.indexOf(asctime[1] as (typeof DAYS)[number]),
+      month: monthIndex(asctime[2]),
+      day: Number(asctime[3].trim()),
+      hh: Number(asctime[4]),
+      mm: Number(asctime[5]),
+      ss: Number(asctime[6]),
+      year: Number(asctime[7]),
+    });
+  }
+  return undefined;
 }
 
 /**
@@ -443,48 +590,6 @@ function retryAfterSeconds(
     : Math.max(0, Math.ceil((at - now) / 1000));
 }
 
-/** Replay-item keys whose string values are wire structure, not content. */
-const STRUCTURAL_KEYS = new Set(['type', 'role', 'status']);
-
-/**
- * Every content string in the replayed provider output carried by this
- * request (reasoning summaries and encrypted content, commentary, call
- * arguments). A provider error may echo request data; these must not cross
- * into errors, debug events, usage records, or persisted diagnostics.
- */
-function replayedStrings(messages: readonly ModelMessage[]): string[] {
-  const found = new Set<string>();
-  const walk = (value: unknown, key?: string): void => {
-    if (typeof value === 'string') {
-      if (key === undefined || !STRUCTURAL_KEYS.has(key)) found.add(value);
-    } else if (Array.isArray(value)) {
-      for (const entry of value) walk(entry);
-    } else if (isJsonObject(value)) {
-      for (const [k, v] of Object.entries(value)) walk(v, k);
-    }
-  };
-  for (const message of messages) {
-    if (message.role === 'assistant') walk(replayItems(message.providerState));
-  }
-  return [...found]
-    .filter((v) => v.length >= 6)
-    .sort((a, b) => b.length - a.length);
-}
-
-/** Opaque-blob runs (encrypted content is long base64-like text). */
-const OPAQUE_RUN = /[A-Za-z0-9+/=_-]{40,}/g;
-
-/**
- * Sanitize provider-controlled text before it leaves the adapter: credential
- * redaction, removal of any replayed provider-output string, and of long
- * opaque runs that could be a partial echo of encrypted content.
- */
-function scrubProviderText(text: string, replayed: readonly string[]): string {
-  let out = redactSecrets(text);
-  for (const value of replayed) out = out.split(value).join('[redacted]');
-  return out.replace(OPAQUE_RUN, '[redacted]');
-}
-
 /** Ids of every call already present in the request history. */
 function priorCallIds(messages: readonly ModelMessage[]): Set<string> {
   const ids = new Set<string>();
@@ -502,16 +607,31 @@ function priorCallIds(messages: readonly ModelMessage[]): Set<string> {
   return ids;
 }
 
-async function errorMessage(response: Response): Promise<string> {
+/**
+ * Safe description of a failed HTTP response: status plus the provider's error
+ * code/type when it is a plain identifier. The provider's message and the
+ * status text are deliberately not used (see {@link SAFE_IDENTIFIER}).
+ */
+async function httpFailure(response: Response): Promise<string> {
+  let suffix = '';
   try {
-    const body = (await response.json()) as {
-      error?: { message?: unknown };
-    };
-    if (typeof body.error?.message === 'string') return body.error.message;
+    const body: unknown = await response.json();
+    if (isJsonObject(body)) suffix = errorCodeSuffix(body.error);
   } catch {
-    // Fall through to the status text when the body is empty or not JSON.
+    // Empty or non-JSON body: the status alone is reported.
   }
-  return response.statusText || `HTTP ${response.status}`;
+  return `HTTP ${response.status}${suffix}`;
+}
+
+/** Safe description of a transport failure: error class and Node code only. */
+function transportFailure(err: unknown): string {
+  const name = err instanceof Error ? safeIdentifier(err.name) : undefined;
+  const cause =
+    err instanceof Error && isJsonObject(err.cause) ? err.cause : {};
+  const code =
+    safeIdentifier(cause.code) ??
+    safeIdentifier((err as { code?: unknown })?.code);
+  return `${name ?? 'transport error'}${code ? ` (${code})` : ''}`;
 }
 
 /**
@@ -542,8 +662,6 @@ export class OpenAiNativeModelClient implements ModelClient {
     const tools = toNativeTools(input.tools);
     const forwardedToolNames = tools.map((tool) => tool.name);
     const items = input.messages.flatMap(toInputItems);
-    const replayed = replayedStrings(input.messages);
-    const scrub = (text: string): string => scrubProviderText(text, replayed);
     const apiKey = this.#resolveAuth().env.OPENAI_API_KEY;
     if (!apiKey) {
       const message = 'OPENAI_API_KEY is required for the OpenAI API adapter';
@@ -572,7 +690,7 @@ export class OpenAiNativeModelClient implements ModelClient {
         }),
       });
     } catch (err) {
-      const message = scrub(err instanceof Error ? err.message : String(err));
+      const message = transportFailure(err);
       this.#recordDebug(input, forwardedToolNames, {
         ok: false,
         error: message,
@@ -581,7 +699,7 @@ export class OpenAiNativeModelClient implements ModelClient {
     }
 
     if (!response.ok) {
-      const message = scrub(await errorMessage(response));
+      const message = await httpFailure(response);
       this.#recordDebug(input, forwardedToolNames, {
         ok: false,
         error: message,
@@ -592,9 +710,7 @@ export class OpenAiNativeModelClient implements ModelClient {
           retryAfterSeconds(response),
         );
       }
-      throw new ModelClientError(
-        `OpenAI API call failed (${response.status}): ${message}`,
-      );
+      throw new ModelClientError(`OpenAI API call failed: ${message}`);
     }
 
     let body: unknown;
@@ -613,7 +729,11 @@ export class OpenAiNativeModelClient implements ModelClient {
     try {
       parsed = parseResponse(body, priorCallIds(input.messages));
     } catch (err) {
-      const detail = scrub(err instanceof Error ? err.message : String(err));
+      // Payload errors are built only from fixed text and safe identifiers.
+      const detail =
+        err instanceof ResponsePayloadError
+          ? err.message
+          : 'returned an unreadable response';
       this.#recordDebug(input, forwardedToolNames, {
         ok: false,
         error: detail,

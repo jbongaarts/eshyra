@@ -440,20 +440,31 @@ describe('OpenAiNativeModelClient', () => {
 
   it('normalizes HTTP, transport, malformed JSON, failed, and missing-output failures', async () => {
     fetchMock.mockResolvedValueOnce(
-      Response.json({ error: { message: 'bad request' } }, { status: 400 }),
+      Response.json(
+        { error: { message: 'bad request', type: 'invalid_request_error' } },
+        { status: 400 },
+      ),
     );
     await expect(
       new OpenAiNativeModelClient('m', auth).complete({
         messages: [{ role: 'user', content: 'x' }],
       }),
-    ).rejects.toThrowError(/OpenAI API call failed \(400\): bad request/);
+    ).rejects.toThrowError(
+      /^OpenAI API call failed: HTTP 400 \(code invalid_request_error\)$/,
+    );
 
-    fetchMock.mockRejectedValueOnce(new Error('network failed Bearer sk-leak'));
+    fetchMock.mockRejectedValueOnce(
+      new TypeError('fetch failed Bearer sk-leak', {
+        cause: { code: 'ECONNRESET' },
+      }),
+    );
     await expect(
       new OpenAiNativeModelClient('m', auth).complete({
         messages: [{ role: 'user', content: 'x' }],
       }),
-    ).rejects.toThrowError(/\[redacted\]/);
+    ).rejects.toThrowError(
+      /^OpenAI API call failed: TypeError \(ECONNRESET\)$/,
+    );
 
     fetchMock.mockResolvedValueOnce(new Response('not json'));
     await expect(
@@ -473,7 +484,7 @@ describe('OpenAiNativeModelClient', () => {
       Response.json({
         id: 'x',
         status: 'failed',
-        error: { message: 'server_error' },
+        error: { code: 'server_error', message: 'details withheld' },
         output: [],
       }),
     );
@@ -481,7 +492,9 @@ describe('OpenAiNativeModelClient', () => {
       new OpenAiNativeModelClient('m', auth).complete({
         messages: [{ role: 'user', content: 'x' }],
       }),
-    ).rejects.toThrowError(/response failed: server_error/);
+    ).rejects.toThrowError(
+      /^OpenAI API response failed \(code server_error\)$/,
+    );
   });
 
   it('records native protocol diagnostics and never lets the sink break a turn', async () => {
@@ -715,20 +728,109 @@ describe('OpenAiNativeModelClient', () => {
       },
     );
 
-    it('rejects a message part without a type before a sibling call executes', async () => {
-      fetchMock.mockResolvedValueOnce(
-        Response.json({
-          id: 'r',
-          status: 'completed',
-          output: [
-            { type: 'message', role: 'assistant', content: [{ text: 'hi' }] },
-            functionCall('call_ok', 'roll', '{"dice":"1d20"}'),
-          ],
-        }),
-      );
-      const err = await runLoop().catch((e: unknown) => e);
-      expect(err).toBeInstanceOf(ModelClientError);
-      expect(invocations).toHaveLength(0);
+    const text = (t: string) => ({ type: 'output_text', text: t });
+    it.each([
+      {
+        label: 'a part without a type',
+        item: { type: 'message', role: 'assistant', content: [{ text: 'hi' }] },
+      },
+      {
+        label: 'a message without a role',
+        item: { type: 'message', content: [text('hi')] },
+      },
+      {
+        label: 'a user-role message',
+        item: { type: 'message', role: 'user', content: [text('hi')] },
+      },
+      {
+        label: 'an object-valued message status',
+        item: {
+          type: 'message',
+          role: 'assistant',
+          status: { s: 1 },
+          content: [text('hi')],
+        },
+      },
+      {
+        label: 'a numeric refusal',
+        item: {
+          type: 'message',
+          role: 'assistant',
+          content: [{ type: 'refusal', refusal: 7 }],
+        },
+      },
+      {
+        label: 'an input-only input_text part',
+        item: {
+          type: 'message',
+          role: 'assistant',
+          content: [{ type: 'input_text', text: 'hi' }],
+        },
+      },
+      {
+        label: 'non-array annotations',
+        item: {
+          type: 'message',
+          role: 'assistant',
+          content: [{ type: 'output_text', text: 'hi', annotations: 'x' }],
+        },
+      },
+      {
+        label: 'a reasoning item with a malformed summary',
+        item: { type: 'reasoning', summary: [{ type: 'summary_text' }] },
+      },
+      {
+        label: 'a reasoning item with numeric encrypted content',
+        item: { type: 'reasoning', summary: [], encrypted_content: 5 },
+      },
+      {
+        label: 'an unsupported item type',
+        item: { type: 'web_search_call', id: 'ws_1', status: 'completed' },
+      },
+      {
+        label: 'a numeric item id',
+        item: { type: 'message', id: 9, role: 'assistant', content: [] },
+      },
+    ])(
+      'rejects $label before a valid sibling call executes',
+      async ({ item }) => {
+        fetchMock.mockResolvedValueOnce(
+          Response.json({
+            id: 'r',
+            status: 'completed',
+            output: [item, functionCall('call_ok', 'roll', '{"dice":"1d20"}')],
+          }),
+        );
+        const err = await runLoop().catch((e: unknown) => e);
+        expect(err).toBeInstanceOf(ModelClientError);
+        expect(invocations).toHaveLength(0);
+      },
+    );
+
+    it('accepts valid refusal and annotated output_text parts', async () => {
+      fetchMock
+        .mockResolvedValueOnce(
+          Response.json({
+            id: 'r',
+            status: 'completed',
+            output: [
+              {
+                type: 'message',
+                id: 'msg_1',
+                role: 'assistant',
+                status: 'completed',
+                content: [
+                  { type: 'output_text', text: 'Rolling.', annotations: [] },
+                  { type: 'refusal', refusal: 'Not that part.' },
+                ],
+              },
+              functionCall('call_ok', 'roll', '{"dice":"1d20"}'),
+            ],
+          }),
+        )
+        .mockResolvedValueOnce(completion({ content: 'Done.' }));
+      await expect(runLoop()).resolves.toMatchObject({ narration: 'Done.' });
+      expect(invocations).toHaveLength(1);
     });
 
     it('rejects a call_id reused from an earlier round of the same turn', async () => {
@@ -757,52 +859,102 @@ describe('OpenAiNativeModelClient', () => {
       expect(fetchMock).toHaveBeenCalledTimes(2);
     });
 
-    const MARKER = 'enc-reasoning-1';
-    const LONG_ECHO =
-      'QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVphYmNkZWZnaGlqa2xtbm9w';
-    it.each([
+    // Replayed reasoning in the first response: summary text and encrypted
+    // content. Provider error text below quotes, escapes, or truncates them.
+    const SUMMARY = 'The goblin hides\nbehind the barrel';
+    const CIPHER = 'gAAAAABcipherTEXTzzQ9';
+    const echoes = [
+      `could not decrypt ${CIPHER}`,
+      `excerpt: ${CIPHER.slice(3, 15)}`,
+      `escaped: ${JSON.stringify(SUMMARY)}`,
+      `partial: ${SUMMARY.slice(4, 16)}`,
+    ];
+    const reasoningTurn = () =>
+      Response.json({
+        id: 'resp_1',
+        status: 'completed',
+        output: [
+          {
+            type: 'reasoning',
+            id: 'rs_1',
+            summary: [{ type: 'summary_text', text: SUMMARY }],
+            encrypted_content: CIPHER,
+          },
+          functionCall('call_a', 'roll', '{"dice":"1d20"}'),
+        ],
+      });
+    const failures = echoes.flatMap((echo) => [
       {
-        label: 'an HTTP error',
+        label: `HTTP 400 echoing "${echo.slice(0, 8)}"`,
         fail: () =>
           Response.json(
-            { error: { message: `invalid_encrypted_content: ${MARKER}` } },
+            { error: { code: 'invalid_encrypted_content', message: echo } },
             { status: 400 },
           ),
         type: ModelClientError,
+        safe: /^OpenAI API call failed: HTTP 400 \(code invalid_encrypted_content\)$/,
+        retry: undefined,
       },
       {
-        label: 'an HTTP 429',
+        label: `HTTP 429 echoing "${echo.slice(0, 8)}"`,
         fail: () =>
           Response.json(
-            { error: { message: `rate limited near ${MARKER}` } },
-            { status: 429 },
+            { error: { code: 'rate_limit_exceeded', message: echo } },
+            { status: 429, headers: { 'retry-after': '45' } },
           ),
         type: ModelRateLimitError,
+        safe: /^OpenAI API rate limit: HTTP 429 \(code rate_limit_exceeded\)$/,
+        retry: 45,
       },
       {
-        label: 'an error-bearing envelope',
+        label: `status-text fallback echoing "${echo.slice(0, 8)}"`,
+        fail: () => new Response('<html>', { status: 502, statusText: echo }),
+        type: ModelClientError,
+        safe: /^OpenAI API call failed: HTTP 502$/,
+        retry: undefined,
+      },
+      {
+        label: `failed envelope echoing "${echo.slice(0, 8)}"`,
         fail: () =>
           Response.json({
             id: 'r',
             status: 'failed',
-            error: {
-              code: 'invalid_encrypted_content',
-              message: `could not decrypt ${MARKER} ${LONG_ECHO}`,
-            },
+            error: { code: 'server_error', message: echo },
             output: [],
           }),
         type: ModelClientError,
+        safe: /^OpenAI API response failed \(code server_error\)$/,
+        retry: undefined,
       },
       {
-        label: 'a transport error',
+        label: `rate-limit envelope echoing "${echo.slice(0, 8)}"`,
+        fail: () =>
+          Response.json(
+            {
+              id: 'r',
+              status: 'failed',
+              error: { code: 'rate_limit_exceeded', message: echo },
+              output: [],
+            },
+            { headers: { 'retry-after': '45' } },
+          ),
+        type: ModelRateLimitError,
+        safe: /^OpenAI API rate limit: response failed \(code rate_limit_exceeded\)$/,
+        retry: 45,
+      },
+      {
+        label: `transport error echoing "${echo.slice(0, 8)}"`,
         fail: () => {
-          throw new Error(`socket closed while sending ${MARKER}`);
+          throw new Error(echo);
         },
         type: ModelClientError,
+        safe: /^OpenAI API call failed: Error$/,
+        retry: undefined,
       },
-    ])(
-      'keeps replayed provider output out of $label on the error channels',
-      async ({ fail, type }) => {
+    ]);
+    it.each(failures)(
+      'never lets replayed provider output cross the failure boundary: $label',
+      async ({ fail, type, safe, retry }) => {
         const sink = {
           captureContent: true as const,
           events: [] as ModelCallDebugEvent[],
@@ -811,12 +963,7 @@ describe('OpenAiNativeModelClient', () => {
           },
         };
         fetchMock
-          .mockResolvedValueOnce(
-            completion({
-              content: 'Rolling.',
-              toolCalls: [functionCall('call_a', 'roll', '{"dice":"1d20"}')],
-            }),
-          )
+          .mockResolvedValueOnce(reasoningTurn())
           .mockImplementationOnce(async () => fail());
 
         const err = await runLoop(
@@ -825,16 +972,28 @@ describe('OpenAiNativeModelClient', () => {
 
         expect(err).toBeInstanceOf(type);
         const message = String((err as Error).message);
-        expect(message).toContain('[redacted]');
-        const leaked = [message, JSON.stringify(sink.events)].join('\n');
-        expect(leaked).not.toContain(MARKER);
-        expect(leaked).not.toContain(LONG_ECHO);
+        expect(message).toMatch(safe);
+        if (err instanceof ModelRateLimitError) {
+          expect(err.retryAfterSeconds).toBe(retry);
+        }
+        const failed = sink.events.filter((e) => !e.outcome.ok);
+        expect(failed).toHaveLength(1);
+        const crossed = [message, JSON.stringify(failed)].join('\n');
+        for (const fragment of [
+          'cipher',
+          'goblin',
+          'barrel',
+          'decrypt',
+          'excerpt',
+        ]) {
+          expect(crossed.toLowerCase()).not.toContain(fragment);
+        }
         expect(invocations).toHaveLength(1);
       },
     );
   });
 
-  it('redacts credential-shaped provider text in thrown and recorded errors', async () => {
+  it('keeps unsafe provider identifiers out of thrown and recorded errors', async () => {
     const sink = collectingSink();
     fetchMock.mockResolvedValueOnce(
       completion({
@@ -845,8 +1004,9 @@ describe('OpenAiNativeModelClient', () => {
       .complete({ messages: [{ role: 'user', content: 'x' }] })
       .catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ModelClientError);
-    expect(String((err as Error).message)).not.toContain('sk-leakleakleak');
-    expect(String((err as Error).message)).toContain('[redacted]');
+    expect(String((err as Error).message)).toBe(
+      'OpenAI API returned invalid JSON arguments',
+    );
     expect(JSON.stringify(sink.events)).not.toContain('sk-leakleakleak');
   });
 
@@ -885,6 +1045,36 @@ describe('OpenAiNativeModelClient', () => {
       },
       { label: 'free text', header: 'soon', expected: undefined },
       { label: 'no header', header: undefined, expected: undefined },
+      {
+        label: 'a wrong weekday',
+        header: 'Sun, 05 Dec 2026 12:02:00 GMT',
+        expected: undefined,
+      },
+      {
+        label: 'a mid-day :60 second',
+        header: 'Sat, 05 Dec 2026 12:02:60 GMT',
+        expected: undefined,
+      },
+      {
+        label: 'a valid leap second',
+        header: 'Sat, 31 Dec 2016 23:59:60 GMT',
+        now: '2016-12-31T23:59:00Z',
+        // POSIX time has no leap seconds: 23:59:60 is the next midnight.
+        expected: 60,
+      },
+      {
+        label: 'an RFC 850 year resolved to the past century',
+        header: 'Sunday, 05-Dec-76 12:00:00 GMT',
+        now: '2026-01-01T12:00:00Z',
+        expected: 0,
+      },
+      {
+        label: 'an RFC 850 year just inside the 50-year window',
+        header: 'Wednesday, 01-Jan-76 11:59:59 GMT',
+        now: '2026-01-01T12:00:00Z',
+        expected:
+          (Date.UTC(2076, 0, 1, 11, 59, 59) - Date.UTC(2026, 0, 1, 12)) / 1000,
+      },
     ];
     const forms = [
       {
@@ -913,9 +1103,9 @@ describe('OpenAiNativeModelClient', () => {
 
     it.each(matrix)(
       '$form with $label keeps rate-limit class and hint $expected',
-      async ({ respond, header, expected }) => {
+      async ({ respond, header, expected, now }) => {
         vi.useFakeTimers({ toFake: ['Date'] });
-        vi.setSystemTime(new Date('2026-12-05T12:00:00Z'));
+        vi.setSystemTime(new Date(now ?? '2026-12-05T12:00:00Z'));
         fetchMock.mockResolvedValueOnce(
           respond(header === undefined ? {} : { 'retry-after': header }),
         );
