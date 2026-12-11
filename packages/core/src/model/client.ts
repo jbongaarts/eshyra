@@ -239,7 +239,7 @@ export interface ModelToolCall {
 /**
  * Provider-neutral result for a native tool call. Adapters render this into
  * their provider's required history shape (for example, Anthropic
- * `tool_result` blocks or OpenAI `tool` messages).
+ * `tool_result` blocks or OpenAI Responses `function_call_output` items).
  */
 export interface ModelToolResult {
   /** Provider-assigned id copied from the corresponding tool call. */
@@ -303,6 +303,22 @@ export interface ModelMessage {
   readonly toolCalls?: readonly ModelToolCall[];
   readonly toolResults?: readonly ModelToolResult[];
   readonly stopReason?: ModelStopReason;
+  /**
+   * Opaque provider continuation state copied verbatim from
+   * {@link ModelCompleteResult.providerState} onto the assistant message that
+   * answered it. Only the adapter that produced it may interpret it (e.g. the
+   * OpenAI Responses adapter replays its ordered output items, including
+   * encrypted reasoning, on the next tool round). It is in-memory turn-loop
+   * history only: never persist, display, or log it.
+   */
+  readonly providerState?: unknown;
+  /**
+   * Set by the turn loop when `content` on a native `toolResults` message is
+   * its own synthetic continuation guidance rather than caller text. A native
+   * adapter whose provider treats text after tool results as the end of the
+   * tool cycle may omit such content; caller-supplied text is always sent.
+   */
+  readonly syntheticContinuation?: true;
 }
 
 /**
@@ -356,6 +372,13 @@ export interface ModelCompleteResult {
    * Used as a safe correlation handle in usage records — never a secret.
    */
   readonly requestId?: string;
+  /**
+   * Opaque adapter-owned continuation state (see
+   * {@link ModelMessage.providerState}). Orchestrators that append this
+   * completion to history as an assistant message must carry it unchanged;
+   * adapters that need none leave it absent.
+   */
+  readonly providerState?: unknown;
 }
 
 /**

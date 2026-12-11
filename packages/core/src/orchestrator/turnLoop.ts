@@ -355,6 +355,9 @@ export async function runModelLoop(
         ? { toolCalls: completion.toolCalls }
         : {}),
       ...(completion.stopReason ? { stopReason: completion.stopReason } : {}),
+      ...(completion.providerState !== undefined
+        ? { providerState: completion.providerState }
+        : {}),
     });
     messages.push({
       role: 'user',
@@ -363,6 +366,9 @@ export async function runModelLoop(
           ? renderToolResults(fencedResults)
           : 'Tool results are attached. Continue the turn: call more tools if needed, otherwise reply with final narration only.',
       ...(nativeResults.length > 0 ? { toolResults: nativeResults } : {}),
+      ...(fencedResults.length === 0 && nativeResults.length > 0
+        ? { syntheticContinuation: true as const }
+        : {}),
     });
   }
 

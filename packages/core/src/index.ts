@@ -430,7 +430,7 @@ export type {
   OpenAiAuthSource,
   OpenAiNativeDebugOptions,
 } from './model/openaiNativeClient.js';
-// OpenAI Chat Completions adapter (eshyra-fxxf, ADR 0010). Returns native
+// OpenAI Responses API adapter (eshyra-fxxf, eshyra-jn4t, ADR 0010). Returns native
 // `ModelToolCall[]` for the Eshyra-owned outer turn loop.
 export {
   OPENAI_NATIVE_ADAPTER_CAPABILITIES,
