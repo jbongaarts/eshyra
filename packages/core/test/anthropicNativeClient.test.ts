@@ -49,6 +49,11 @@ import {
 } from '../src/model/anthropicNativeClient.js';
 import { ModelClientError, ModelRateLimitError } from '../src/model/client.js';
 import {
+  type ToolContext,
+  ToolRegistry,
+} from '../src/orchestrator/toolRegistry.js';
+import { runModelLoop } from '../src/orchestrator/turnLoop.js';
+import {
   AMBIGUOUS_LOOKUP_CASES,
   expectProviderPayloadQualified,
   realAmbiguousLookup,
@@ -610,5 +615,105 @@ describe('AnthropicNativeModelClient', () => {
       }).complete({ messages: [{ role: 'user', content: 'hi' }] });
       expect(out.text).toBe('narration');
     });
+  });
+
+  describe('through the Eshyra-owned turn loop (production consumer)', () => {
+    const invocations: unknown[] = [];
+    const runLoop = () =>
+      runModelLoop({
+        model: new AnthropicNativeModelClient('claude-opus-5-5'),
+        registry: new ToolRegistry().register({
+          name: 'roll',
+          description: 'roll dice',
+          mutates: false,
+          inputSchema: rollTool.inputSchema,
+          run: (args) => {
+            invocations.push(args);
+            return { ok: true, data: { total: 17 } };
+          },
+        }),
+        toolCtx: {} as ToolContext,
+        system: 'Be a DM.',
+        initialUserMessage: 'Attack!',
+        maxToolRounds: 3,
+      });
+    const toolUse = (id: string, dice: string) => ({
+      type: 'tool_use',
+      id,
+      name: 'roll',
+      input: { dice },
+    });
+
+    beforeEach(() => {
+      invocations.length = 0;
+    });
+
+    it.each([
+      { label: 'a single call', ids: ['toolu_a'] },
+      { label: 'parallel calls', ids: ['toolu_a', 'toolu_b'] },
+    ])(
+      'replays signed thinking and redacted_thinking unmodified for $label',
+      async ({ ids }) => {
+        const round1 = [
+          { type: 'thinking', thinking: '', signature: 'sig-1' },
+          { type: 'redacted_thinking', data: 'opaque-redacted' },
+          { type: 'text', text: 'Rolling.', citations: null },
+          ...ids.map((id, n) => toolUse(id, `1d${20 + n}`)),
+        ];
+        createMock
+          .mockResolvedValueOnce(
+            message({ content: round1, stop_reason: 'tool_use' }),
+          )
+          .mockResolvedValueOnce(
+            message({ content: [{ type: 'text', text: 'You hit.' }] }),
+          );
+
+        await expect(runLoop()).resolves.toMatchObject({
+          narration: 'You hit.',
+        });
+
+        expect(invocations).toEqual(
+          ids.map((_, n) => ({ dice: `1d${20 + n}` })),
+        );
+        const second = createMock.mock.calls[1][0] as {
+          messages: Array<{ role: string; content: unknown }>;
+        };
+        expect(second.messages[1]).toEqual({
+          role: 'assistant',
+          content: round1,
+        });
+        expect(second.messages[2]).toMatchObject({
+          role: 'user',
+          content: [
+            ...ids.map((id) => ({ type: 'tool_result', tool_use_id: id })),
+            { type: 'text' },
+          ],
+        });
+      },
+    );
+
+    it.each([
+      { label: 'a lone tool_use', content: [toolUse('toolu_a', '1d20')] },
+      {
+        label: 'thinking, text and tool_use',
+        content: [
+          { type: 'thinking', thinking: '', signature: 'sig-1' },
+          { type: 'text', text: 'Rolling.' },
+          toolUse('toolu_a', '1d20'),
+          toolUse('toolu_b', '1d4'),
+        ],
+      },
+    ])(
+      'never executes tool calls from a max_tokens response with $label',
+      async ({ content }) => {
+        createMock.mockResolvedValueOnce(
+          message({ content, stop_reason: 'max_tokens' }),
+        );
+        const err = await runLoop().catch((e: unknown) => e);
+        expect(err).toBeInstanceOf(ModelClientError);
+        expect(String((err as Error).message)).toMatch(/no tool was executed/);
+        expect(invocations).toHaveLength(0);
+      },
+    );
   });
 });

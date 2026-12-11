@@ -138,6 +138,36 @@ function toResultPayload(result: ModelToolResult['result']): unknown {
   return toToolResultPayload(result);
 }
 
+const REPLAY_STATE_KIND = 'anthropic-messages-content';
+
+/**
+ * Opaque continuation state attached to each result (see
+ * `ModelCompleteResult.providerState`). Anthropic requires the assistant turn
+ * to be returned unmodified when sending tool results: thinking and
+ * redacted_thinking blocks carry signatures, and Opus 5.5 thinks adaptively by
+ * default. So the response's own ordered content blocks are replayed verbatim
+ * on the next tool round (eshyra-7x6o). In-memory turn history only.
+ */
+interface AnthropicReplayState {
+  readonly kind: typeof REPLAY_STATE_KIND;
+  readonly content: readonly Anthropic.ContentBlock[];
+}
+
+function replayContent(
+  state: unknown,
+): Anthropic.ContentBlockParam[] | undefined {
+  if (typeof state !== 'object' || state === null) return undefined;
+  const candidate = state as Partial<AnthropicReplayState>;
+  if (
+    candidate.kind !== REPLAY_STATE_KIND ||
+    !Array.isArray(candidate.content)
+  ) {
+    return undefined;
+  }
+  // Response blocks are valid request params for the same assistant turn.
+  return [...candidate.content] as Anthropic.ContentBlockParam[];
+}
+
 /**
  * Render one provider-neutral {@link ModelMessage} into the native Anthropic
  * message shape, projecting structured tool calls onto `tool_use` blocks and
@@ -146,6 +176,8 @@ function toResultPayload(result: ModelToolResult['result']): unknown {
  */
 function toNativeMessage(message: ModelMessage): Anthropic.MessageParam {
   if (message.role === 'assistant') {
+    const replay = replayContent(message.providerState);
+    if (replay !== undefined) return { role: 'assistant', content: replay };
     const calls = message.toolCalls ?? [];
     if (calls.length === 0) {
       return { role: 'assistant', content: message.content };
@@ -288,6 +320,17 @@ export class AnthropicNativeModelClient implements ModelClient {
         args: block.input,
       }));
     const stopReason = toStopReason(response.stop_reason);
+    if (response.stop_reason === 'max_tokens' && toolCalls.length > 0) {
+      // Truncated tool generation: the final tool_use block may be partial even
+      // when its input parses. No tool may run from a truncated response.
+      const message =
+        'Anthropic response hit max_tokens during tool generation; no tool was executed';
+      this.#recordDebug(input, forwardedToolNames, {
+        ok: false,
+        error: message,
+      });
+      throw new ModelClientError(message);
+    }
     const usage: ModelUsage = {
       inputTokens: response.usage.input_tokens,
       outputTokens: response.usage.output_tokens,
@@ -312,6 +355,10 @@ export class AnthropicNativeModelClient implements ModelClient {
       ...(stopReason ? { stopReason } : {}),
       usage,
       requestId: response.id,
+      providerState: {
+        kind: REPLAY_STATE_KIND,
+        content: response.content,
+      } satisfies AnthropicReplayState,
     };
   }
 
