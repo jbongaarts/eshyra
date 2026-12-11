@@ -312,6 +312,13 @@ export interface ModelMessage {
    * history only: never persist, display, or log it.
    */
   readonly providerState?: unknown;
+  /**
+   * Set by the turn loop when `content` on a native `toolResults` message is
+   * its own synthetic continuation guidance rather than caller text. A native
+   * adapter whose provider treats text after tool results as the end of the
+   * tool cycle may omit such content; caller-supplied text is always sent.
+   */
+  readonly syntheticContinuation?: true;
 }
 
 /**

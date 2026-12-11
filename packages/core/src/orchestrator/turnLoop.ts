@@ -366,6 +366,9 @@ export async function runModelLoop(
           ? renderToolResults(fencedResults)
           : 'Tool results are attached. Continue the turn: call more tools if needed, otherwise reply with final narration only.',
       ...(nativeResults.length > 0 ? { toolResults: nativeResults } : {}),
+      ...(fencedResults.length === 0 && nativeResults.length > 0
+        ? { syntheticContinuation: true as const }
+        : {}),
     });
   }
 

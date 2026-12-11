@@ -49,6 +49,11 @@ import {
 } from '../src/model/anthropicNativeClient.js';
 import { ModelClientError, ModelRateLimitError } from '../src/model/client.js';
 import {
+  type ToolContext,
+  ToolRegistry,
+} from '../src/orchestrator/toolRegistry.js';
+import { runModelLoop } from '../src/orchestrator/turnLoop.js';
+import {
   AMBIGUOUS_LOOKUP_CASES,
   expectProviderPayloadQualified,
   realAmbiguousLookup,
@@ -610,5 +615,188 @@ describe('AnthropicNativeModelClient', () => {
       }).complete({ messages: [{ role: 'user', content: 'hi' }] });
       expect(out.text).toBe('narration');
     });
+  });
+
+  describe('through the Eshyra-owned turn loop (production consumer)', () => {
+    const invocations: unknown[] = [];
+    const runLoop = () =>
+      runModelLoop({
+        model: new AnthropicNativeModelClient('claude-opus-5-5'),
+        registry: new ToolRegistry().register({
+          name: 'roll',
+          description: 'roll dice',
+          mutates: false,
+          inputSchema: rollTool.inputSchema,
+          run: (args) => {
+            invocations.push(args);
+            return { ok: true, data: { total: 17 } };
+          },
+        }),
+        toolCtx: {} as ToolContext,
+        system: 'Be a DM.',
+        initialUserMessage: 'Attack!',
+        maxToolRounds: 3,
+      });
+    const toolUse = (id: string, dice: string) => ({
+      type: 'tool_use',
+      id,
+      name: 'roll',
+      input: { dice },
+    });
+
+    beforeEach(() => {
+      invocations.length = 0;
+    });
+
+    it.each([
+      { label: 'a single call', ids: ['toolu_a'] },
+      { label: 'parallel calls', ids: ['toolu_a', 'toolu_b'] },
+    ])(
+      'replays signed thinking and redacted_thinking unmodified for $label',
+      async ({ ids }) => {
+        const round1 = [
+          { type: 'thinking', thinking: '', signature: 'sig-1' },
+          { type: 'redacted_thinking', data: 'opaque-redacted' },
+          { type: 'text', text: 'Rolling.', citations: null },
+          ...ids.map((id, n) => toolUse(id, `1d${20 + n}`)),
+        ];
+        // Independent snapshot: the mock below hands round1 itself to the
+        // adapter, so the expectation must not share that object.
+        const expectedReplay = structuredClone(round1);
+        createMock
+          .mockResolvedValueOnce(
+            message({ content: round1, stop_reason: 'tool_use' }),
+          )
+          .mockResolvedValueOnce(
+            message({ content: [{ type: 'text', text: 'You hit.' }] }),
+          );
+
+        await expect(runLoop()).resolves.toMatchObject({
+          narration: 'You hit.',
+        });
+
+        expect(invocations).toEqual(
+          ids.map((_, n) => ({ dice: `1d${20 + n}` })),
+        );
+        const second = createMock.mock.calls[1][0] as {
+          messages: Array<{ role: string; content: unknown }>;
+        };
+        expect(second.messages[1]).toEqual({
+          role: 'assistant',
+          content: expectedReplay,
+        });
+        // Tool results go alone, in call order: Anthropic documents that text
+        // after tool_result blocks can end the tool cycle with an empty reply.
+        const followUp = second.messages[2] as {
+          role: string;
+          content: Array<{ type: string; tool_use_id?: string }>;
+        };
+        expect(followUp.role).toBe('user');
+        expect(followUp.content.map((b) => [b.type, b.tool_use_id])).toEqual(
+          ids.map((id) => ['tool_result', id]),
+        );
+      },
+    );
+
+    it.each([
+      { origin: 'turn-loop synthetic', synthetic: true, sendsText: false },
+      { origin: 'caller-supplied', synthetic: false, sendsText: true },
+    ])(
+      'decides the text after tool results by origin, not text ($origin)',
+      async ({ synthetic, sendsText }) => {
+        createMock.mockResolvedValueOnce(
+          message({ content: [{ type: 'text', text: 'ok' }] }),
+        );
+        const sameText = 'Tool results are attached. Continue the turn.';
+        await new AnthropicNativeModelClient('claude-opus-5-5').complete({
+          messages: [
+            { role: 'user', content: 'Attack!' },
+            {
+              role: 'assistant',
+              content: '',
+              toolCalls: [{ id: 'toolu_a', name: 'roll', args: {} }],
+            },
+            {
+              role: 'user',
+              content: sameText,
+              toolResults: [
+                {
+                  callId: 'toolu_a',
+                  name: 'roll',
+                  result: { ok: true, data: { total: 17 } },
+                },
+              ],
+              ...(synthetic ? { syntheticContinuation: true as const } : {}),
+            },
+          ],
+        });
+        const sent = createMock.mock.calls[0][0] as {
+          messages: Array<{ content: Array<{ type: string; text?: string }> }>;
+        };
+        expect(sent.messages[2].content).toEqual([
+          expect.objectContaining({
+            type: 'tool_result',
+            tool_use_id: 'toolu_a',
+          }),
+          ...(sendsText ? [{ type: 'text', text: sameText }] : []),
+        ]);
+      },
+    );
+
+    // Tools run only from a completed tool round (stop_reason tool_use). Any
+    // other stop reason may have interrupted generation, even when every
+    // call's arguments are schema-valid.
+    it.each(
+      [
+        'max_tokens',
+        'model_context_window_exceeded',
+        'refusal',
+        'end_turn',
+      ].map((stop_reason) => ({
+        stop_reason,
+        content: [
+          { type: 'thinking', thinking: '', signature: 'sig-1' },
+          { type: 'text', text: 'Rolling.' },
+          toolUse('toolu_a', '1d20'),
+          toolUse('toolu_b', '1d4'),
+        ],
+      })),
+    )(
+      'never executes valid tool calls from a $stop_reason response',
+      async ({ content, stop_reason }) => {
+        createMock.mockResolvedValueOnce(message({ content, stop_reason }));
+        const err = await runLoop().catch((e: unknown) => e);
+        expect(err).toBeInstanceOf(ModelClientError);
+        expect(String((err as Error).message)).toMatch(/no tool was executed/);
+        expect(invocations).toHaveLength(0);
+      },
+    );
+
+    it.each([
+      { label: 'an HTML gateway page', body: '<html>maintenance</html>' },
+      { label: 'an object without content', body: { id: 'x', usage: {} } },
+      {
+        label: 'a tool_use block without an id',
+        body: message({
+          content: [{ type: 'tool_use', name: 'roll', input: {} }],
+          stop_reason: 'tool_use',
+        }),
+      },
+      {
+        label: 'a tool_use stop with no tool_use block',
+        body: message({
+          content: [{ type: 'text', text: 'Rolling.' }],
+          stop_reason: 'tool_use',
+        }),
+      },
+    ])(
+      'fails $label as a typed ModelClientError before any dispatch',
+      async ({ body }) => {
+        createMock.mockResolvedValueOnce(body);
+        const err = await runLoop().catch((e: unknown) => e);
+        expect(err).toBeInstanceOf(ModelClientError);
+        expect(invocations).toHaveLength(0);
+      },
+    );
   });
 });
