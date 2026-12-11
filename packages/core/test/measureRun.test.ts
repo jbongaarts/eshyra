@@ -1,5 +1,11 @@
 import { execFileSync, spawn } from 'node:child_process';
-import { mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import {
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,22 +38,29 @@ const MEASURE_RUN = fileURLToPath(
  *
  * `attached` children are ordinary forks. `detached` children lead their own
  * process group and session, so they escape any sampler summing one group.
- * When `orphan` is set, one detached child is launched by an intermediary that
- * EXITS while the run continues, re-parenting it away from the measured root —
- * and it allocates only afterwards, so a sampler that rebuilds membership from
- * each snapshot never attributes that memory to the run.
+ * When `orphanMb` is set, one detached holder is launched by an intermediary
+ * that EXITS while the run continues, re-parenting it away from the measured
+ * root, and it allocates only afterwards, so a sampler that rebuilds
+ * membership from each snapshot never attributes that memory to the run.
  *
  * Both shapes were live defects, not hypotheticals: the first escaped a
  * group-only sampler, the second escaped its snapshot-local replacement.
  *
- * Every holder keeps its allocation until the root releases them all at once,
- * HOLD_MS after the last one reports ready, so the overlap the peak measures
- * does not depend on start-up timing. Fixed per-child hold windows did: under
- * machine load the children started late, their windows stopped overlapping,
- * and the sampled peak fell short (eshyra-0uyj). The intermediary lives for
- * MID_MS (six 250 ms sample intervals, was 700 ms), so its holder is still
- * admitted when samples are delayed. A start-up that never completes exits
- * non-zero rather than hanging.
+ * Nothing here depends on timing (eshyra-0uyj). The workload reads the
+ * sampler's own `--trace` and moves on only when the sampler has observed what
+ * the next step needs:
+ *
+ *   start-up  the intermediary exits only once a sample shows its holder
+ *             owned, so the orphan is admitted while still linked to the run.
+ *             An intermediary that exits before ANY sample is the KNOWN LIMIT
+ *             in scripts/measure-run.mjs, which this test does not claim.
+ *   hold      every holder keeps its allocation until ONE sample shows all of
+ *             them at full size together; only then does the root release.
+ *
+ * Each phase is bounded by PHASE_MS. On a missed bound the root writes
+ * `abort`, kills every fixture process it knows, and exits non-zero. Every
+ * role watches for `abort`, and no child inherits the caller's pipes, so a
+ * failure ends promptly instead of hanging the test.
  */
 function holdMemoryScript(
   mb: number,
@@ -58,120 +71,177 @@ function holdMemoryScript(
   const holders = attached + detached + (orphanMb > 0 ? 1 : 0);
   return `
 import { fork, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 const self = new URL(import.meta.url).pathname;
 const barrier = join(dirname(self), 'barrier');
-const release = join(barrier, 'release');
-const HOLD_MS = 2500;
-const GIVE_UP_MS = 20000;
-const MID_MS = 1500;
-const hold = (megabytes) => {
-  const buf = Buffer.alloc(megabytes * 1024 * 1024, 1);
-  writeFileSync(join(barrier, 'ready-' + process.pid), '');
-  const giveUp = Date.now() + GIVE_UP_MS;
+const tracePath = join(dirname(self), 'trace.jsonl');
+const releasePath = join(barrier, 'release');
+const abortPath = join(barrier, 'abort');
+const PHASE_MS = 15000;
+const quiet = { stdio: ['ignore', 'ignore', 'ignore', 'ipc'] };
+
+const samples = () => {
+  if (!existsSync(tracePath)) return [];
+  const parsed = [];
+  for (const line of readFileSync(tracePath, 'utf8').split('\\n')) {
+    try { parsed.push(JSON.parse(line)); } catch {}
+  }
+  return parsed;
+};
+const alive = (pid) => {
+  try { process.kill(pid, 0); return true; } catch { return false; }
+};
+// Poll until pred() holds, then run next. Any role exits on abort, and gives
+// up with exit 4 when its own bound passes.
+const waitFor = (pred, ms, next, onTimeout = () => process.exit(4)) => {
+  const deadline = Date.now() + ms;
   const poll = setInterval(() => {
-    if (!existsSync(release) && Date.now() < giveUp) return;
-    clearInterval(poll);
+    if (existsSync(abortPath)) { clearInterval(poll); process.exit(3); }
+    if (pred()) { clearInterval(poll); next(); }
+    else if (Date.now() > deadline) { clearInterval(poll); onTimeout(); }
+  }, 25);
+};
+const hold = (role, megabytes) => {
+  const buf = Buffer.alloc(megabytes * 1024 * 1024, 1);
+  writeFileSync(join(barrier, 'ready-' + role + '-' + megabytes + '-' + process.pid), '');
+  // Outlasts both of the root's phases, which are counted from earlier.
+  waitFor(() => existsSync(releasePath), 2 * PHASE_MS + 5000, () => {
     if (buf[0] !== 1) throw new Error('unreachable');
     process.exit(0);
-  }, 50);
+  });
 };
 
-if (process.argv[2] === 'child') {
-  hold(${mb});
-} else if (process.argv[2] === 'late') {
+const role = process.argv[2];
+if (role === 'attached' || role === 'detached') {
+  hold(role, ${mb});
+} else if (role === 'late') {
   // Allocates only AFTER the intermediary that launched it has exited, so its
   // memory is attributable solely through durable ownership.
   const mid = Number(process.argv[3]);
-  const poll = setInterval(() => {
-    try {
-      process.kill(mid, 0);
-    } catch {
-      clearInterval(poll);
-      hold(${orphanMb});
-    }
-  }, 50);
-} else if (process.argv[2] === 'mid') {
-  const c = spawn(process.execPath, [self, 'late', String(process.pid)], {
+  waitFor(() => !alive(mid), PHASE_MS, () => hold('orphan', ${orphanMb}));
+} else if (role === 'mid') {
+  const late = spawn(process.execPath, [self, 'late', String(process.pid)], {
     detached: true,
     stdio: 'ignore',
   });
-  c.unref();
-  // Outlive several samples, so the holder is admitted while it is still
-  // linked to the run. An intermediary that exits before any sample is the
-  // KNOWN LIMIT in scripts/measure-run.mjs, not a case this test claims.
-  setTimeout(() => process.exit(0), MID_MS);
+  late.unref();
+  waitFor(
+    () => samples().some((s) => s.members.some(([pid]) => pid === late.pid)),
+    PHASE_MS,
+    () => process.exit(0),
+  );
 } else {
   mkdirSync(barrier);
-  for (let i = 0; i < ${attached}; i += 1) fork(self, ['child']);
+  const launched = [];
+  for (let i = 0; i < ${attached}; i += 1) launched.push(fork(self, ['attached'], quiet).pid);
   for (let i = 0; i < ${detached}; i += 1) {
-    const c = spawn(process.execPath, [self, 'child'], {
-      detached: true,
-      stdio: 'ignore',
-    });
+    const c = spawn(process.execPath, [self, 'detached'], { detached: true, stdio: 'ignore' });
     c.unref();
+    launched.push(c.pid);
   }
-  ${orphanMb > 0 ? "fork(self, ['mid']);" : ''}
-  const giveUp = Date.now() + GIVE_UP_MS;
-  const poll = setInterval(() => {
-    const ready = readdirSync(barrier).filter((n) => n.startsWith('ready-'));
-    if (ready.length >= ${holders}) {
-      clearInterval(poll);
-      setTimeout(() => {
-        writeFileSync(release, '');
-        setTimeout(() => process.exit(0), 300);
-      }, HOLD_MS);
-    } else if (Date.now() > giveUp) {
-      writeFileSync(release, '');
-      process.exit(1);
+  ${orphanMb > 0 ? "launched.push(fork(self, ['mid'], quiet).pid);" : ''}
+  const ready = () =>
+    readdirSync(barrier)
+      .filter((name) => name.startsWith('ready-'))
+      .map((name) => {
+        const [, , megabytes, pid] = name.split('-');
+        return { pid: Number(pid), kb: Number(megabytes) * 1024 };
+      });
+  const abort = (code) => {
+    writeFileSync(abortPath, '');
+    for (const pid of [...launched, ...ready().map((h) => h.pid)]) {
+      try { process.kill(pid, 'SIGKILL'); } catch {}
     }
-  }, 50);
+    process.exit(code);
+  };
+  waitFor(() => ready().length >= ${holders}, PHASE_MS, () => {
+    const holdersNow = ready();
+    const after = samples().length;
+    waitFor(
+      () =>
+        samples()
+          .slice(after)
+          .some((s) => {
+            const rss = new Map(s.members);
+            return holdersNow.every((h) => (rss.get(h.pid) ?? 0) >= h.kb);
+          }),
+      PHASE_MS,
+      () => {
+        writeFileSync(releasePath, '');
+        setTimeout(() => process.exit(0), 300);
+      },
+      () => abort(2),
+    );
+  }, () => abort(1));
 }
 `;
+}
+
+interface Holder {
+  readonly role: string;
+  readonly pid: number;
+  readonly kb: number;
 }
 
 function runMeasured(scriptBody: string): {
   stdout: string;
   record: Record<string, unknown>;
+  trace: { rssKb: number; members: [number, number][] }[];
+  holders: Holder[];
 } {
   const dir = mkdtempSync(join(tmpdir(), 'measure-run-'));
   const script = join(dir, 'workload.mjs');
   const out = join(dir, 'record.jsonl');
+  const tracePath = join(dir, 'trace.jsonl');
   writeFileSync(script, scriptBody);
-  const stdout = execFileSync(
-    process.execPath,
-    [
-      MEASURE_RUN,
-      '--label',
-      'probe',
-      '--out',
-      out,
-      '--',
+  let stdout: string;
+  try {
+    stdout = execFileSync(
       process.execPath,
-      script,
-    ],
-    { encoding: 'utf8' },
-  );
+      [
+        MEASURE_RUN,
+        '--label',
+        'probe',
+        '--out',
+        out,
+        '--trace',
+        tracePath,
+        '--',
+        process.execPath,
+        script,
+      ],
+      { encoding: 'utf8' },
+    );
+  } catch (error) {
+    // A non-zero exit still writes the record; keep it so the exitCode
+    // assertion, not a raw command error, reports which phase failed.
+    stdout = String((error as { stdout?: unknown }).stdout ?? '');
+  }
   const record = JSON.parse(readFileSync(out, 'utf8').trim());
-  return { stdout, record };
+  const trace = readFileSync(tracePath, 'utf8')
+    .trim()
+    .split('\n')
+    .map((line) => JSON.parse(line));
+  const holders = readdirSync(join(dir, 'barrier'))
+    .filter((name) => name.startsWith('ready-'))
+    .map((name) => {
+      const [, role, megabytes, pid] = name.split('-');
+      return { role, pid: Number(pid), kb: Number(megabytes) * 1024 };
+    });
+  return { stdout, record, trace, holders };
 }
 
 describe('measure-run', () => {
-  // The load-bearing test, distinguishing BOTH known bad states at once:
+  // The load-bearing test. It distinguishes every known bad sampler at once,
+  // and it proves membership directly: the peak sample must count the
+  // directly detached child and the orphan, each with its own allocation, so
+  // the aggregate floor is not the only evidence.
   //
-  //   two attached + two detached children, ~150 MB each (~600 MB total)
-  //     a largest-child metric (/usr/bin/time -v)  => ~150 MB   FAILS
-  //     a process-group-only sampler               => ~350 MB   FAILS
-  //     a descendant-tree sampler                  => ~650 MB   passes
-  //
-  // Sized to the smallest footprint that still separates the three cases
-  // cleanly: this probe runs inside a memory-constrained gate, and AGENTS.md
-  // "Permanent Test Evidence" makes a proof mechanism's own cost part of its
+  // Sized to the smallest footprint that still separates the cases cleanly:
+  // this probe runs inside a memory-constrained gate, and AGENTS.md "Permanent
+  // Test Evidence" makes a proof mechanism's own cost part of its
   // proportionality.
-  //
-  // The detached half is what the group-only sampler cannot see, so this single
-  // test covers the escape without a second reproducer.
   it.skipIf(restrictedSandbox || isWindows)(
     'reports whole-tree memory, including detached and orphaned descendants',
     () => {
@@ -185,8 +255,12 @@ describe('measure-run', () => {
       //   process-group-only sampler                ~48 MB   FAILS
       //   snapshot-local descendant sampler        ~400 MB   FAILS (loses orphan)
       //   durable-ownership sampler                ~820 MB   passes
-      const { record } = runMeasured(holdMemoryScript(60, 2, 1, 400));
+      const { record, trace, holders } = runMeasured(
+        holdMemoryScript(60, 2, 1, 400),
+      );
 
+      // Exit 0 means the sampler observed every holder at full size in one
+      // sample; a sampler that dropped any of them makes the workload abort.
       expect(record.exitCode).toBe(0);
       const peak = record.peakTreeRssMb as number;
 
@@ -194,8 +268,28 @@ describe('measure-run', () => {
       // And bounded, so a runaway sampler that double-counts also fails.
       expect(peak).toBeLessThan(1400);
       expect(record.peakProcesses as number).toBeGreaterThanOrEqual(4);
+
+      // Membership, not just a floor: the peak sample counted the directly
+      // detached child AND the orphan, each with its own allocation, so a
+      // sampler that omits either path fails here even if the total passes.
+      expect(holders.map((h) => h.role).sort()).toEqual([
+        'attached',
+        'attached',
+        'detached',
+        'orphan',
+      ]);
+      const peakSample = trace.reduce((a, b) => (b.rssKb > a.rssKb ? b : a));
+      const counted = new Map(peakSample.members);
+      for (const holder of holders) {
+        expect(
+          counted.get(holder.pid) ?? 0,
+          `${holder.role} ${holder.pid} in the peak sample`,
+        ).toBeGreaterThanOrEqual(holder.kb);
+      }
+      // The record's peak is the trace's peak, not a separately derived number.
+      expect(peak).toBe(Math.round(peakSample.rssKb / 1024));
     },
-    30000,
+    60000,
   );
 
   // The record must say what it covers. An unqualified number invites being
