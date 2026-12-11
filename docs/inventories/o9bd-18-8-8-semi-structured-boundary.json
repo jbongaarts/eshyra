@@ -9,10 +9,10 @@
     "dnd5eSrd": 1799,
     "pathfinderFixture": 7
   },
-  "rowCount": 1955,
+  "rowCount": 1968,
   "dispositionCounts": {
     "complete": 444,
-    "model-adjudicated": 1305,
+    "model-adjudicated": 1318,
     "not-mechanical": 197,
     "typed-core-with-prose-qualifier": 3,
     "unsupported": 6
@@ -22741,6 +22741,51 @@
       "recordKinds": [
         "magic-item"
       ],
+      "fieldPath": "data.mechanics.effects[].activation.kind",
+      "representativeValues": [
+        "elective",
+        "resource",
+        "reaction"
+      ],
+      "population": 4,
+      "valueClass": "scalar-like",
+      "currentSchemaValidation": "the registered system/kind validator checks the declared string or string-array shape",
+      "deterministicConsumers": "no deterministic consumer is registered for this field",
+      "currentAuditReadiness": "syntax alone does not establish deterministic authority for data.mechanics.effects[].activation.kind",
+      "disposition": "model-adjudicated",
+      "typedSchemaOrConsumer": null,
+      "retainedProseBoundary": null,
+      "owner": null,
+      "futureWork": false
+    },
+    {
+      "system": "dnd5e-srd",
+      "recordKinds": [
+        "magic-item"
+      ],
+      "fieldPath": "data.mechanics.effects[].activation.quote",
+      "representativeValues": [
+        "you can use a bonus action and click the boots’ heels together",
+        "you can use an action and expend 1 charge",
+        "you can use your reaction to expend 1 charge",
+        "you can expend 1 charge"
+      ],
+      "population": 4,
+      "valueClass": "scalar-like",
+      "currentSchemaValidation": "the registered system/kind validator checks the declared string or string-array shape",
+      "deterministicConsumers": "no deterministic consumer is registered for this field",
+      "currentAuditReadiness": "syntax alone does not establish deterministic authority for data.mechanics.effects[].activation.quote",
+      "disposition": "model-adjudicated",
+      "typedSchemaOrConsumer": null,
+      "retainedProseBoundary": null,
+      "owner": null,
+      "futureWork": false
+    },
+    {
+      "system": "dnd5e-srd",
+      "recordKinds": [
+        "magic-item"
+      ],
       "fieldPath": "data.mechanics.effects[].addAbilityModifier",
       "representativeValues": [
         "dexterity"
@@ -22908,17 +22953,58 @@
       "recordKinds": [
         "magic-item"
       ],
+      "fieldPath": "data.mechanics.effects[].area.quote",
+      "representativeValues": [
+        "the candle sheds dim light in a 30-foot radius",
+        "in a 10-foot radius around you"
+      ],
+      "population": 3,
+      "valueClass": "scalar-like",
+      "currentSchemaValidation": "the registered system/kind validator checks the declared string or string-array shape",
+      "deterministicConsumers": "no deterministic consumer is registered for this field",
+      "currentAuditReadiness": "syntax alone does not establish deterministic authority for data.mechanics.effects[].area.quote",
+      "disposition": "model-adjudicated",
+      "typedSchemaOrConsumer": null,
+      "retainedProseBoundary": null,
+      "owner": null,
+      "futureWork": false
+    },
+    {
+      "system": "dnd5e-srd",
+      "recordKinds": [
+        "magic-item"
+      ],
       "fieldPath": "data.mechanics.effects[].area.shape",
       "representativeValues": [
-        "cone",
         "radius",
+        "cone",
         "cube"
       ],
-      "population": 5,
+      "population": 8,
       "valueClass": "scalar-like",
       "currentSchemaValidation": "the registered system/kind validator checks the declared string or string-array shape",
       "deterministicConsumers": "no deterministic consumer is registered for this field",
       "currentAuditReadiness": "syntax alone does not establish deterministic authority for data.mechanics.effects[].area.shape",
+      "disposition": "model-adjudicated",
+      "typedSchemaOrConsumer": null,
+      "retainedProseBoundary": null,
+      "owner": null,
+      "futureWork": false
+    },
+    {
+      "system": "dnd5e-srd",
+      "recordKinds": [
+        "magic-item"
+      ],
+      "fieldPath": "data.mechanics.effects[].area.upgrades[].quote",
+      "representativeValues": [
+        "If you have 17 or more levels in the paladin class, the radius of the aura increases to 30 feet"
+      ],
+      "population": 2,
+      "valueClass": "scalar-like",
+      "currentSchemaValidation": "the registered system/kind validator checks the declared string or string-array shape",
+      "deterministicConsumers": "no deterministic consumer is registered for this field",
+      "currentAuditReadiness": "syntax alone does not establish deterministic authority for data.mechanics.effects[].area.upgrades[].quote",
       "disposition": "model-adjudicated",
       "typedSchemaOrConsumer": null,
       "retainedProseBoundary": null,
@@ -23846,6 +23932,27 @@
       "recordKinds": [
         "magic-item"
       ],
+      "fieldPath": "data.mechanics.effects[].exclusions[].quote",
+      "representativeValues": [
+        "other than this one",
+        "all other weapons"
+      ],
+      "population": 2,
+      "valueClass": "scalar-like",
+      "currentSchemaValidation": "the registered system/kind validator checks the declared string or string-array shape",
+      "deterministicConsumers": "no deterministic consumer is registered for this field",
+      "currentAuditReadiness": "syntax alone does not establish deterministic authority for data.mechanics.effects[].exclusions[].quote",
+      "disposition": "model-adjudicated",
+      "typedSchemaOrConsumer": null,
+      "retainedProseBoundary": null,
+      "owner": null,
+      "futureWork": false
+    },
+    {
+      "system": "dnd5e-srd",
+      "recordKinds": [
+        "magic-item"
+      ],
       "fieldPath": "data.mechanics.effects[].extraDamage.dice",
       "representativeValues": [
         "3d6",
@@ -24034,6 +24141,51 @@
       "currentSchemaValidation": "the registered system/kind validator checks the declared string or string-array shape",
       "deterministicConsumers": "model context only; no deterministic consumer owns this qualifier",
       "currentAuditReadiness": "qualifier remains source/entry prose and is not claimed as typed gameplay support",
+      "disposition": "model-adjudicated",
+      "typedSchemaOrConsumer": null,
+      "retainedProseBoundary": null,
+      "owner": null,
+      "futureWork": false
+    },
+    {
+      "system": "dnd5e-srd",
+      "recordKinds": [
+        "magic-item"
+      ],
+      "fieldPath": "data.mechanics.effects[].gates[].kind",
+      "representativeValues": [
+        "quoted",
+        "within-distance"
+      ],
+      "population": 5,
+      "valueClass": "scalar-like",
+      "currentSchemaValidation": "the registered system/kind validator checks the declared string or string-array shape",
+      "deterministicConsumers": "no deterministic consumer is registered for this field",
+      "currentAuditReadiness": "syntax alone does not establish deterministic authority for data.mechanics.effects[].gates[].kind",
+      "disposition": "model-adjudicated",
+      "typedSchemaOrConsumer": null,
+      "retainedProseBoundary": null,
+      "owner": null,
+      "futureWork": false
+    },
+    {
+      "system": "dnd5e-srd",
+      "recordKinds": [
+        "magic-item"
+      ],
+      "fieldPath": "data.mechanics.effects[].gates[].quote",
+      "representativeValues": [
+        "If you aren’t a dwarf",
+        "whose alignment matches that of the candle",
+        "within that range",
+        "If the target has been trapped by the flask before",
+        "if the creature knows the mirror’s nature"
+      ],
+      "population": 5,
+      "valueClass": "scalar-like",
+      "currentSchemaValidation": "the registered system/kind validator checks the declared string or string-array shape",
+      "deterministicConsumers": "no deterministic consumer is registered for this field",
+      "currentAuditReadiness": "syntax alone does not establish deterministic authority for data.mechanics.effects[].gates[].quote",
       "disposition": "model-adjudicated",
       "typedSchemaOrConsumer": null,
       "retainedProseBoundary": null,
@@ -24273,10 +24425,10 @@
       "fieldPath": "data.mechanics.effects[].holder",
       "representativeValues": [
         "self",
-        "quoted",
         "attackers-against-holder",
-        "allies-of-self",
-        "target"
+        "creatures-in-area",
+        "checkers-against-holder",
+        "allies-of-self"
       ],
       "population": 39,
       "valueClass": "scalar-like",
@@ -24294,15 +24446,94 @@
       "recordKinds": [
         "magic-item"
       ],
-      "fieldPath": "data.mechanics.effects[].holderQuote",
+      "fieldPath": "data.mechanics.effects[].holderQualifier.attackClass",
+      "representativeValues": [
+        "opportunity"
+      ],
+      "population": 1,
+      "valueClass": "scalar-like",
+      "currentSchemaValidation": "the registered system/kind validator checks the declared string or string-array shape",
+      "deterministicConsumers": "no deterministic consumer is registered for this field",
+      "currentAuditReadiness": "syntax alone does not establish deterministic authority for data.mechanics.effects[].holderQualifier.attackClass",
+      "disposition": "model-adjudicated",
+      "typedSchemaOrConsumer": null,
+      "retainedProseBoundary": null,
+      "owner": null,
+      "futureWork": false
+    },
+    {
+      "system": "dnd5e-srd",
+      "recordKinds": [
+        "magic-item"
+      ],
+      "fieldPath": "data.mechanics.effects[].holderQualifier.creatureTypes[]",
+      "representativeValues": [
+        "elemental"
+      ],
+      "population": 1,
+      "valueClass": "scalar-like",
+      "currentSchemaValidation": "the registered system/kind validator checks the declared string or string-array shape",
+      "deterministicConsumers": "no deterministic consumer is registered for this field",
+      "currentAuditReadiness": "syntax alone does not establish deterministic authority for data.mechanics.effects[].holderQualifier.creatureTypes[]",
+      "disposition": "model-adjudicated",
+      "typedSchemaOrConsumer": null,
+      "retainedProseBoundary": null,
+      "owner": null,
+      "futureWork": false
+    },
+    {
+      "system": "dnd5e-srd",
+      "recordKinds": [
+        "magic-item"
+      ],
+      "fieldPath": "data.mechanics.effects[].holderQualifier.perceives[]",
+      "representativeValues": [
+        "sight"
+      ],
+      "population": 2,
+      "valueClass": "scalar-like",
+      "currentSchemaValidation": "the registered system/kind validator checks the declared string or string-array shape",
+      "deterministicConsumers": "no deterministic consumer is registered for this field",
+      "currentAuditReadiness": "syntax alone does not establish deterministic authority for data.mechanics.effects[].holderQualifier.perceives[]",
+      "disposition": "model-adjudicated",
+      "typedSchemaOrConsumer": null,
+      "retainedProseBoundary": null,
+      "owner": null,
+      "futureWork": false
+    },
+    {
+      "system": "dnd5e-srd",
+      "recordKinds": [
+        "magic-item"
+      ],
+      "fieldPath": "data.mechanics.effects[].holderQualifier.quote",
       "representativeValues": [
         "any creature that makes an opportunity attack against you",
-        "Any creature within that light whose alignment matches that of the candle",
         "made to see you",
         "elementals from the linked plane",
         "Creatures that can see you"
       ],
-      "population": 5,
+      "population": 4,
+      "valueClass": "scalar-like",
+      "currentSchemaValidation": "the registered system/kind validator checks the declared string or string-array shape",
+      "deterministicConsumers": "no deterministic consumer is registered for this field",
+      "currentAuditReadiness": "syntax alone does not establish deterministic authority for data.mechanics.effects[].holderQualifier.quote",
+      "disposition": "model-adjudicated",
+      "typedSchemaOrConsumer": null,
+      "retainedProseBoundary": null,
+      "owner": null,
+      "futureWork": false
+    },
+    {
+      "system": "dnd5e-srd",
+      "recordKinds": [
+        "magic-item"
+      ],
+      "fieldPath": "data.mechanics.effects[].holderQuote",
+      "representativeValues": [
+        "checks made to climb it"
+      ],
+      "population": 1,
       "valueClass": "scalar-like",
       "currentSchemaValidation": "the registered system/kind validator checks the declared string or string-array shape",
       "deterministicConsumers": "no deterministic consumer is registered for this field",
@@ -25191,13 +25422,13 @@
       ],
       "fieldPath": "data.mechanics.effects[].rolls[].againstQuotes[]",
       "representativeValues": [
-        "interact with dwarves",
         "poison",
-        "moving silently",
-        "made to hide",
-        "their spells and special abilities"
+        "their spells and special abilities",
+        "the Frightful Presence",
+        "breath weapons of dragons",
+        "spells and other magical effects"
       ],
-      "population": 22,
+      "population": 13,
       "valueClass": "scalar-like",
       "currentSchemaValidation": "the registered system/kind validator checks the declared string or string-array shape",
       "deterministicConsumers": "no deterministic consumer is registered for this field",
@@ -25247,6 +25478,30 @@
       "currentSchemaValidation": "the registered system/kind validator checks the declared string or string-array shape",
       "deterministicConsumers": "no deterministic consumer is registered for this field",
       "currentAuditReadiness": "syntax alone does not establish deterministic authority for data.mechanics.effects[].rolls[].category",
+      "disposition": "model-adjudicated",
+      "typedSchemaOrConsumer": null,
+      "retainedProseBoundary": null,
+      "owner": null,
+      "futureWork": false
+    },
+    {
+      "system": "dnd5e-srd",
+      "recordKinds": [
+        "magic-item"
+      ],
+      "fieldPath": "data.mechanics.effects[].rolls[].purposeQuote",
+      "representativeValues": [
+        "made to interact with dwarves",
+        "rely on moving silently",
+        "made to hide",
+        "while searching an area or studying an object",
+        "with this weapon"
+      ],
+      "population": 10,
+      "valueClass": "scalar-like",
+      "currentSchemaValidation": "the registered system/kind validator checks the declared string or string-array shape",
+      "deterministicConsumers": "no deterministic consumer is registered for this field",
+      "currentAuditReadiness": "syntax alone does not establish deterministic authority for data.mechanics.effects[].rolls[].purposeQuote",
       "disposition": "model-adjudicated",
       "typedSchemaOrConsumer": null,
       "retainedProseBoundary": null,
@@ -25790,6 +26045,28 @@
       "currentSchemaValidation": "the registered system/kind validator checks the declared string or string-array shape",
       "deterministicConsumers": "no deterministic consumer is registered for this field",
       "currentAuditReadiness": "syntax alone does not establish deterministic authority for data.mechanics.effects[].surfaces",
+      "disposition": "model-adjudicated",
+      "typedSchemaOrConsumer": null,
+      "retainedProseBoundary": null,
+      "owner": null,
+      "futureWork": false
+    },
+    {
+      "system": "dnd5e-srd",
+      "recordKinds": [
+        "magic-item"
+      ],
+      "fieldPath": "data.mechanics.effects[].suspensions[].quote",
+      "representativeValues": [
+        "unless no foe is within 60 feet of you that you can see or hear",
+        "If you take damage, the property ceases to function until the start of your next turn",
+        "This property is suppressed while you are incapacitated, restrained, or otherwise unable to move"
+      ],
+      "population": 3,
+      "valueClass": "scalar-like",
+      "currentSchemaValidation": "the registered system/kind validator checks the declared string or string-array shape",
+      "deterministicConsumers": "no deterministic consumer is registered for this field",
+      "currentAuditReadiness": "syntax alone does not establish deterministic authority for data.mechanics.effects[].suspensions[].quote",
       "disposition": "model-adjudicated",
       "typedSchemaOrConsumer": null,
       "retainedProseBoundary": null,
@@ -26707,7 +26984,7 @@
         "duration",
         "until"
       ],
-      "population": 39,
+      "population": 35,
       "valueClass": "scalar-like",
       "currentSchemaValidation": "the registered system/kind validator checks the declared string or string-array shape",
       "deterministicConsumers": "no deterministic consumer is registered for this field",
@@ -26726,12 +27003,12 @@
       "fieldPath": "data.mechanics.effects[].window.quote",
       "representativeValues": [
         "While wearing this belt",
-        "If you aren’t a dwarf, you gain the following additional benefits while wearing the belt",
-        "unless no foe is within 60 feet of you that you can see or hear",
+        "while wearing the belt",
         "While you wear these boots",
-        "If you do, the boots double your walking speed"
+        "While lit",
+        "While you wear this cloak"
       ],
-      "population": 39,
+      "population": 35,
       "valueClass": "scalar-like",
       "currentSchemaValidation": "the registered system/kind validator checks the declared string or string-array shape",
       "deterministicConsumers": "no deterministic consumer is registered for this field",

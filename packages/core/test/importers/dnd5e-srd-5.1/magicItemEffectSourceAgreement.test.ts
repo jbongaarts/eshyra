@@ -21,6 +21,10 @@
 
 import { describe, expect, it } from 'vitest';
 import { getBundledDnd5eSrdPack } from '../../../src/internal.js';
+import {
+  type RollModifierValue,
+  rollModifierQuotes,
+} from '../../../src/rules/rollModifierShape.js';
 
 type Json = unknown;
 type Obj = Record<string, unknown>;
@@ -625,8 +629,8 @@ describe('magic-item effect source agreement (eshyra-o9bd.19.4.5.1)', () => {
       (
         effect('magic-item:cloak-of-elvenkind', 'elvenkind-stealth')
           .rolls as Obj[]
-      )[0]?.againstQuotes,
-    ).toEqual(['made to hide']);
+      )[0]?.purposeQuote,
+    ).toBe('made to hide');
     expect(
       (
         effect('magic-item:eyes-of-minute-seeing', 'minute-investigation')
@@ -724,11 +728,17 @@ describe('magic-item effect source agreement (eshyra-o9bd.19.4.5.1)', () => {
     ).toContain('button 6');
     // Candle of Invocation: "Any creature within that light" (dim light in a
     // 30-foot radius), not mere proximity.
-    // (census row: the holder is quoted from the print)
-    expect(
-      effect('magic-item:candle-of-invocation', 'invocation-zone').holderQuote,
-    ).toBe(
-      'Any creature within that light whose alignment matches that of the candle',
+    // (census row: the holder is the creatures in the candle's light, typed as
+    // an area bounded by the printed light radius, with the alignment gate)
+    const invocation = effect(
+      'magic-item:candle-of-invocation',
+      'invocation-zone',
+    );
+    expect(invocation.holder).toBe('creatures-in-area');
+    expect(invocation.area).toMatchObject({ shape: 'radius', feet: 30 });
+    expect(String((invocation.area as Obj).quote)).toContain('dim light');
+    expect((invocation.gates as Obj[]).map((gate) => gate.quote)).toContain(
+      'whose alignment matches that of the candle',
     );
     // Lantern of Revealing: the 30/30 profile only while lit with the hood not
     // lowered; lowering the hood (while lit) reduces it to 5-foot dim light.
@@ -1357,7 +1367,7 @@ describe('magic-item effects are faithful or absent (eshyra-o9bd.19.4.5.8)', () 
     [
       'magic-item:oathbow',
       'c2-residual-oathbow-sworn-enemy-attacks',
-      ['ranged attack roll', 'with this weapon against your sworn enemy'],
+      ['with this weapon', 'your sworn enemy'],
     ],
     [
       'magic-item:holy-avenger',
@@ -1384,14 +1394,13 @@ describe('magic-item effects are faithful or absent (eshyra-o9bd.19.4.5.8)', () 
     (item, effect, fragments) => {
       const modifier = parentEffect(item, effect) as Obj;
       expect(modifier.kind).toBe('rollModifier');
-      const window = (modifier.window as Obj).quote as string;
-      const against = (
-        (modifier.rolls as Obj[]).flatMap(
-          (scope) => (scope.againstQuotes as string[] | undefined) ?? [],
-        ) as string[]
-      ).join(' ');
-      const target = String((modifier.target as Obj | undefined)?.quote ?? '');
-      const typed = norm(`${window} ${against} ${target}`);
+      // Every verbatim quote the typed value carries, whichever typed field
+      // (window, gate, purpose, target, scope) now holds the predicate.
+      const typed = norm(
+        rollModifierQuotes(modifier as unknown as RollModifierValue)
+          .map((entry) => entry.quote)
+          .join(' '),
+      );
       const printed = descriptionOf(item);
       for (const fragment of fragments.map(norm)) {
         expect(printed, `printed text carries ${fragment}`).toContain(fragment);
@@ -1399,6 +1408,18 @@ describe('magic-item effects are faithful or absent (eshyra-o9bd.19.4.5.8)', () 
       }
     },
   );
+
+  it('magic-item:oathbow types its printed ranged attack scope', () => {
+    // "When you make a ranged attack roll with this weapon": the ranged
+    // attack scope is typed, not left in prose.
+    const oathbow = parentEffect(
+      'magic-item:oathbow',
+      'c2-residual-oathbow-sworn-enemy-attacks',
+    ) as Obj;
+    expect(oathbow.rolls).toEqual([
+      expect.objectContaining({ category: 'attack', attackForm: ['ranged'] }),
+    ]);
+  });
 
   it('keeps quantity roles, geometry origins and branches on the stage the source prints', () => {
     // Talisman of the Sphere: ten feet PLUS additional feet (10 x Int modifier);
