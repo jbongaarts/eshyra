@@ -162301,10 +162301,12 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "while",
-              "quote": "If the target is Medium or smaller"
-            }
+            "gates": [
+              {
+                "kind": "quoted",
+                "quote": "If the target is Medium or smaller"
+              }
+            ]
           },
           {
             "kind": "rollModifier",
@@ -162318,10 +162320,12 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "while",
-              "quote": "If the target is Medium or smaller"
-            }
+            "gates": [
+              {
+                "kind": "quoted",
+                "quote": "If the target is Medium or smaller"
+              }
+            ]
           }
         ]
       },
@@ -163170,6 +163174,9 @@
             "window": {
               "kind": "while",
               "quote": "While cursed"
+            },
+            "binding": {
+              "optionQuote": "Choose one ability score"
             }
           },
           {
@@ -163182,12 +163189,15 @@
               }
             ],
             "target": {
-              "kind": "quoted",
+              "kind": "self",
               "quote": "against you"
             },
             "window": {
               "kind": "while",
               "quote": "While cursed"
+            },
+            "binding": {
+              "optionQuote": "While cursed, the target has disadvantage on attack rolls against you"
             }
           }
         ]
@@ -163588,8 +163598,13 @@
           {
             "kind": "rollModifier",
             "mode": "disadvantage",
-            "holder": "quoted",
-            "holderQuote": "a plant creature or a magical plant",
+            "holder": "target",
+            "holderQualifier": {
+              "creatureTypes": [
+                "plant"
+              ],
+              "quote": "a plant creature or a magical plant"
+            },
             "rolls": [
               {
                 "category": "savingThrow",
@@ -163860,6 +163875,11 @@
                 "reliesOn": [
                   "sight"
                 ]
+              }
+            ],
+            "exclusions": [
+              {
+                "quote": "can see through illusions, as with truesight"
               }
             ]
           }
@@ -164425,10 +164445,12 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "while",
-              "quote": "if you or your companions are fighting it"
-            }
+            "gates": [
+              {
+                "kind": "quoted",
+                "quote": "if you or your companions are fighting it"
+              }
+            ]
           }
         ]
       },
@@ -164529,18 +164551,30 @@
             "kind": "rollModifier",
             "mode": "disadvantage",
             "holder": "target",
+            "holderQualifier": {
+              "creatureTypes": [
+                "undead"
+              ],
+              "quote": "an undead target"
+            },
             "rolls": [
               {
                 "category": "attack"
               }
             ],
             "target": {
-              "kind": "quoted",
+              "kind": "self",
               "quote": "against you"
             },
+            "gates": [
+              {
+                "kind": "on-hit",
+                "quote": "If you hit an undead target"
+              }
+            ],
             "window": {
               "kind": "until",
-              "quote": "If you hit an undead target, it also has disadvantage on attack rolls against you until the end of your next turn"
+              "quote": "until the end of your next turn"
             }
           }
         ]
@@ -167023,9 +167057,8 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "while",
-              "quote": "Blinding Sickness"
+            "binding": {
+              "optionQuote": "Blinding Sickness"
             }
           },
           {
@@ -167052,9 +167085,8 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "while",
-              "quote": "Filth Fever"
+            "binding": {
+              "optionQuote": "Filth Fever"
             }
           },
           {
@@ -167069,9 +167101,8 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "while",
-              "quote": "Flesh Rot"
+            "binding": {
+              "optionQuote": "Flesh Rot"
             }
           },
           {
@@ -167092,9 +167123,8 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "while",
-              "quote": "Mindfire"
+            "binding": {
+              "optionQuote": "Mindfire"
             }
           },
           {
@@ -167121,9 +167151,8 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "while",
-              "quote": "Seizure"
+            "binding": {
+              "optionQuote": "Seizure"
             }
           },
           {
@@ -167144,9 +167173,8 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "while",
-              "quote": "Slimy Doom"
+            "binding": {
+              "optionQuote": "Slimy Doom"
             }
           }
         ]
@@ -167380,13 +167408,10 @@
                 ],
                 "skill": [
                   "Athletics"
-                ]
+                ],
+                "purposeQuote": "to try to swim away from the vortex"
               }
-            ],
-            "window": {
-              "kind": "while",
-              "quote": "to try to swim away from the vortex"
-            }
+            ]
           }
         ]
       },
@@ -169295,17 +169320,22 @@
           {
             "kind": "rollModifier",
             "mode": "disadvantage",
-            "holder": "quoted",
-            "holderQuote": "celestials, elementals, fey, fiends, and undead",
+            "holder": "attackers-against-holder",
+            "holderQualifier": {
+              "creatureTypes": [
+                "celestial",
+                "elemental",
+                "fey",
+                "fiend",
+                "undead"
+              ],
+              "quote": "celestials, elementals, fey, fiends, and undead"
+            },
             "rolls": [
               {
                 "category": "attack"
               }
-            ],
-            "target": {
-              "kind": "quoted",
-              "quote": "against you"
-            }
+            ]
           }
         ]
       },
@@ -169682,10 +169712,12 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "while",
-              "quote": "If you or creatures that are friendly to you are fighting it"
-            }
+            "gates": [
+              {
+                "kind": "quoted",
+                "quote": "If you or creatures that are friendly to you are fighting it"
+              }
+            ]
           }
         ]
       },
@@ -169834,10 +169866,12 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "while",
-              "quote": "If you or creatures that are friendly to you are fighting it"
-            }
+            "gates": [
+              {
+                "kind": "quoted",
+                "quote": "If you or creatures that are friendly to you are fighting it"
+              }
+            ]
           }
         ]
       },
@@ -169953,10 +169987,12 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "while",
-              "quote": "If you or creatures that are friendly to you are fighting it"
-            }
+            "gates": [
+              {
+                "kind": "quoted",
+                "quote": "If you or creatures that are friendly to you are fighting it"
+              }
+            ]
           }
         ]
       },
@@ -170100,10 +170136,12 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "while",
-              "quote": "If you have a body part, lock of hair, clipping from a nail, or similar portion of the target’s body"
-            }
+            "gates": [
+              {
+                "kind": "quoted",
+                "quote": "If you have a body part, lock of hair, clipping from a nail, or similar portion of the target’s body"
+              }
+            ]
           }
         ]
       },
@@ -170386,9 +170424,8 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "until",
-              "quote": "the target gains that effect until the spell ends. Bear’s Endurance. The target has advantage on Constitution checks"
+            "binding": {
+              "optionQuote": "Bear’s Endurance"
             }
           },
           {
@@ -170403,9 +170440,8 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "until",
-              "quote": "the target gains that effect until the spell ends"
+            "binding": {
+              "optionQuote": "Bull’s Strength"
             }
           },
           {
@@ -170420,9 +170456,8 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "until",
-              "quote": "the target gains that effect until the spell ends"
+            "binding": {
+              "optionQuote": "Cat’s Grace"
             }
           },
           {
@@ -170437,9 +170472,8 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "until",
-              "quote": "the target gains that effect until the spell ends"
+            "binding": {
+              "optionQuote": "Eagle’s Splendor"
             }
           },
           {
@@ -170454,9 +170488,8 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "until",
-              "quote": "the target gains that effect until the spell ends"
+            "binding": {
+              "optionQuote": "Fox’s Cunning"
             }
           },
           {
@@ -170471,9 +170504,8 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "until",
-              "quote": "the target gains that effect until the spell ends"
+            "binding": {
+              "optionQuote": "Owl’s Wisdom"
             }
           }
         ],
@@ -170600,9 +170632,8 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "until",
-              "quote": "Until the spell ends"
+            "binding": {
+              "optionQuote": "Enlarge"
             }
           },
           {
@@ -170623,9 +170654,8 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "until",
-              "quote": "Until the spell ends"
+            "binding": {
+              "optionQuote": "Reduce"
             }
           }
         ]
@@ -170780,10 +170810,12 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "while",
-              "quote": "if you or your companions are fighting a creature"
-            }
+            "gates": [
+              {
+                "kind": "quoted",
+                "quote": "if you or your companions are fighting a creature"
+              }
+            ]
           },
           {
             "kind": "rollModifier",
@@ -170797,12 +170829,19 @@
                 ],
                 "skill": [
                   "Perception"
-                ]
+                ],
+                "purposeQuote": "to perceive any creature other than you"
+              }
+            ],
+            "gates": [
+              {
+                "kind": "on-failed-save",
+                "quote": "On a failed save"
               }
             ],
             "window": {
               "kind": "until",
-              "quote": "On a failed save, the target has disadvantage on Wisdom (Perception) checks made to perceive any creature other than you until the spell ends or until the target can no longer hear you"
+              "quote": "until the spell ends or until the target can no longer hear you"
             }
           }
         ]
@@ -171064,7 +171103,10 @@
             ],
             "window": {
               "kind": "until",
-              "quote": "Sickened. The target has disadvantage on attack rolls and ability checks. At the end of each of its turns, it can make another Wisdom saving throw. If it succeeds, the effect ends."
+              "quote": "it can make another Wisdom saving throw. If it succeeds, the effect ends"
+            },
+            "binding": {
+              "optionQuote": "Sickened"
             }
           }
         ]
@@ -175047,12 +175089,22 @@
             "holder": "attackers-against-target",
             "rolls": [
               {
-                "category": "attack"
+                "category": "attack",
+                "occurrence": {
+                  "kind": "next",
+                  "quote": "the next attack roll"
+                }
+              }
+            ],
+            "gates": [
+              {
+                "kind": "on-hit",
+                "quote": "On a hit"
               }
             ],
             "window": {
               "kind": "until",
-              "quote": "On a hit, the target takes 4d6 radiant damage, and the next attack roll made against this target before the end of your next turn has advantage"
+              "quote": "before the end of your next turn"
             }
           }
         ]
@@ -175711,9 +175763,15 @@
                 "category": "abilityCheck"
               }
             ],
+            "gates": [
+              {
+                "kind": "quoted",
+                "quote": "If it doesn’t drop the object"
+              }
+            ],
             "window": {
               "kind": "until",
-              "quote": "If it doesn’t drop the object, it has disadvantage on attack rolls and ability checks until the start of your next turn"
+              "quote": "until the start of your next turn"
             }
           }
         ]
@@ -175914,6 +175972,7 @@
             "window": {
               "kind": "duration",
               "quote": "These benefits last for 24 hours",
+              "startsAfterQuote": "the beneficial effects don’t set in until this hour is over",
               "duration": {
                 "kind": "timed",
                 "amount": 24,
@@ -176111,13 +176170,19 @@
                 "category": "savingThrow",
                 "ability": [
                   "wisdom"
-                ]
+                ],
+                "occurrence": {
+                  "kind": "repeat-save",
+                  "quote": "the saving throw if it’s triggered by damage"
+                }
               }
             ],
-            "window": {
-              "kind": "while",
-              "quote": "if it’s triggered by damage"
-            }
+            "gates": [
+              {
+                "kind": "quoted",
+                "quote": "if it’s triggered by damage"
+              }
+            ]
           }
         ]
       },
@@ -176523,7 +176588,8 @@
                 "skill": [
                   "Perception",
                   "Survival"
-                ]
+                ],
+                "purposeQuote": "to find it"
               }
             ],
             "window": {
@@ -180266,10 +180332,12 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "while",
-              "quote": "If you are fighting the creature"
-            }
+            "gates": [
+              {
+                "kind": "quoted",
+                "quote": "If you are fighting the creature"
+              }
+            ]
           }
         ]
       },
@@ -180427,14 +180495,19 @@
           {
             "kind": "rollModifier",
             "mode": "disadvantage",
-            "holder": "quoted",
-            "holderQuote": "A shapechanger",
+            "holder": "target",
             "rolls": [
               {
                 "category": "savingThrow",
                 "ability": [
                   "constitution"
                 ]
+              }
+            ],
+            "gates": [
+              {
+                "kind": "quoted",
+                "quote": "A shapechanger"
               }
             ]
           }
@@ -182447,25 +182520,33 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "while",
-              "quote": "If the target is already charmed, frightened, or possessed by such a creature"
-            }
+            "gates": [
+              {
+                "kind": "quoted",
+                "quote": "If the target is already charmed, frightened, or possessed by such a creature"
+              }
+            ]
           },
           {
             "kind": "rollModifier",
             "mode": "disadvantage",
-            "holder": "quoted",
-            "holderQuote": "Creatures of those types",
+            "holder": "attackers-against-target",
+            "holderQualifier": {
+              "creatureTypes": [
+                "aberration",
+                "celestial",
+                "elemental",
+                "fey",
+                "fiend",
+                "undead"
+              ],
+              "quote": "aberrations, celestials, elementals, fey, fiends, and undead"
+            },
             "rolls": [
               {
                 "category": "attack"
               }
-            ],
-            "target": {
-              "kind": "quoted",
-              "quote": "against the target"
-            }
+            ]
           }
         ]
       },
@@ -183198,9 +183279,15 @@
                 "category": "savingThrow"
               }
             ],
+            "gates": [
+              {
+                "kind": "quoted",
+                "quote": "Casting this spell to restore life to a creature that has been dead for one year or longer"
+              }
+            ],
             "window": {
               "kind": "until",
-              "quote": "Casting this spell to restore life to a creature that has been dead for one year or longer taxes you greatly. Until you finish a long rest"
+              "quote": "Until you finish a long rest"
             }
           }
         ]
@@ -184175,14 +184262,19 @@
           {
             "kind": "rollModifier",
             "mode": "disadvantage",
-            "holder": "quoted",
-            "holderQuote": "A creature made of inorganic material such as stone, crystal, or metal",
+            "holder": "target",
             "rolls": [
               {
                 "category": "savingThrow",
                 "ability": [
                   "constitution"
                 ]
+              }
+            ],
+            "gates": [
+              {
+                "kind": "quoted",
+                "quote": "made of inorganic material such as stone, crystal, or metal"
               }
             ]
           }
@@ -184502,9 +184594,15 @@
               }
             ],
             "target": {
-              "kind": "quoted",
-              "quote": "the target is wearing armor made of metal"
-            }
+              "kind": "record-target",
+              "quote": "against the target"
+            },
+            "gates": [
+              {
+                "kind": "quoted",
+                "quote": "if the target is wearing armor made of metal"
+              }
+            ]
           }
         ]
       },
@@ -186175,8 +186273,14 @@
           {
             "kind": "rollModifier",
             "mode": "disadvantage",
-            "holder": "quoted",
-            "holderQuote": "Undead and oozes",
+            "holder": "target",
+            "holderQualifier": {
+              "creatureTypes": [
+                "undead",
+                "ooze"
+              ],
+              "quote": "Undead and oozes"
+            },
             "rolls": [
               {
                 "category": "savingThrow",
@@ -186275,8 +186379,14 @@
           {
             "kind": "rollModifier",
             "mode": "disadvantage",
-            "holder": "quoted",
-            "holderQuote": "Undead and oozes",
+            "holder": "target",
+            "holderQualifier": {
+              "creatureTypes": [
+                "undead",
+                "ooze"
+              ],
+              "quote": "Undead and oozes"
+            },
             "rolls": [
               {
                 "category": "savingThrow",
@@ -186397,14 +186507,23 @@
                 "category": "abilityCheck"
               }
             ],
+            "gates": [
+              {
+                "kind": "on-failed-save",
+                "quote": "On a failed save"
+              }
+            ],
             "window": {
               "kind": "duration",
-              "quote": "On a failed save, a target bickers and argues with other creatures for 1 minute",
+              "quote": "for 1 minute",
               "duration": {
                 "kind": "timed",
                 "amount": 1,
                 "unit": "minute"
               }
+            },
+            "binding": {
+              "optionQuote": "Discord"
             }
           }
         ]
@@ -187436,13 +187555,23 @@
             "holder": "self",
             "rolls": [
               {
-                "category": "attack"
+                "category": "attack",
+                "occurrence": {
+                  "kind": "first",
+                  "quote": "your first attack roll"
+                }
               }
             ],
             "target": {
-              "kind": "quoted",
+              "kind": "record-target",
               "quote": "against the target"
             },
+            "gates": [
+              {
+                "kind": "quoted",
+                "quote": "provided that this spell hasn’t ended"
+              }
+            ],
             "window": {
               "kind": "first-turn",
               "quote": "On your next turn"
@@ -187685,12 +187814,26 @@
             "holder": "target",
             "rolls": [
               {
-                "category": "attack"
+                "category": "attack",
+                "occurrence": {
+                  "kind": "next",
+                  "quote": "the next attack roll"
+                }
+              }
+            ],
+            "gates": [
+              {
+                "kind": "can-perceive",
+                "quote": "If the target can hear you"
+              },
+              {
+                "kind": "on-failed-save",
+                "quote": "it must succeed on a Wisdom saving throw or take 1d4 psychic damage"
               }
             ],
             "window": {
               "kind": "until",
-              "quote": "have disadvantage on the next attack roll it makes before the end of its next turn"
+              "quote": "before the end of its next turn"
             }
           }
         ]
