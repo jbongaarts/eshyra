@@ -20,7 +20,7 @@ import type { AgentSdkAuth } from '../../src/model/agentSdkClient.js';
  * print in skip reasons or failure messages.
  */
 
-/** Default live model id when `ESHYRA_MODEL` is unset (Opus 4.8). */
+/** Default live model id when `ESHYRA_MODEL` is unset (Opus 5.5). */
 export const DEFAULT_LIVE_MODEL = 'claude-opus-5-5';
 
 /** Non-secret label describing which credential the live test selected. */

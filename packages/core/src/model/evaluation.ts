@@ -493,28 +493,28 @@ const opusAuditor = candidate(
 const sonnetPrimary = candidate(
   'primary_dm',
   'anthropic',
-  'claude-sonnet',
+  'claude-sonnet-5-5',
   'standard',
   'Candidate lower primary-DM tier.',
 );
 const sonnetAuditor = candidate(
   'auditor',
   'anthropic',
-  'claude-sonnet',
+  'claude-sonnet-5-5',
   'standard',
   'Candidate stronger auditor than Haiku.',
 );
 const haikuPrimary = candidate(
   'primary_dm',
   'anthropic',
-  'claude-haiku',
+  'claude-haiku-5-5',
   'economy',
   'Constrained-mode primary-DM experiment.',
 );
 const haikuAuditor = candidate(
   'auditor',
   'anthropic',
-  'claude-haiku',
+  'claude-haiku-5-5',
   'economy',
   'Cheap auditor candidate.',
 );

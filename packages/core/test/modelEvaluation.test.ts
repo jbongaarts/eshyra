@@ -105,6 +105,20 @@ describe('model evaluation harness', () => {
 });
 
 describe('model-tier evaluation harness', () => {
+  it('binds every Anthropic sweep candidate to a concrete versioned model id', () => {
+    // Candidate model strings are sent to the provider as-is, so a family
+    // alias such as `claude-haiku` would fail at evaluation time.
+    const anthropicModels = new Set(
+      MODEL_TIER_EVALUATION_PAIRINGS.flatMap((p) => [p.primaryDm, p.auditor])
+        .filter((c) => c.provider === 'anthropic')
+        .map((c) => c.model),
+    );
+    expect(anthropicModels.size).toBeGreaterThan(0);
+    for (const model of anthropicModels) {
+      expect(model).toMatch(/^claude-[a-z]+-\d+-\d+$/);
+    }
+  });
+
   it('aggregates mechanical correctness separately from table feel and usage', async () => {
     const [pairing] = MODEL_TIER_EVALUATION_PAIRINGS;
     const report = await runModelTierEvaluationMatrix({
