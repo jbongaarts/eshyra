@@ -57,16 +57,20 @@ const MEASURE_RUN = fileURLToPath(
  *   hold      every holder keeps its allocation until ONE sample shows all of
  *             them at full size together; only then does the root release.
  *
- * Each phase is bounded by PHASE_MS. On a missed bound the root writes
- * `abort`, kills every fixture process it knows, and exits non-zero. Every
- * role watches for `abort`, and no child inherits the caller's pipes, so a
- * failure ends promptly instead of hanging the test.
+ * Each phase is bounded by PHASE_MS, checked before its condition, so a late
+ * success cannot slip past the bound. On a missed bound the root writes
+ * `abort`, SIGKILLs every fixture process registered so far (launched,
+ * spawned, or ready), and exits non-zero (1 = start-up, 2 = hold). Every role
+ * watches for `abort`, and no child inherits the caller's pipes, so a failure
+ * ends promptly instead of hanging the test. `stallOrphan` makes the orphan
+ * never allocate, to exercise that path.
  */
 function holdMemoryScript(
   mb: number,
   attached: number,
   detached: number,
   orphanMb = 0,
+  { phaseMs = 15000, stallOrphan = false } = {},
 ): string {
   const holders = attached + detached + (orphanMb > 0 ? 1 : 0);
   return `
@@ -78,7 +82,7 @@ const barrier = join(dirname(self), 'barrier');
 const tracePath = join(dirname(self), 'trace.jsonl');
 const releasePath = join(barrier, 'release');
 const abortPath = join(barrier, 'abort');
-const PHASE_MS = 15000;
+const PHASE_MS = ${phaseMs};
 const quiet = { stdio: ['ignore', 'ignore', 'ignore', 'ipc'] };
 
 const samples = () => {
@@ -93,15 +97,16 @@ const alive = (pid) => {
   try { process.kill(pid, 0); return true; } catch { return false; }
 };
 // Poll until pred() holds, then run next. Any role exits on abort, and gives
-// up with exit 4 when its own bound passes.
+// up with exit 4 when its own bound passes. The bound is checked first.
 const waitFor = (pred, ms, next, onTimeout = () => process.exit(4)) => {
   const deadline = Date.now() + ms;
   const poll = setInterval(() => {
     if (existsSync(abortPath)) { clearInterval(poll); process.exit(3); }
-    if (pred()) { clearInterval(poll); next(); }
-    else if (Date.now() > deadline) { clearInterval(poll); onTimeout(); }
+    if (Date.now() > deadline) { clearInterval(poll); onTimeout(); }
+    else if (pred()) { clearInterval(poll); next(); }
   }, 25);
 };
+const register = (pid) => writeFileSync(join(barrier, 'spawned-' + pid), '');
 const hold = (role, megabytes) => {
   const buf = Buffer.alloc(megabytes * 1024 * 1024, 1);
   writeFileSync(join(barrier, 'ready-' + role + '-' + megabytes + '-' + process.pid), '');
@@ -118,14 +123,20 @@ if (role === 'attached' || role === 'detached') {
 } else if (role === 'late') {
   // Allocates only AFTER the intermediary that launched it has exited, so its
   // memory is attributable solely through durable ownership.
+  register(process.pid);
   const mid = Number(process.argv[3]);
-  waitFor(() => !alive(mid), PHASE_MS, () => hold('orphan', ${orphanMb}));
+  ${
+    stallOrphan
+      ? 'waitFor(() => false, 10 * PHASE_MS, () => {});'
+      : `waitFor(() => !alive(mid), PHASE_MS, () => hold('orphan', ${orphanMb}));`
+  }
 } else if (role === 'mid') {
   const late = spawn(process.execPath, [self, 'late', String(process.pid)], {
     detached: true,
     stdio: 'ignore',
   });
   late.unref();
+  register(late.pid);
   waitFor(
     () => samples().some((s) => s.members.some(([pid]) => pid === late.pid)),
     PHASE_MS,
@@ -148,9 +159,13 @@ if (role === 'attached' || role === 'detached') {
         const [, , megabytes, pid] = name.split('-');
         return { pid: Number(pid), kb: Number(megabytes) * 1024 };
       });
+  const registered = () =>
+    readdirSync(barrier)
+      .filter((name) => name.startsWith('spawned-'))
+      .map((name) => Number(name.slice('spawned-'.length)));
   const abort = (code) => {
     writeFileSync(abortPath, '');
-    for (const pid of [...launched, ...ready().map((h) => h.pid)]) {
+    for (const pid of [...launched, ...registered(), ...ready().map((h) => h.pid)]) {
       try { process.kill(pid, 'SIGKILL'); } catch {}
     }
     process.exit(code);
@@ -184,11 +199,18 @@ interface Holder {
   readonly kb: number;
 }
 
+// The caller's own bound, past both of the fixture's 15 s phases: a
+// measurement stalled outside the fixture's control (a hung `ps`, say) is
+// terminated rather than blocking the test, and measure-run forwards the
+// SIGTERM to the whole owned workload.
+const CALLER_DEADLINE_MS = 45000;
+
 function runMeasured(scriptBody: string): {
   stdout: string;
   record: Record<string, unknown>;
-  trace: { rssKb: number; members: [number, number][] }[];
+  trace: { rssKb: number; processes: number; members: [number, number][] }[];
   holders: Holder[];
+  registered: number[];
 } {
   const dir = mkdtempSync(join(tmpdir(), 'measure-run-'));
   const script = join(dir, 'workload.mjs');
@@ -211,12 +233,18 @@ function runMeasured(scriptBody: string): {
         process.execPath,
         script,
       ],
-      { encoding: 'utf8' },
+      { encoding: 'utf8', timeout: CALLER_DEADLINE_MS },
     );
   } catch (error) {
+    const failure = error as { code?: string; stdout?: unknown };
+    if (failure.code === 'ETIMEDOUT') {
+      throw new Error(
+        `measure-run exceeded the caller deadline of ${CALLER_DEADLINE_MS} ms`,
+      );
+    }
     // A non-zero exit still writes the record; keep it so the exitCode
     // assertion, not a raw command error, reports which phase failed.
-    stdout = String((error as { stdout?: unknown }).stdout ?? '');
+    stdout = String(failure.stdout ?? '');
   }
   const record = JSON.parse(readFileSync(out, 'utf8').trim());
   const trace = readFileSync(tracePath, 'utf8')
@@ -229,7 +257,10 @@ function runMeasured(scriptBody: string): {
       const [, role, megabytes, pid] = name.split('-');
       return { role, pid: Number(pid), kb: Number(megabytes) * 1024 };
     });
-  return { stdout, record, trace, holders };
+  const registered = readdirSync(join(dir, 'barrier'))
+    .filter((name) => name.startsWith('spawned-'))
+    .map((name) => Number(name.slice('spawned-'.length)));
+  return { stdout, record, trace, holders, registered };
 }
 
 describe('measure-run', () => {
@@ -286,10 +317,84 @@ describe('measure-run', () => {
           `${holder.role} ${holder.pid} in the peak sample`,
         ).toBeGreaterThanOrEqual(holder.kb);
       }
-      // The record's peak is the trace's peak, not a separately derived number.
+      // The aggregate is the sum of the members it lists, so a sampler that
+      // lists a member without adding its memory fails too. And the record's
+      // peak is the trace's peak, not a separately derived number.
+      expect(peakSample.rssKb).toBe(
+        peakSample.members.reduce((sum, [, kb]) => sum + kb, 0),
+      );
+      expect(peakSample.processes).toBe(peakSample.members.length);
       expect(peak).toBe(Math.round(peakSample.rssKb / 1024));
     },
     60000,
+  );
+
+  // A fixture that cannot finish must end promptly and leave nothing running,
+  // including a holder that registered but never became ready. A short phase
+  // bound keeps this cheap; the bound itself is what is under test.
+  it.skipIf(restrictedSandbox || isWindows)(
+    'aborts a stalled workload within its phase bound and kills every registered process',
+    async () => {
+      const started = Date.now();
+      const { record, registered } = runMeasured(
+        holdMemoryScript(20, 1, 0, 20, { phaseMs: 1500, stallOrphan: true }),
+      );
+
+      expect(record.exitCode).toBe(1);
+      expect(Date.now() - started).toBeLessThan(10000);
+      expect(registered.length).toBeGreaterThan(0);
+      const alive = (pid: number) => {
+        try {
+          process.kill(pid, 0);
+          return true;
+        } catch {
+          return false;
+        }
+      };
+      for (let i = 0; i < 40 && registered.some(alive); i += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      expect(registered.filter(alive)).toEqual([]);
+    },
+    30000,
+  );
+
+  // The trace is diagnostic: failing to write it must not change the
+  // measured command's exit status or suppress the record.
+  it.skipIf(restrictedSandbox || isWindows)(
+    'keeps the exit status and record when the trace cannot be written',
+    () => {
+      const dir = mkdtempSync(join(tmpdir(), 'measure-run-'));
+      const script = join(dir, 'fail.mjs');
+      const out = join(dir, 'record.jsonl');
+      writeFileSync(script, 'setTimeout(() => process.exit(3), 600);\n');
+
+      let status: number | undefined;
+      try {
+        execFileSync(
+          process.execPath,
+          [
+            MEASURE_RUN,
+            '--out',
+            out,
+            '--trace',
+            join(dir, 'missing', 'trace.jsonl'),
+            '--',
+            process.execPath,
+            script,
+          ],
+          { encoding: 'utf8', stdio: 'pipe' },
+        );
+      } catch (error) {
+        status = (error as { status?: number }).status;
+      }
+
+      expect(status).toBe(3);
+      const record = JSON.parse(readFileSync(out, 'utf8').trim());
+      expect(record.exitCode).toBe(3);
+      expect(record.samples as number).toBeGreaterThan(0);
+    },
+    30000,
   );
 
   // The record must say what it covers. An unqualified number invites being

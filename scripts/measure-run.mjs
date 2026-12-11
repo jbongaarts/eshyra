@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { appendFileSync } from 'node:fs';
+import { appendFileSync, existsSync, statSync } from 'node:fs';
 
 // Measure wall clock and PEAK AGGREGATE memory for a command and everything it
 // spawns, then exit with that command's exit code.
@@ -253,6 +253,31 @@ let peakProcesses = 0;
 let samples = 0;
 let memoryAvailable = true;
 
+// The trace is diagnostic and must never change what is measured or reported:
+// a sink that is not a regular file (a FIFO could block every sample) is
+// refused up front, and a write that fails disables the trace with one warning
+// instead of failing the run.
+let tracePath = options.trace;
+if (
+  tracePath !== undefined &&
+  existsSync(tracePath) &&
+  !statSync(tracePath).isFile()
+) {
+  console.error(
+    `measure-run: --trace ${tracePath} is not a regular file; trace disabled`,
+  );
+  tracePath = undefined;
+}
+function writeTrace(line) {
+  if (tracePath === undefined) return;
+  try {
+    appendFileSync(tracePath, line);
+  } catch (error) {
+    console.error(`measure-run: trace disabled: ${error.message}`);
+    tracePath = undefined;
+  }
+}
+
 const timer = setInterval(() => {
   const sample = sampleProcessTree(child.pid);
   if (sample === null) {
@@ -261,12 +286,9 @@ const timer = setInterval(() => {
     return;
   }
   samples += 1;
-  if (options.trace !== undefined) {
-    appendFileSync(
-      options.trace,
-      `${JSON.stringify({ sample: samples, rssKb: sample.rssKb, processes: sample.processes, members: sample.members })}\n`,
-    );
-  }
+  writeTrace(
+    `${JSON.stringify({ sample: samples, rssKb: sample.rssKb, processes: sample.processes, members: sample.members })}\n`,
+  );
   if (sample.rssKb > peakRssKb) peakRssKb = sample.rssKb;
   if (sample.processes > peakProcesses) peakProcesses = sample.processes;
 }, SAMPLE_INTERVAL_MS);
