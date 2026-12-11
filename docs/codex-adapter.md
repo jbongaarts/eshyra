@@ -85,13 +85,19 @@ is built from the published config reference
 (`developers.openai.com/codex/config-reference`) and
 `@openai/codex-sdk@0.141.0` types. Streamable HTTP is a first-class MCP
 transport and needs no experimental feature flag. The settings most likely to
-drift across Codex releases and requiring confirmation with the manual smoke
-test are:
+drift across Codex releases are:
 
 - `project_doc_max_bytes = 0` — the AGENTS.md suppression key;
 - `required = true` — fail the turn if the Eshyra MCP server cannot initialize;
 - `default_tools_approval_mode = "approve"` — pre-approve deterministic Eshyra
   tools because gameplay uses non-interactive `approvalPolicy = "never"`.
+
+The manual smoke test below exercises only the last one at runtime: an executed
+`roll` under `approvalPolicy = "never"` shows tool approval still works. It
+cannot detect a release that ignores `project_doc_max_bytes` (the run happens in
+an empty directory either way), and a successful run never exercises the
+`required = true` failure path. When upgrading Codex, confirm those two keys
+against the release's config reference and changelog.
 
 ### Manual smoke test
 
