@@ -138,6 +138,36 @@ function toResultPayload(result: ModelToolResult['result']): unknown {
   return toToolResultPayload(result);
 }
 
+const REPLAY_STATE_KIND = 'anthropic-messages-content';
+
+/**
+ * Opaque continuation state attached to each result (see
+ * `ModelCompleteResult.providerState`). Anthropic requires the assistant turn
+ * to be returned unmodified when sending tool results: thinking and
+ * redacted_thinking blocks carry signatures, and Opus 5.5 thinks adaptively by
+ * default. So the response's own ordered content blocks are replayed verbatim
+ * on the next tool round (eshyra-7x6o). In-memory turn history only.
+ */
+interface AnthropicReplayState {
+  readonly kind: typeof REPLAY_STATE_KIND;
+  readonly content: readonly Anthropic.ContentBlock[];
+}
+
+function replayContent(
+  state: unknown,
+): Anthropic.ContentBlockParam[] | undefined {
+  if (typeof state !== 'object' || state === null) return undefined;
+  const candidate = state as Partial<AnthropicReplayState>;
+  if (
+    candidate.kind !== REPLAY_STATE_KIND ||
+    !Array.isArray(candidate.content)
+  ) {
+    return undefined;
+  }
+  // Response blocks are valid request params for the same assistant turn.
+  return [...candidate.content] as Anthropic.ContentBlockParam[];
+}
+
 /**
  * Render one provider-neutral {@link ModelMessage} into the native Anthropic
  * message shape, projecting structured tool calls onto `tool_use` blocks and
@@ -146,6 +176,8 @@ function toResultPayload(result: ModelToolResult['result']): unknown {
  */
 function toNativeMessage(message: ModelMessage): Anthropic.MessageParam {
   if (message.role === 'assistant') {
+    const replay = replayContent(message.providerState);
+    if (replay !== undefined) return { role: 'assistant', content: replay };
     const calls = message.toolCalls ?? [];
     if (calls.length === 0) {
       return { role: 'assistant', content: message.content };
@@ -175,10 +207,56 @@ function toNativeMessage(message: ModelMessage): Anthropic.MessageParam {
     content: JSON.stringify(toResultPayload(result.result)),
     ...(result.result.ok ? {} : { is_error: true }),
   }));
-  if (message.content.length > 0) {
+  // Anthropic documents that text after tool_result blocks can make Claude
+  // treat the tool cycle as complete and return an empty end_turn, so the turn
+  // loop's own synthetic continuation guidance (marked by origin, never by
+  // text) is not sent; caller-supplied text still follows the results.
+  if (message.content.length > 0 && message.syntheticContinuation !== true) {
     blocks.push({ type: 'text', text: message.content });
   }
   return { role: 'user', content: blocks };
+}
+
+/**
+ * The SDK returns a successful HTTP body without validating the Messages
+ * envelope (e.g. a misconfigured gateway's HTTP 200 page). Check the parts the
+ * adapter reads so a malformed body fails as a typed {@link ModelClientError}
+ * rather than a raw TypeError. Returns a short structural reason, or
+ * `undefined` when the shape is usable.
+ */
+function malformedResponseReason(response: unknown): string | undefined {
+  if (typeof response !== 'object' || response === null) return 'not an object';
+  const r = response as Record<string, unknown>;
+  if (!Array.isArray(r.content)) return 'content is not an array';
+  for (const block of r.content as unknown[]) {
+    if (typeof block !== 'object' || block === null) {
+      return 'content block is not an object';
+    }
+    const b = block as Record<string, unknown>;
+    if (typeof b.type !== 'string') return 'content block has no type';
+    if (b.type === 'text' && typeof b.text !== 'string') {
+      return 'text block has no text';
+    }
+    if (
+      b.type === 'tool_use' &&
+      (typeof b.id !== 'string' ||
+        b.id.length === 0 ||
+        typeof b.name !== 'string' ||
+        b.name.length === 0)
+    ) {
+      return 'tool_use block has no id or name';
+    }
+  }
+  const usage = r.usage as Record<string, unknown> | null | undefined;
+  if (
+    typeof usage !== 'object' ||
+    usage === null ||
+    typeof usage.input_tokens !== 'number' ||
+    typeof usage.output_tokens !== 'number'
+  ) {
+    return 'usage is missing token counts';
+  }
+  return undefined;
 }
 
 /** Map an Anthropic stop reason onto the provider-neutral {@link ModelStopReason}. */
@@ -274,6 +352,16 @@ export class AnthropicNativeModelClient implements ModelClient {
       throw new ModelClientError(`Anthropic API call failed: ${message}`);
     }
 
+    const malformed = malformedResponseReason(response);
+    if (malformed !== undefined) {
+      const message = `Anthropic response was not a valid Messages result (${malformed}); no tool was executed`;
+      this.#recordDebug(input, forwardedToolNames, {
+        ok: false,
+        error: message,
+      });
+      throw new ModelClientError(message);
+    }
+
     const text = response.content
       .filter((block): block is Anthropic.TextBlock => block.type === 'text')
       .map((block) => block.text)
@@ -288,6 +376,18 @@ export class AnthropicNativeModelClient implements ModelClient {
         args: block.input,
       }));
     const stopReason = toStopReason(response.stop_reason);
+    if (toolCalls.length > 0 !== (response.stop_reason === 'tool_use')) {
+      // Tools run only from a completed tool round. tool_use blocks under any
+      // other stop reason (max_tokens, model_context_window_exceeded, refusal,
+      // ...) may be truncated or interrupted even when their input parses; a
+      // tool_use stop with no tool_use block is an inconsistent response.
+      const message = `Anthropic response stop_reason ${String(response.stop_reason)} with ${toolCalls.length} tool call(s) is not a completed tool round; no tool was executed`;
+      this.#recordDebug(input, forwardedToolNames, {
+        ok: false,
+        error: message,
+      });
+      throw new ModelClientError(message);
+    }
     const usage: ModelUsage = {
       inputTokens: response.usage.input_tokens,
       outputTokens: response.usage.output_tokens,
@@ -312,6 +412,10 @@ export class AnthropicNativeModelClient implements ModelClient {
       ...(stopReason ? { stopReason } : {}),
       usage,
       requestId: response.id,
+      providerState: {
+        kind: REPLAY_STATE_KIND,
+        content: response.content,
+      } satisfies AnthropicReplayState,
     };
   }
 
