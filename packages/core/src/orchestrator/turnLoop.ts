@@ -355,6 +355,9 @@ export async function runModelLoop(
         ? { toolCalls: completion.toolCalls }
         : {}),
       ...(completion.stopReason ? { stopReason: completion.stopReason } : {}),
+      ...(completion.providerState !== undefined
+        ? { providerState: completion.providerState }
+        : {}),
     });
     messages.push({
       role: 'user',
