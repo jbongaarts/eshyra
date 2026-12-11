@@ -269,6 +269,56 @@ describe('rollModifier schema', () => {
     );
   });
 
+  it('schema round eshyra-o5pb.4.8: each addition has a positive and a negative case', () => {
+    const ok = (over: Record<string, unknown>) =>
+      validateRollModifierValue(effect(over), 'e');
+    const scope = (extra: Record<string, unknown>) => ({
+      rolls: [{ category: 'attack', ...extra }],
+    });
+    ok({ gates: [{ kind: 'within-line-of-sight', quote: 'q' }] });
+    reject(
+      { gates: [{ kind: 'within-line-of-sight', quote: 'q', feet: 5 }] },
+      /distance/,
+    );
+    ok(scope({ instrumentQuote: 'with this weapon' }));
+    reject(scope({ instrumentQuote: '' }), /instrumentQuote/);
+    ok({ holder: 'any-roller' });
+    reject({ holder: 'any-one' }, /holder must be one of/);
+    ok({ rolls: [{ category: 'abilityCheck', chosenAbilityQuote: 'q' }] });
+    reject(
+      {
+        rolls: [
+          {
+            category: 'abilityCheck',
+            ability: ['wisdom'],
+            chosenAbilityQuote: 'q',
+          },
+        ],
+      },
+      /exclusive with ability/,
+    );
+    ok({ target: { kind: 'quoted', quote: 'q', reverseQuote: 'r' } });
+    reject(
+      { target: { kind: 'quoted', quote: 'q', reverseQuote: '' } },
+      /reverseQuote/,
+    );
+    ok(scope({ occurrence: { kind: 'reroll', quote: 'q' } }));
+    reject(scope({ occurrence: { kind: 'rerolls', quote: 'q' } }), /kind/);
+    const quotes = rollModifierQuotes(
+      effect({
+        rolls: [
+          {
+            category: 'attack',
+            instrumentQuote: 'iq',
+            chosenAbilityQuote: 'cq',
+          },
+        ],
+        target: { kind: 'quoted', quote: 'tq', reverseQuote: 'rq' },
+      }) as unknown as ModifierCensusRow['value'],
+    ).map((q) => q.quote);
+    expect(quotes).toEqual(expect.arrayContaining(['iq', 'cq', 'rq']));
+  });
+
   it('walks every new quote field verbatim-checkable', () => {
     const v = effect({
       mode: 'chosen',

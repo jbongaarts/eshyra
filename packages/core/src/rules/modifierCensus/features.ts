@@ -23,6 +23,7 @@ import type { ModifierCensusRow } from './types.js';
  */
 
 const DECIDER = 'claude-sonnet-5-5';
+const SOL = 'gpt-6.2-sol';
 
 export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   // ---- actions -----------------------------------------------------------
@@ -320,10 +321,10 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         },
       ],
     },
-    decidedBy: DECIDER,
-    ambiguity: 'high',
+    decidedBy: SOL,
+    ambiguity: 'low',
     basis:
-      'The holder is the charmer, not the conditioned creature, and no closed holder value names the charmer (checkers-against-holder would widen it to anyone), so the holder stays the printed phrase; the social-interaction purpose is typed as purposeQuote.',
+      'Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.7 A1): KEEP. The printed charmer makes any ability check for social interaction with the charmed creature; the holder and purpose quotes identify both roles, so no doubt remains.',
     notes:
       'was abilityCheckModifier subject charmer, target conditioned, context social-interaction',
   },
@@ -884,19 +885,22 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'disadvantage',
       holder: 'attackers-against-target',
       rolls: [{ category: 'attack' }],
+      target: {
+        kind: 'quoted',
+        quote: 'a target other than you that is within 5 feet of you',
+      },
       gates: [
         { kind: 'can-perceive', quote: 'a creature you can see' },
         { kind: 'within-distance', feet: 5, quote: 'within 5 feet of you' },
         { kind: 'quoted', quote: 'You must be wielding a shield' },
       ],
       activation: { kind: 'reaction', quote: 'you can use your reaction' },
-      exclusions: [{ quote: 'a target other than you' }],
       binding: { choiceOptionId: 'fighting-style:protection' },
     },
-    decidedBy: DECIDER,
+    decidedBy: SOL,
     ambiguity: 'high',
     basis:
-      'The protected creature (a target other than the paladin within 5 feet of the paladin, chosen at use) has no typed record-target to bind attackers-against-target to, so which creature that holder refers to rests on the quoted exclusion and distance gate.',
+      'Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.7 A7): the attack roll is bound to the protected target; distance and other-than-self describe that target, the shield belongs to the reacting paladin and the visibility gate describes the attacker.',
     notes:
       'omitted (Sol O39): the pack had choice prose and the shared option id only; the Fighter record keeps its bounded procedure and gets no row',
   },
@@ -1028,7 +1032,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     path: '/mechanics',
     ordinal: 0,
     sourceText:
-      'A character without thieves’ tools can attempt this check with disadvantage using any edged weapon or edged tool.',
+      'A successful DC 15 Dexterity check using thieves’ tools disables the trip wire harmlessly. A character without thieves’ tools can attempt this check with disadvantage using any edged weapon or edged tool.',
     value: {
       mode: 'disadvantage',
       holder: 'quoted',
@@ -1037,14 +1041,15 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         {
           category: 'abilityCheck',
           ability: ['dexterity'],
-          purposeQuote: 'using any edged weapon or edged tool',
+          purposeQuote: 'disables the trip wire harmlessly',
+          instrumentQuote: 'using any edged weapon or edged tool',
         },
       ],
     },
-    decidedBy: DECIDER,
+    decidedBy: SOL,
     ambiguity: 'high',
     basis:
-      "\"This check\" is the preceding sentence's DC 15 Dexterity disable check (ability read from that sentence), and no closed holder value names a character without thieves' tools (self is the trap's own creature), so the holder stays the printed phrase.",
+      'Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.7 A8): the edged weapon or tool is the instrument of the Dexterity check; the preceding sentence identifies the check.',
     notes: 'omitted (Sol O44)',
   },
   {
@@ -1052,7 +1057,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     path: '/mechanics',
     ordinal: 0,
     sourceText:
-      'A character without thieves’ tools can attempt this check with disadvantage using any edged weapon or edged tool.',
+      'A successful DC 15 Dexterity check using thieves’ tools breaks the trip wire harmlessly. A character without thieves’ tools can attempt this check with disadvantage using any edged weapon or edged tool.',
     value: {
       mode: 'disadvantage',
       holder: 'quoted',
@@ -1061,14 +1066,15 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         {
           category: 'abilityCheck',
           ability: ['dexterity'],
-          purposeQuote: 'using any edged weapon or edged tool',
+          purposeQuote: 'breaks the trip wire harmlessly',
+          instrumentQuote: 'using any edged weapon or edged tool',
         },
       ],
     },
-    decidedBy: DECIDER,
+    decidedBy: SOL,
     ambiguity: 'high',
     basis:
-      "\"This check\" is the preceding sentence's DC 15 Dexterity disable check (ability read from that sentence), and no closed holder value names a character without thieves' tools (self is the trap's own creature), so the holder stays the printed phrase.",
+      'Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.7 A9): the edged weapon or tool is the instrument of the Dexterity check; the preceding sentence identifies the check.',
     notes: 'omitted (Sol O45)',
   },
 ];

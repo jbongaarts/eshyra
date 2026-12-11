@@ -33302,7 +33302,12 @@
                 "kind": "rollModifier",
                 "mode": "advantage",
                 "holder": "quoted",
-                "holderQuote": "any ghouls within 30 feet of it",
+                "holderQuote": "any ghouls",
+                "area": {
+                  "shape": "radius",
+                  "feet": 30,
+                  "quote": "within 30 feet of it"
+                },
                 "rolls": [
                   {
                     "category": "savingThrow",
@@ -53676,6 +53681,9 @@
                 "rolls": [
                   {
                     "category": "savingThrow",
+                    "ability": [
+                      "wisdom"
+                    ],
                     "occurrence": {
                       "kind": "repeat-save",
                       "quote": "repeat the saving throw at the end of each of its turns"
@@ -53684,7 +53692,7 @@
                 ],
                 "gates": [
                   {
-                    "kind": "quoted",
+                    "kind": "within-line-of-sight",
                     "quote": "if the quasit is within line of sight"
                   }
                 ]
@@ -53903,6 +53911,11 @@
                     "againstQuotes": [
                       "all other spells and magical effects"
                     ]
+                  }
+                ],
+                "exclusions": [
+                  {
+                    "quote": "spells of 6th level or lower"
                   }
                 ]
               }
@@ -56718,6 +56731,9 @@
                 "rolls": [
                   {
                     "category": "savingThrow",
+                    "ability": [
+                      "wisdom"
+                    ],
                     "occurrence": {
                       "kind": "repeat-save",
                       "quote": "repeat the saving throw at the end of each of its turns"
@@ -56726,7 +56742,7 @@
                 ],
                 "gates": [
                   {
-                    "kind": "quoted",
+                    "kind": "within-line-of-sight",
                     "quote": "if the hag is within line of sight"
                   }
                 ]
@@ -61103,6 +61119,9 @@
                 "rolls": [
                   {
                     "category": "savingThrow",
+                    "ability": [
+                      "wisdom"
+                    ],
                     "occurrence": {
                       "kind": "repeat-save",
                       "quote": "repeat the saving throw at the end of each of its turns"
@@ -61111,7 +61130,7 @@
                 ],
                 "gates": [
                   {
-                    "kind": "quoted",
+                    "kind": "within-line-of-sight",
                     "quote": "if the tarrasque is within line of sight"
                   }
                 ]
@@ -84746,6 +84765,10 @@
                 "category": "attack"
               }
             ],
+            "target": {
+              "kind": "quoted",
+              "quote": "a target other than you that is within 5 feet of you"
+            },
             "gates": [
               {
                 "kind": "can-perceive",
@@ -84765,11 +84788,6 @@
               "kind": "reaction",
               "quote": "you can use your reaction"
             },
-            "exclusions": [
-              {
-                "quote": "a target other than you"
-              }
-            ],
             "binding": {
               "choiceOptionId": "fighting-style:protection"
             }
@@ -89425,7 +89443,8 @@
                 "ability": [
                   "dexterity"
                 ],
-                "purposeQuote": "using any edged weapon or edged tool"
+                "purposeQuote": "disables the trip wire harmlessly",
+                "instrumentQuote": "using any edged weapon or edged tool"
               }
             ]
           }
@@ -89666,7 +89685,8 @@
                 "ability": [
                   "dexterity"
                 ],
-                "purposeQuote": "using any edged weapon or edged tool"
+                "purposeQuote": "breaks the trip wire harmlessly",
+                "instrumentQuote": "using any edged weapon or edged tool"
               }
             ]
           }
@@ -93955,17 +93975,13 @@
                 "category": "attack",
                 "attackForm": [
                   "weapon"
-                ]
+                ],
+                "instrumentQuote": "with weapons other than this one"
               }
             ],
             "suspensions": [
               {
                 "quote": "unless no foe is within 60 feet of you that you can see or hear"
-              }
-            ],
-            "exclusions": [
-              {
-                "quote": "other than this one"
               }
             ],
             "binding": {
@@ -94550,6 +94566,9 @@
             "window": {
               "kind": "while",
               "quote": "While you wear these boots"
+            },
+            "binding": {
+              "stateId": "active"
             }
           }
         ]
@@ -101906,25 +101925,7 @@
               {
                 "category": "savingThrow",
                 "againstQuotes": [
-                  "the Frightful Presence"
-                ]
-              }
-            ],
-            "window": {
-              "kind": "while",
-              "quote": "While wearing this armor"
-            }
-          },
-          {
-            "id": "c2-residual-dragon-breath-save",
-            "kind": "rollModifier",
-            "mode": "advantage",
-            "holder": "self",
-            "rolls": [
-              {
-                "category": "savingThrow",
-                "againstQuotes": [
-                  "breath weapons of dragons"
+                  "the Frightful Presence and breath weapons of dragons"
                 ]
               }
             ],
@@ -101958,33 +101959,6 @@
               }
             ],
             "readiness": "green"
-          },
-          {
-            "clauseId": "magic-item:dragon-scale-mail/c2-residual-dragon-breath-save",
-            "scope": {
-              "kind": "parent"
-            },
-            "tag": "C2",
-            "representation": {
-              "block": "effects",
-              "effectId": "c2-residual-dragon-breath-save"
-            },
-            "engineHooks": [
-              {
-                "engine": "F8",
-                "hook": "roll mode and targeting modifiers"
-              }
-            ],
-            "readiness": "engine-pending",
-            "missingHooks": [
-              {
-                "engine": "F8",
-                "hook": "roll mode and targeting modifiers"
-              }
-            ],
-            "missingEngines": [
-              "F8"
-            ]
           },
           {
             "clauseId": "magic-item:dragon-scale-mail/c2-residual-dragon-presence-save",
@@ -104484,14 +104458,7 @@
                 "reliesOn": [
                   "sight"
                 ],
-                "purposeQuote": "while searching an area or studying an object"
-              }
-            ],
-            "gates": [
-              {
-                "kind": "within-distance",
-                "feet": 1,
-                "quote": "within that range"
+                "purposeQuote": "while searching an area or studying an object within that range"
               }
             ],
             "window": {
@@ -116938,7 +116905,7 @@
                 "attackForm": [
                   "ranged"
                 ],
-                "purposeQuote": "with this weapon"
+                "instrumentQuote": "with this weapon"
               }
             ],
             "target": {
@@ -116956,12 +116923,8 @@
                 "category": "attack",
                 "attackForm": [
                   "weapon"
-                ]
-              }
-            ],
-            "exclusions": [
-              {
-                "quote": "all other weapons"
+                ],
+                "instrumentQuote": "with all other weapons"
               }
             ],
             "window": {
@@ -133509,8 +133472,7 @@
             "id": "vwcl-rope-of-climbing-climb-advantage",
             "kind": "rollModifier",
             "mode": "advantage",
-            "holder": "quoted",
-            "holderQuote": "checks made to climb it",
+            "holder": "any-roller",
             "rolls": [
               {
                 "category": "abilityCheck",
@@ -163323,10 +163285,12 @@
             "holder": "target",
             "rolls": [
               {
-                "category": "abilityCheck"
+                "category": "abilityCheck",
+                "chosenAbilityQuote": "made with that ability score"
               },
               {
-                "category": "savingThrow"
+                "category": "savingThrow",
+                "chosenAbilityQuote": "made with that ability score"
               }
             ],
             "window": {
@@ -163757,18 +163721,18 @@
             "kind": "rollModifier",
             "mode": "disadvantage",
             "holder": "target",
-            "holderQualifier": {
-              "creatureTypes": [
-                "plant"
-              ],
-              "quote": "a plant creature or a magical plant"
-            },
             "rolls": [
               {
                 "category": "savingThrow",
                 "ability": [
                   "constitution"
                 ]
+              }
+            ],
+            "gates": [
+              {
+                "kind": "quoted",
+                "quote": "If you target a plant creature or a magical plant"
               }
             ]
           }
@@ -178736,7 +178700,8 @@
             ],
             "target": {
               "kind": "quoted",
-              "quote": "targets within the cylinder"
+              "quote": "targets within the cylinder",
+              "reverseQuote": "When you cast this spell, you can elect to cause its magic to operate in the reverse direction, preventing a creature of the specified type from leaving the cylinder and protecting targets outside it."
             }
           }
         ]
@@ -189051,13 +189016,25 @@
             "holderQuote": "any roll made within the last round",
             "rolls": [
               {
-                "category": "attack"
+                "category": "attack",
+                "occurrence": {
+                  "kind": "reroll",
+                  "quote": "You undo a single recent event by forcing a reroll of any roll made within the last round (including your last turn)."
+                }
               },
               {
-                "category": "abilityCheck"
+                "category": "abilityCheck",
+                "occurrence": {
+                  "kind": "reroll",
+                  "quote": "You undo a single recent event by forcing a reroll of any roll made within the last round (including your last turn)."
+                }
               },
               {
-                "category": "savingThrow"
+                "category": "savingThrow",
+                "occurrence": {
+                  "kind": "reroll",
+                  "quote": "You undo a single recent event by forcing a reroll of any roll made within the last round (including your last turn)."
+                }
               }
             ]
           }

@@ -2424,12 +2424,24 @@ export function validateRollModifierValue(value: Obj, path: string): void {
         'reliesOn',
         'againstQuotes',
         'purposeQuote',
+        'instrumentQuote',
+        'chosenAbilityQuote',
         'occurrence',
       ],
       scopePath,
     );
     if (s.purposeQuote !== undefined)
       reqTrimmedStr(s, 'purposeQuote', scopePath);
+    if (s.instrumentQuote !== undefined)
+      reqTrimmedStr(s, 'instrumentQuote', scopePath);
+    if (s.chosenAbilityQuote !== undefined) {
+      reqTrimmedStr(s, 'chosenAbilityQuote', scopePath);
+      if (s.ability !== undefined) {
+        throw new RulesPackError(
+          `${scopePath}.chosenAbilityQuote is exclusive with ability`,
+        );
+      }
+    }
     const occurrence = optObjectField(s, 'occurrence', scopePath);
     if (occurrence !== undefined) {
       const occPath = `${scopePath}.occurrence`;
@@ -2507,7 +2519,9 @@ export function validateRollModifierValue(value: Obj, path: string): void {
         `${targetPath} is only valid when a rolls scope has category "attack" (or "abilityCheck" for checks against the target)`,
       );
     }
-    requireOnlyKeys(target, ['kind', 'quote'], targetPath);
+    requireOnlyKeys(target, ['kind', 'quote', 'reverseQuote'], targetPath);
+    if (target.reverseQuote !== undefined)
+      reqTrimmedStr(target, 'reverseQuote', targetPath);
     const kind = reqEnum(
       target,
       'kind',

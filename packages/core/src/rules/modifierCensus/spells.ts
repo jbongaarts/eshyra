@@ -21,6 +21,7 @@ import type { ModifierCensusRow } from './types.js';
  */
 
 const DECIDER = 'claude-sonnet-5-5';
+const SOL = 'gpt-6.2-sol';
 
 function row(
   recordKey: string,
@@ -41,6 +42,12 @@ function row(
     ...extra,
   };
 }
+
+const REROLL = {
+  kind: 'reroll',
+  quote:
+    'You undo a single recent event by forcing a reroll of any roll made within the last round (including your last turn).',
+} as const;
 
 const OMITTED = 'omitted by the heuristic (Sol audit); added by the census';
 
@@ -95,23 +102,34 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         'heuristic scope swallowed the maximized-healing clause; that is a separate effect (Sol W58)',
     },
   ),
-  row(
-    'spell:bestow-curse',
-    0,
-    'Choose one ability score. While cursed, the target has disadvantage on ability checks and saving throws made with that ability score.',
-    {
+  {
+    recordKey: 'spell:bestow-curse',
+    path: '/mechanics',
+    ordinal: 0,
+    sourceText:
+      'Choose one ability score. While cursed, the target has disadvantage on ability checks and saving throws made with that ability score.',
+    value: {
       mode: 'disadvantage',
       holder: 'target',
-      rolls: [{ category: 'abilityCheck' }, { category: 'savingThrow' }],
+      rolls: [
+        {
+          category: 'abilityCheck',
+          chosenAbilityQuote: 'made with that ability score',
+        },
+        {
+          category: 'savingThrow',
+          chosenAbilityQuote: 'made with that ability score',
+        },
+      ],
       window: { kind: 'while', quote: 'While cursed' },
       binding: { optionQuote: 'Choose one ability score' },
     },
-    'high',
-    {
-      basis:
-        'the cursed ability score is the caster’s choice and no schema field types a chosen ability, so the scopes name no ability and read as all abilities although the print limits them to the one chosen',
-    },
-  ),
+    decidedBy: SOL,
+    ambiguity: 'high',
+    basis:
+      'Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.7 A17): the option quote supplies the one selection and both roll scopes refer to that same chosen ability.',
+    notes: 'A17: SCHEMA (chosenAbilityQuote).',
+  },
   row(
     'spell:bestow-curse',
     1,
@@ -133,26 +151,30 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         'curse option is unnamed in print; the option’s own sentence identifies it',
     },
   ),
-  row(
-    'spell:blight',
-    0,
-    'If you target a plant creature or a magical plant, it makes the saving throw with disadvantage, and the spell deals maximum damage to it.',
-    {
+  {
+    recordKey: 'spell:blight',
+    path: '/mechanics',
+    ordinal: 0,
+    sourceText:
+      'The target must make a Constitution saving throw. The target takes 8d8 necrotic damage on a failed save, or half as much damage on a successful one. This spell has no effect on undead or constructs. If you target a plant creature or a magical plant, it makes the saving throw with disadvantage, and the spell deals maximum damage to it.',
+    value: {
       mode: 'disadvantage',
       holder: 'target',
-      holderQualifier: {
-        creatureTypes: ['plant'],
-        quote: 'a plant creature or a magical plant',
-      },
       rolls: [{ category: 'savingThrow', ability: ['constitution'] }],
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'If you target a plant creature or a magical plant',
+        },
+      ],
     },
-    'high',
-    {
-      basis:
-        '"a magical plant" is not clearly the plant creature type; the qualifier types only the plant creature type and the magical-plant half is carried only in its quote',
-      notes: `${OMITTED} (Sol O69)`,
-    },
-  ),
+    decidedBy: SOL,
+    ambiguity: 'high',
+    basis:
+      'Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.7 A18): a quoted disjunctive gate; a typed plant-creature filter would drop magical plants outside the creature type.',
+    notes:
+      'A18: CHANGE (holderQualifier replaced by quoted gate; sourceText widened). Sol O69 origin retained.',
+  },
   row(
     'spell:blur',
     0,
@@ -319,11 +341,13 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         'disease option is the caster’s choice; its printed name is the binding',
     },
   ),
-  row(
-    'spell:control-water',
-    0,
-    'A creature caught in the vortex can use its action to try to swim away from the vortex as described above, but has disadvantage on the Strength (Athletics) check to do so.',
-    {
+  {
+    recordKey: 'spell:control-water',
+    path: '/mechanics',
+    ordinal: 0,
+    sourceText:
+      'A creature caught in the vortex can use its action to try to swim away from the vortex as described above, but has disadvantage on the Strength (Athletics) check to do so.',
+    value: {
       mode: 'disadvantage',
       holder: 'quoted',
       holderQuote: 'A creature caught in the vortex',
@@ -336,13 +360,12 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         },
       ],
     },
-    'high',
-    {
-      basis:
-        'the holder is a creature caught in the vortex, which no holder kind names; the check purpose is typed',
-      notes: `${OMITTED} (Sol O71)`,
-    },
-  ),
+    decidedBy: SOL,
+    ambiguity: 'low',
+    basis:
+      'Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.7 A19): KEEP. The caught creature has disadvantage on the Strength (Athletics) check to swim away; the holder and purpose quotes preserve the scope.',
+    notes: 'Sol O71 origin retained.',
+  },
   row(
     'spell:dispel-evil-and-good',
     0,
@@ -862,23 +885,30 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     'low',
     { notes: `${OMITTED} (Sol O78)` },
   ),
-  row(
-    'spell:magic-circle',
-    0,
-    'The circle affects a creature of the chosen type in the following ways: • The creature can’t willingly enter the cylinder by nonmagical means. If the creature tries to use teleportation or interplanar travel to do so, it must first succeed on a Charisma saving throw. • The creature has disadvantage on attack rolls against targets within the cylinder.',
-    {
+  {
+    recordKey: 'spell:magic-circle',
+    path: '/mechanics',
+    ordinal: 0,
+    sourceText:
+      'Choose one or more of the following types of creatures: celestials, elementals, fey, fiends, or undead. The circle affects a creature of the chosen type in the following ways: • The creature can’t willingly enter the cylinder by nonmagical means. If the creature tries to use teleportation or interplanar travel to do so, it must first succeed on a Charisma saving throw. • The creature has disadvantage on attack rolls against targets within the cylinder. • Targets within the cylinder can’t be charmed, frightened, or possessed by the creature. When you cast this spell, you can elect to cause its magic to operate in the reverse direction, preventing a creature of the specified type from leaving the cylinder and protecting targets outside it.',
+    value: {
       mode: 'disadvantage',
       holder: 'quoted',
       holderQuote: 'a creature of the chosen type',
       rolls: [{ category: 'attack' }],
-      target: { kind: 'quoted', quote: 'targets within the cylinder' },
+      target: {
+        kind: 'quoted',
+        quote: 'targets within the cylinder',
+        reverseQuote:
+          'When you cast this spell, you can elect to cause its magic to operate in the reverse direction, preventing a creature of the specified type from leaving the cylinder and protecting targets outside it.',
+      },
     },
-    'high',
-    {
-      basis:
-        'the holder is a creature of the caster-chosen type and no typed choice or holder kind names it; the attack target (targets within the cylinder) has no target kind; the reverse-direction option is not typed',
-    },
-  ),
+    decidedBy: SOL,
+    ambiguity: 'high',
+    basis:
+      'Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.7 A20): the caster-elected reversal of the target restriction is typed in target.reverseQuote; the holder quote refers to the creature types the caster selects from the printed list.',
+    notes: 'A20: SCHEMA (target.reverseQuote; sourceText widened).',
+  },
   row(
     'spell:meld-into-stone',
     0,
@@ -1159,28 +1189,26 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     {},
   ),
   {
-    ...row(
-      'spell:wish',
-      0,
+    recordKey: 'spell:wish',
+    path: '/mechanics',
+    ordinal: 0,
+    sourceText:
       'You undo a single recent event by forcing a reroll of any roll made within the last round (including your last turn). Reality reshapes itself to accommodate the new result. For example, a wish spell could undo an opponent’s successful save, a foe’s critical hit, or a friend’s failed save. You can force the reroll to be made with advantage or disadvantage, and you can choose whether to use the reroll or the original roll.',
-      {
-        mode: 'chosen',
-        modeQuote: 'with advantage or disadvantage',
-        holder: 'quoted',
-        holderQuote: 'any roll made within the last round',
-        rolls: [
-          { category: 'attack' },
-          { category: 'abilityCheck' },
-          { category: 'savingThrow' },
-        ],
-      },
-      'high',
-      {
-        basis:
-          'The caster chooses advantage or disadvantage (typed as mode "chosen"). Still high: the print names the rerolled roll ("any roll made within the last round"), not who makes it, so the holder stays quoted; the three d20 categories are read from "any roll".',
-        notes: `${OMITTED} (Sol O85); collapsed from two single-mode entries once the census check recognised mode "chosen" (eshyra-o5pb.4, user-approved 2026-12-11)`,
-      },
-    ),
-    decidedBy: 'claude-opus-5-5',
+    value: {
+      mode: 'chosen',
+      modeQuote: 'with advantage or disadvantage',
+      holder: 'quoted',
+      holderQuote: 'any roll made within the last round',
+      rolls: [
+        { category: 'attack', occurrence: REROLL },
+        { category: 'abilityCheck', occurrence: REROLL },
+        { category: 'savingThrow', occurrence: REROLL },
+      ],
+    },
+    decidedBy: SOL,
+    ambiguity: 'high',
+    basis:
+      'Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.7 A21): the caster chooses advantage or disadvantage for one selected reroll (mode chosen); the reroll occurrence quote retains the single event and last-round eligibility; the quoted holder fallback stays valid.',
+    notes: 'A21/A24: SCHEMA (occurrence kind reroll); Sol O85 origin retained.',
   },
 ];

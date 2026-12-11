@@ -1,5 +1,7 @@
 import type { ModifierCensusRow } from './types.js';
 
+const SOL = 'gpt-6.2-sol';
+
 /**
  * Reviewed modifier-census rows for the items emitter group (eshyra-vwcl.3):
  * every advantage/disadvantage roll modifier on magic-item records (curses
@@ -87,6 +89,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         {
           category: 'attack',
           attackForm: ['weapon'],
+          instrumentQuote: 'with weapons other than this one',
         },
       ],
       suspensions: [
@@ -95,19 +98,14 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
             'unless no foe is within 60 feet of you that you can see or hear',
         },
       ],
-      exclusions: [
-        {
-          quote: 'other than this one',
-        },
-      ],
-      binding: {
-        stateId: 'm7-berserker-axe-curse',
-      },
+      binding: { stateId: 'm7-berserker-axe-curse' },
     },
-    decidedBy: 'claude-sonnet-5-5',
+    decidedBy: SOL,
     ambiguity: 'low',
+    basis:
+      'Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.7 A8 (covers berserker-axe#0)): the weapon restriction "with weapons other than this one" is the roll\'s instrument and moves from an exclusion into instrumentQuote.',
     notes:
-      'Re-decided on the extended schema (eshyra-o5pb.4.5): the "unless no foe ..." clause is now a suspension and "other than this one" an exclusion; the curse state binding carries the lifecycle (the print scopes this to the cursed wearer in the preceding sentences). Old: kind advantage with mode disadvantage, appliesTo "attack rolls with weapons other than the axe", exception string.',
+      'Weapon restriction moved from exclusions to rolls[0].instrumentQuote (lead instruction under eshyra-o5pb.4.8).',
   },
   {
     recordKey: 'magic-item:boots-of-elvenkind',
@@ -142,7 +140,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     path: '/mechanics',
     ordinal: 0,
     sourceText:
-      'While you wear these boots, you can use a bonus action and click the boots’ heels together. If you do, the boots double your walking speed, and any creature that makes an opportunity attack against you has disadvantage on the attack roll.',
+      'While you wear these boots, you can use a bonus action and click the boots’ heels together. If you do, the boots double your walking speed, and any creature that makes an opportunity attack against you has disadvantage on the attack roll. If you click your heels together again, you end the effect. When the boots’ property has been used for a total of 10 minutes, the magic ceases to function until you finish a long rest.',
     value: {
       id: 'c2-residual-speed-opportunity-attacks',
       mode: 'disadvantage',
@@ -155,22 +153,15 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         kind: 'elective',
         quote: 'you can use a bonus action and click the boots’ heels together',
       },
-      rolls: [
-        {
-          category: 'attack',
-        },
-      ],
-      window: {
-        kind: 'while',
-        quote: 'While you wear these boots',
-      },
+      rolls: [{ category: 'attack' }],
+      window: { kind: 'while', quote: 'While you wear these boots' },
+      binding: { stateId: 'active' },
     },
-    decidedBy: 'claude-sonnet-5-5',
+    decidedBy: SOL,
     ambiguity: 'high',
     basis:
-      'The effect ends when the heels are clicked again and the property stops after 10 minutes of total use until a long rest; neither the "until clicked again" end nor the 10-minute budget has a typed field here, so only the worn window and the elective activation are typed.',
-    notes:
-      'Re-decided on the extended schema (eshyra-o5pb.4.5): holder quoted -> attackers-against-holder with attackClass opportunity; activation typed elective; sourceText widened to the preceding sentence so the activation quote is verbatim. Old: kind rollPenaltyDice, roll "opportunity attacks against wearer", condition "boots active". Not a Sol item (further find).',
+      "Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.7 A10): bound to the item's existing active state (begins on heel-click, ends on a second click or exhaustion of the 10-minute budget, which resets on a long rest); the worn clause remains the equipment condition.",
+    notes: 'A10: CHANGE (stateId active; sourceText widened).',
   },
   {
     recordKey: 'magic-item:candle-of-invocation',
@@ -363,10 +354,10 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         quote: 'While wearing the armor',
       },
     },
-    decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
+    decidedBy: SOL,
+    ambiguity: 'low',
     basis:
-      'The target "demons" has no typed form (target kinds carry no creature type), so it stays quoted; the "savingThrow against their spells and special abilities" scope likewise rests on that same quoted antecedent. Per Sol U1 the window is the worn state, not the curse state.',
+      'Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.7 A11): KEEP. The wearer has disadvantage on attacks against demons and on saves against those demons’ spells and special abilities; the antecedent and the worn condition are explicit and the quotes preserve the demon restriction.',
     notes:
       'Re-decided (eshyra-o5pb.4.5): kept target quoted as the honest fallback and re-stated the basis. Old: kind advantage with mode disadvantage, appliesTo ["attack rolls against demons","saving throws against demon spells and special abilities"].',
   },
@@ -383,46 +374,19 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       rolls: [
         {
           category: 'savingThrow',
-          againstQuotes: ['the Frightful Presence'],
+          againstQuotes: [
+            'the Frightful Presence and breath weapons of dragons',
+          ],
         },
       ],
-      window: {
-        kind: 'while',
-        quote: 'While wearing this armor',
-      },
+      window: { kind: 'while', quote: 'While wearing this armor' },
     },
-    decidedBy: 'claude-sonnet-5-5',
+    decidedBy: SOL,
     ambiguity: 'high',
     basis:
-      'The print is one list "the Frightful Presence and breath weapons of dragons" where "of dragons" plausibly qualifies both items; the pack keeps two entries (ids referenced), so this quote omits the shared "of dragons" and the print does not settle whether it attaches to the Frightful Presence item.',
+      "Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.7 A12): the coordinated source restriction stays in one against quote; splitting the Frightful Presence from breath weapons would drop the possible shared dragon qualifier and independently grant advantage against, for example, the tarrasque's Frightful Presence.",
     notes:
-      'Re-assessed (eshyra-o5pb.4.5): remains high for the shared-qualifier doubt. Old: roll "saving throws", condition "against dragons’ Frightful Presence"; wearing gate absent (Sol W42).',
-  },
-  {
-    recordKey: 'magic-item:dragon-scale-mail',
-    path: '/mechanics',
-    ordinal: 1,
-    sourceText:
-      'While wearing this armor, you gain a +1 bonus to AC, you have advantage on saving throws against the Frightful Presence and breath weapons of dragons, and you have resistance to one damage type that is determined by the kind of dragon that provided the scales (see the table).',
-    value: {
-      id: 'c2-residual-dragon-breath-save',
-      mode: 'advantage',
-      holder: 'self',
-      rolls: [
-        {
-          category: 'savingThrow',
-          againstQuotes: ['breath weapons of dragons'],
-        },
-      ],
-      window: {
-        kind: 'while',
-        quote: 'While wearing this armor',
-      },
-    },
-    decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'low',
-    notes:
-      'Re-assessed (eshyra-o5pb.4.5): the quote is the verbatim printed item; the shared-list doubt is recorded on the Frightful Presence row. Old: roll "saving throws", condition "against dragon breath weapons"; wearing gate absent (Sol W43).',
+      'A12: CHANGE (ordinal 1 merged into ordinal 0; surviving id c2-residual-dragon-presence-save).',
   },
   {
     recordKey: 'magic-item:eyes-of-minute-seeing',
@@ -440,27 +404,17 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           ability: ['intelligence'],
           skill: ['Investigation'],
           reliesOn: ['sight'],
-          purposeQuote: 'while searching an area or studying an object',
+          purposeQuote:
+            'while searching an area or studying an object within that range',
         },
       ],
-      gates: [
-        {
-          kind: 'within-distance',
-          feet: 1,
-          quote: 'within that range',
-        },
-      ],
-      window: {
-        kind: 'while',
-        quote: 'While wearing them',
-      },
+      window: { kind: 'while', quote: 'While wearing them' },
     },
-    decidedBy: 'claude-sonnet-5-5',
+    decidedBy: SOL,
     ambiguity: 'high',
     basis:
-      '"within that range" (1 foot, from "out to a range of 1 foot") follows "studying an object"; the print does not settle whether it also bounds "searching an area", so the distance gate is typed on the whole purpose.',
-    notes:
-      'Re-decided on the extended schema (eshyra-o5pb.4.5): purpose moved to purposeQuote and the 1-foot range to a within-distance gate. Old: condition "rely on sight while searching an area or studying an object within 1 foot"; wearing gate absent (Sol W44).',
+      'Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.7 A13): the complete check circumstance is kept together; the one-foot distance is explicit for the object and may also qualify the area search, which a modifier-wide distance gate would force.',
+    notes: 'A13: CHANGE (within-distance gate removed; purposeQuote widened).',
   },
   {
     recordKey: 'magic-item:eyes-of-the-eagle',
@@ -686,20 +640,17 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         {
           category: 'attack',
           attackForm: ['ranged'],
-          purposeQuote: 'with this weapon',
+          instrumentQuote: 'with this weapon',
         },
       ],
-      target: {
-        kind: 'quoted',
-        quote: 'your sworn enemy',
-      },
+      target: { kind: 'quoted', quote: 'your sworn enemy' },
     },
-    decidedBy: 'claude-sonnet-5-5',
+    decidedBy: SOL,
     ambiguity: 'high',
     basis:
-      'The sworn enemy is a creature designated by earlier prose (the target of a ranged attack until it dies or dawn seven days later); no target kind names such a state, so the target stays quoted.',
+      "Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.7 A14): the weapon restriction is the roll's instrument; the sworn enemy is the separately designated attack target and the target quote preserves that role.",
     notes:
-      'Re-decided on the extended schema (eshyra-o5pb.4.5): the window that restated the whole clause is dropped (the clause is the roll scope, not a span); "with this weapon" is the purposeQuote. Old: roll "attack rolls", condition "ranged attack roll made with this weapon against your sworn enemy".',
+      'A14/A23: SCHEMA (instrumentQuote replaces the misplaced purposeQuote).',
   },
   {
     recordKey: 'magic-item:oathbow',
@@ -715,22 +666,17 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         {
           category: 'attack',
           attackForm: ['weapon'],
+          instrumentQuote: 'with all other weapons',
         },
       ],
-      exclusions: [
-        {
-          quote: 'all other weapons',
-        },
-      ],
-      window: {
-        kind: 'while',
-        quote: 'While your sworn enemy lives',
-      },
+      window: { kind: 'while', quote: 'While your sworn enemy lives' },
     },
-    decidedBy: 'claude-sonnet-5-5',
+    decidedBy: SOL,
     ambiguity: 'low',
+    basis:
+      'Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.7 A8 (covers oathbow#1)): the weapon restriction "with all other weapons" is the roll\'s instrument and moves from an exclusion into instrumentQuote.',
     notes:
-      'Re-decided on the extended schema (eshyra-o5pb.4.5): "all other weapons" (not the bow) is an exclusion and the window carries only "While your sworn enemy lives"; ambiguity high -> low. Old: kind advantage with mode disadvantage, appliesTo "attack rolls with all other weapons while sworn enemy lives".',
+      'Weapon restriction moved from exclusions to rolls[0].instrumentQuote (lead instruction under eshyra-o5pb.4.8).',
   },
   {
     recordKey: 'magic-item:potion-of-climbing',
@@ -822,10 +768,10 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         quote: 'While wearing this ring',
       },
     },
-    decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
+    decidedBy: SOL,
+    ambiguity: 'low',
     basis:
-      'The target "elementals from the linked plane" has no typed form (target kinds carry no creature type, and the linked plane is chosen by the GM elsewhere), so it stays quoted.',
+      'Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.7 A15): KEEP. The target quote restricts the wearer’s attacks to elementals from the ring’s linked plane; the preceding sentences specify how that plane is determined.',
     notes:
       'Re-decided (eshyra-o5pb.4.5): kept target quoted as the honest fallback; ambiguity low -> high per the quoted-fallback rule. Old: condition "target elemental is from linked plane"; wearing gate absent (Sol W48).',
   },
@@ -1010,25 +956,15 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       id: 'vwcl-rope-of-climbing-climb-advantage',
       mode: 'advantage',
-      holder: 'quoted',
-      holderQuote: 'checks made to climb it',
-      rolls: [
-        {
-          category: 'abilityCheck',
-          purposeQuote: 'made to climb it',
-        },
-      ],
-      window: {
-        kind: 'while',
-        quote: 'While knotted',
-      },
+      holder: 'any-roller',
+      rolls: [{ category: 'abilityCheck', purposeQuote: 'made to climb it' }],
+      window: { kind: 'while', quote: 'While knotted' },
     },
-    decidedBy: 'claude-sonnet-5-5',
+    decidedBy: SOL,
     ambiguity: 'high',
     basis:
-      'The rope grants advantage to whoever makes the climbing check, not to a wearer; the print names no holder and no holder value means "any creature climbing the rope", so the holder stays the honest quoted fallback.',
-    notes:
-      'Re-decided on the extended schema (eshyra-o5pb.4.5): "made to climb it" moved from againstQuotes to purposeQuote; holder target -> quoted because "target" was an interpretive stretch (the pack value holder changes accordingly). Added entry (Sol O48): knot operation only, no modifier.',
+      'Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.7 A16): any actor making a climbing check meets the scope; the text names no narrower holder, so the new any-roller holder replaces the quoted check phrase.',
+    notes: 'A16: SCHEMA (holder any-roller).',
   },
   {
     recordKey: 'magic-item:scarab-of-protection',

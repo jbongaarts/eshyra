@@ -28,6 +28,14 @@
  * 11. `binding.optionQuote`.
  * Every new quote field is walked by `rollModifierQuotes`.
  *
+ * Round eshyra-o5pb.4.8 (Sol adjudication eshyra-o5pb.4.7) added:
+ * 12. gate kind `within-line-of-sight` (A3).
+ * 13. `rolls[].instrumentQuote` (A8, A9, A14).
+ * 14. holder `any-roller` (A16).
+ * 15. `rolls[].chosenAbilityQuote`, exclusive with `ability` (A17).
+ * 16. `target.reverseQuote` (A20).
+ * 17. occurrence kind `reroll` (A21).
+ *
  * Adding a value: if the print needs a value outside an enum, add it to the
  * enum here with a one-line doc comment. Never widen `quoted` to avoid that.
  */
@@ -59,6 +67,11 @@ export const ROLL_MODIFIER_HOLDERS = [
   'checkers-against-holder',
   /** Creatures in the record's `area`; requires `area`. */
   'creatures-in-area',
+  /**
+   * Any actor making a roll that meets the scope and gates, when the print
+   * names no narrower holder.
+   */
+  'any-roller',
   /** Honest fallback: the print's own words, in `holderQuote`. */
   'quoted',
 ] as const;
@@ -148,6 +161,8 @@ export const ROLL_MODIFIER_OCCURRENCE_KINDS = [
   'next',
   'first',
   'repeat-save',
+  /** A selected prior roll made again. */
+  'reroll',
 ] as const;
 export type RollModifierOccurrenceKind =
   (typeof ROLL_MODIFIER_OCCURRENCE_KINDS)[number];
@@ -157,6 +172,8 @@ export const ROLL_MODIFIER_GATE_KINDS = [
   'on-hit',
   'on-failed-save',
   'can-perceive',
+  /** The saving creature is within line of sight of the named source. */
+  'within-line-of-sight',
   /** Requires `feet`. */
   'within-distance',
   /** Requires `feet`. */
@@ -220,6 +237,13 @@ export interface RollModifierScope {
   readonly againstQuotes?: readonly string[];
   /** Printed purpose/circumstance of the roll ("made to hide"). */
   readonly purposeQuote?: string;
+  /** Verbatim instrument or means of the roll ("with this weapon"). */
+  readonly instrumentQuote?: string;
+  /**
+   * Verbatim reference to the ability chosen for this effect; exclusive with
+   * `ability`.
+   */
+  readonly chosenAbilityQuote?: string;
   /** One-roll limit or repeat-save-only ("the next attack roll"). */
   readonly occurrence?: {
     readonly kind: RollModifierOccurrenceKind;
@@ -231,6 +255,8 @@ export interface RollModifierTarget {
   readonly kind: RollModifierTargetKind;
   /** Required for `quoted`. */
   readonly quote?: string;
+  /** Verbatim caster-elected reversal of the target restriction. */
+  readonly reverseQuote?: string;
 }
 
 /** Narrows any holder (creature types, opportunity attacks, senses). */
@@ -329,9 +355,12 @@ export function rollModifierQuotes(
       add(`rolls[${i}].againstQuotes[${j}]`, quote);
     });
     add(`rolls[${i}].purposeQuote`, scope.purposeQuote);
+    add(`rolls[${i}].instrumentQuote`, scope.instrumentQuote);
+    add(`rolls[${i}].chosenAbilityQuote`, scope.chosenAbilityQuote);
     add(`rolls[${i}].occurrence.quote`, scope.occurrence?.quote);
   });
   add('target.quote', value.target?.quote);
+  add('target.reverseQuote', value.target?.reverseQuote);
   add('window.quote', value.window?.quote);
   add('window.startsAfterQuote', value.window?.startsAfterQuote);
   value.gates?.forEach((g, i) => {

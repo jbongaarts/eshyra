@@ -1,5 +1,7 @@
 import type { ModifierCensusRow } from './types.js';
 
+const SOL = 'gpt-6.2-sol';
+
 /**
  * Reviewed modifier-census rows for the creatures emitter group (eshyra-vwcl.1;
  * census contract of eshyra-o5pb.4, schema of eshyra-e36b). One row per typed
@@ -1262,7 +1264,8 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'quoted',
-      holderQuote: 'any ghouls within 30 feet of it',
+      holderQuote: 'any ghouls',
+      area: { shape: 'radius', feet: 30, quote: 'within 30 feet of it' },
       rolls: [
         {
           category: 'savingThrow',
@@ -1270,10 +1273,11 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         },
       ],
     },
-    decidedBy: 'claude-sonnet-5-5',
+    decidedBy: SOL,
     ambiguity: 'high',
     basis:
-      'Only ghouls within 30 feet share the benefit; holderQualifier cannot name ghouls (ghoul is not a creature type), so creatures-in-area would over-include and the holder stays quoted.',
+      'Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.7 A2): the 30-foot radius is typed on the ghoul-only holder; ordinal 0 already covers the ghast itself.',
+    notes: 'A2: CHANGE (holder quoted "any ghouls" plus typed 30-foot area).',
   },
   {
     recordKey: 'creature:giant-badger',
@@ -2728,13 +2732,14 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     path: '/actions/1/mechanics',
     ordinal: 0,
     sourceText:
-      'The target can repeat the saving throw at the end of each of its turns, with disadvantage if the quasit is within line of sight, ending the effect on itself on a success.',
+      'One creature of the quasit’s choice within 20 feet of it must succeed on a DC 10 Wisdom saving throw or be frightened for 1 minute. The target can repeat the saving throw at the end of each of its turns, with disadvantage if the quasit is within line of sight, ending the effect on itself on a success.',
     value: {
       mode: 'disadvantage',
       holder: 'target',
       rolls: [
         {
           category: 'savingThrow',
+          ability: ['wisdom'],
           occurrence: {
             kind: 'repeat-save',
             quote: 'repeat the saving throw at the end of each of its turns',
@@ -2743,17 +2748,17 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       ],
       gates: [
         {
-          kind: 'quoted',
+          kind: 'within-line-of-sight',
           quote: 'if the quasit is within line of sight',
         },
       ],
     },
-    decidedBy: 'claude-sonnet-5-5',
+    decidedBy: SOL,
     ambiguity: 'high',
     basis:
-      'Disadvantage applies to repeat saves only (typed as occurrence); "within line of sight" is not the same as perceiving, so no gate kind fits and it stays a quoted gate.',
+      "Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.7 A3): disadvantage applies to the repeat Wisdom save under Scare when the quasit is within the target's line of sight.",
     notes:
-      'eshyra-o5pb.4.3: repeat-save occurrence typed; line-of-sight gate kept quoted.',
+      'A3: SCHEMA (gate kind within-line-of-sight); sourceText widened to the save that is repeated.',
   },
   {
     recordKey: 'creature:quasit',
@@ -2806,7 +2811,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     path: '/traits/0/mechanics',
     ordinal: 0,
     sourceText:
-      'It has advantage on saving throws against all other spells and magical effects.',
+      'The rakshasa can’t be affected or detected by spells of 6th level or lower unless it wishes to be. It has advantage on saving throws against all other spells and magical effects.',
     value: {
       mode: 'advantage',
       holder: 'self',
@@ -2816,13 +2821,13 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           againstQuotes: ['all other spells and magical effects'],
         },
       ],
+      exclusions: [{ quote: 'spells of 6th level or lower' }],
     },
-    decidedBy: 'claude-sonnet-5-5',
+    decidedBy: SOL,
     ambiguity: 'high',
-    notes:
-      'Replaces heuristic savingThrowModifier {"mode":"advantage","against":"all other spells and magical effects"}.',
     basis:
-      '"all other spells" is relative to the preceding sentence on spells of 6th level or lower; no typed field anchors "other", so the printed phrase is kept as a verbatim quote.',
+      'Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.7 A4): the preceding sentence defines the excluded spell tier; the printed advantage still scopes to the other spells and magical effects.',
+    notes: 'A4: CHANGE (exclusion typed; sourceText widened).',
   },
   {
     recordKey: 'creature:rat',
@@ -3047,13 +3052,14 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     path: '/traits/1/mechanics',
     ordinal: 1,
     sourceText:
-      'A creature can repeat the saving throw at the end of each of its turns, with disadvantage if the hag is within line of sight, ending the effect on itself on a success.',
+      'Any humanoid that starts its turn within 30 feet of the hag and can see the hag’s true form must make a DC 11 Wisdom saving throw. On a failed save, the creature is frightened for 1 minute. A creature can repeat the saving throw at the end of each of its turns, with disadvantage if the hag is within line of sight, ending the effect on itself on a success.',
     value: {
       mode: 'disadvantage',
       holder: 'target',
       rolls: [
         {
           category: 'savingThrow',
+          ability: ['wisdom'],
           occurrence: {
             kind: 'repeat-save',
             quote: 'repeat the saving throw at the end of each of its turns',
@@ -3062,17 +3068,17 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       ],
       gates: [
         {
-          kind: 'quoted',
+          kind: 'within-line-of-sight',
           quote: 'if the hag is within line of sight',
         },
       ],
     },
-    decidedBy: 'claude-sonnet-5-5',
+    decidedBy: SOL,
     ambiguity: 'high',
     basis:
-      'Disadvantage applies to repeat saves only (typed as occurrence); "within line of sight" is not the same as perceiving, so no gate kind fits and it stays a quoted gate.',
+      "Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.7 A5): disadvantage applies to the repeat Wisdom save from Horrific Appearance when the hag is within the saving creature's line of sight.",
     notes:
-      'eshyra-o5pb.4.3: repeat-save occurrence typed; line-of-sight gate kept quoted.',
+      'A5: SCHEMA (gate kind within-line-of-sight); sourceText widened to the save that is repeated.',
   },
   {
     recordKey: 'creature:shadow',
@@ -3271,13 +3277,14 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     path: '/actions/5/mechanics',
     ordinal: 0,
     sourceText:
-      'A creature can repeat the saving throw at the end of each of its turns, with disadvantage if the tarrasque is within line of sight, ending the effect on itself on a success.',
+      'Each creature of the tarrasque’s choice within 120 feet of it and aware of it must succeed on a DC 17 Wisdom saving throw or become frightened for 1 minute. A creature can repeat the saving throw at the end of each of its turns, with disadvantage if the tarrasque is within line of sight, ending the effect on itself on a success.',
     value: {
       mode: 'disadvantage',
       holder: 'target',
       rolls: [
         {
           category: 'savingThrow',
+          ability: ['wisdom'],
           occurrence: {
             kind: 'repeat-save',
             quote: 'repeat the saving throw at the end of each of its turns',
@@ -3286,17 +3293,17 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       ],
       gates: [
         {
-          kind: 'quoted',
+          kind: 'within-line-of-sight',
           quote: 'if the tarrasque is within line of sight',
         },
       ],
     },
-    decidedBy: 'claude-sonnet-5-5',
+    decidedBy: SOL,
     ambiguity: 'high',
     basis:
-      'Disadvantage applies to repeat saves only (typed as occurrence); "within line of sight" is not the same as perceiving, so no gate kind fits and it stays a quoted gate.',
+      "Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.7 A6): disadvantage applies to the repeat Wisdom save from Frightful Presence when the tarrasque is within the saving creature's line of sight.",
     notes:
-      'eshyra-o5pb.4.3: repeat-save occurrence typed; line-of-sight gate kept quoted.',
+      'A6: SCHEMA (gate kind within-line-of-sight); sourceText widened to the save that is repeated.',
   },
   {
     recordKey: 'creature:tarrasque',
