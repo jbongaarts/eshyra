@@ -95,9 +95,7 @@ test are:
 
 ### Manual smoke test
 
-Run once Codex subscription usage is available (the epic is queued behind Codex
-weekly-limit availability). From a checkout with the `codex`/`full` edition
-dependencies installed:
+From a checkout with the `codex`/`full` edition dependencies installed:
 
 ```bash
 # 1. Authenticate the Codex subscription (writes the login under CODEX_HOME).
@@ -116,8 +114,15 @@ unset ESHYRA_MODEL
 ESHYRA_DEBUG_SESSION=1 ESHYRA_AUTH_MODE=codex-sub eshyra play
 ```
 
-Confirm in the debug log that the model call shows `toolProtocolMode:
-"codex-mcp"` (not `fenced-text`), that `mcp__eshyra__roll` appears in
-`forwardedToolNames`, and that an executed `roll` tool call is recorded for the
-turn. Confirm no `AGENTS.md` content appears in the prompt context and that a
-forced auth failure (e.g. logging out) is reported without any API-key retry.
+Confirm in the structural debug log that the model call shows
+`toolProtocolMode: "codex-mcp"` (not `fenced-text`), that `mcp__eshyra__roll`
+appears in `forwardedToolNames`, and that an executed `roll` tool call is
+recorded for the turn. Then confirm that a forced auth failure (e.g. logging
+out) is reported without any API-key retry.
+
+The structural log records metadata only, so it cannot show which instructions
+Codex loaded inside its harness. Project-instruction suppression is evidenced
+instead at the harness boundary: each turn runs Codex in a fresh, empty
+temporary working directory (no project `AGENTS.md` in reach) with
+`project_doc_max_bytes = 0`, which `codexSdkMcpClient.test.ts` asserts is passed
+to the SDK.
