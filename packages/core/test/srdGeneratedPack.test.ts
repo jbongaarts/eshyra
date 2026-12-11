@@ -1632,19 +1632,30 @@ describe('D&D 5e SRD 5.1 committed pack', () => {
         duration: 'rest-of-turn',
         ruleRef: 'rule:opportunity-attacks',
       });
-      // Help's two advantage grants are census rows, bound to their choice option.
+      // Help's two advantage grants are census rows, bound to their choice option,
+      // each limited to the one roll the print names (next check / first attack).
       expect(actionEffects('action:help')).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
             kind: 'rollModifier',
             mode: 'advantage',
-            rolls: [{ category: 'abilityCheck' }],
+            rolls: [
+              expect.objectContaining({
+                category: 'abilityCheck',
+                occurrence: { kind: 'next', quote: 'the next ability check' },
+              }),
+            ],
             binding: { choiceOptionId: 'aid-task' },
           }),
           expect.objectContaining({
             kind: 'rollModifier',
             mode: 'advantage',
-            rolls: [{ category: 'attack' }],
+            rolls: [
+              expect.objectContaining({
+                category: 'attack',
+                occurrence: { kind: 'first', quote: 'the first attack roll' },
+              }),
+            ],
             binding: { choiceOptionId: 'aid-attack' },
           }),
         ]),

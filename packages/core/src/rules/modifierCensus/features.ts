@@ -36,16 +36,11 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'disadvantage',
       holder: 'attackers-against-holder',
       rolls: [{ category: 'attack' }],
-      window: {
-        kind: 'until',
-        quote:
-          'Until the start of your next turn, any attack roll made against you has disadvantage if you can see the attacker',
-      },
+      gates: [{ kind: 'can-perceive', quote: 'if you can see the attacker' }],
+      window: { kind: 'until', quote: 'Until the start of your next turn' },
     },
     decidedBy: DECIDER,
-    ambiguity: 'high',
-    basis:
-      'The gate "if you can see the attacker" (the dodger sees the attacker) has no typed field; it is carried verbatim inside the window quote.',
+    ambiguity: 'low',
     notes:
       'was attackRollModifier subject against-actor, condition you-can-see-the-attacker, duration until-start-of-your-next-turn',
   },
@@ -75,18 +70,21 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'target',
-      rolls: [{ category: 'abilityCheck' }],
+      rolls: [
+        {
+          category: 'abilityCheck',
+          purposeQuote: 'to perform the task you are helping with',
+          occurrence: { kind: 'next', quote: 'the next ability check' },
+        },
+      ],
       window: {
         kind: 'until',
-        quote:
-          'the next ability check it makes to perform the task you are helping with, provided that it makes the check before the start of your next turn',
+        quote: 'before the start of your next turn',
       },
       binding: { choiceOptionId: 'aid-task' },
     },
     decidedBy: DECIDER,
-    ambiguity: 'high',
-    basis:
-      'The task qualifier and "next check" limit have no typed field (carried in the window quote), and the "Alternatively" exclusivity with the attack aid survives only as binding option ids (the old choice groupId help:use is not representable).',
+    ambiguity: 'low',
     notes:
       'was abilityCheckModifier subject helped-creature, timing next-ability-check-before-start-of-your-next-turn, constraint check-must-perform-the-task-you-helped-with, choice help:use/aid-task',
   },
@@ -99,18 +97,25 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'target',
-      rolls: [{ category: 'attack' }],
-      target: { kind: 'quoted', quote: 'a creature within 5 feet of you' },
-      window: {
-        kind: 'until',
-        quote: 'before your next turn, the first attack roll',
-      },
+      rolls: [
+        {
+          category: 'attack',
+          occurrence: { kind: 'first', quote: 'the first attack roll' },
+        },
+      ],
+      target: { kind: 'any' },
+      gates: [
+        {
+          kind: 'within-distance',
+          feet: 5,
+          quote: 'a creature within 5 feet of you',
+        },
+      ],
+      window: { kind: 'until', quote: 'before your next turn' },
       binding: { choiceOptionId: 'aid-attack' },
     },
     decidedBy: DECIDER,
-    ambiguity: 'high',
-    basis:
-      'Only "the first attack roll" gets advantage and the aid is an alternative to the check aid; neither has a typed field (first-attack limit rides in the window quote; the help:use group is not representable).',
+    ambiguity: 'low',
     notes:
       'was attackRollModifier subject helped-friendly-creature, timing before-your-next-turn, appliesTo first-attack-roll-against-target, targetConstraint target-creature-within-5-feet-of-you, choice help:use/aid-attack',
   },
@@ -311,14 +316,14 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       rolls: [
         {
           category: 'abilityCheck',
-          againstQuotes: ['to interact socially with the creature'],
+          purposeQuote: 'to interact socially with the creature',
         },
       ],
     },
     decidedBy: DECIDER,
     ambiguity: 'high',
     basis:
-      'The holder is the charmer, not the conditioned creature, and the social-interaction purpose has no typed field (carried in againstQuotes).',
+      'The holder is the charmer, not the conditioned creature, and no closed holder value names the charmer (checkers-against-holder would widen it to anyone), so the holder stays the printed phrase; the social-interaction purpose is typed as purposeQuote.',
     notes:
       'was abilityCheckModifier subject charmer, target conditioned, context social-interaction',
   },
@@ -474,15 +479,16 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'advantage',
       holder: 'attackers-against-holder',
       rolls: [{ category: 'attack' }],
-      window: {
-        kind: 'while',
-        quote: 'if the attacker is within 5 feet of the creature',
-      },
+      gates: [
+        {
+          kind: 'within-distance',
+          feet: 5,
+          quote: 'if the attacker is within 5 feet of the creature',
+        },
+      ],
     },
     decidedBy: DECIDER,
-    ambiguity: 'high',
-    basis:
-      'The 5-foot attacker-distance gate has no typed field (the old attackerWithinFeet); it is carried verbatim as a window quote.',
+    ambiguity: 'low',
     notes:
       'was attackRollModifier subject against-conditioned, attackerWithinFeet 5',
   },
@@ -496,15 +502,16 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'disadvantage',
       holder: 'attackers-against-holder',
       rolls: [{ category: 'attack' }],
-      window: {
-        kind: 'while',
-        quote: 'if the attacker is within 5 feet of the creature. Otherwise',
-      },
+      gates: [
+        {
+          kind: 'beyond-distance',
+          feet: 5,
+          quote: 'if the attacker is within 5 feet of the creature. Otherwise',
+        },
+      ],
     },
     decidedBy: DECIDER,
-    ambiguity: 'high',
-    basis:
-      'The "otherwise" (attacker beyond 5 feet) gate has no typed field (the old attackerBeyondFeet); the window quote spans the 5-foot sentence boundary to carry the complement.',
+    ambiguity: 'low',
     notes:
       'was attackRollModifier subject against-conditioned, attackerBeyondFeet 5',
   },
@@ -620,10 +627,9 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           againstQuotes: ['effects that you can see, such as traps and spells'],
         },
       ],
-      window: {
-        kind: 'while',
-        quote: 'you can’t be blinded, deafened, or incapacitated',
-      },
+      suspensions: [
+        { quote: 'you can’t be blinded, deafened, or incapacitated' },
+      ],
     },
     decidedBy: DECIDER,
     ambiguity: 'low',
@@ -656,11 +662,8 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'advantage',
       holder: 'self',
       rolls: [{ category: 'abilityCheck', ability: ['strength'] }],
-      window: {
-        kind: 'while',
-        quote:
-          'While raging, you gain the following benefits if you aren’t wearing heavy armor',
-      },
+      gates: [{ kind: 'quoted', quote: 'if you aren’t wearing heavy armor' }],
+      window: { kind: 'while', quote: 'While raging' },
     },
     decidedBy: DECIDER,
     ambiguity: 'low',
@@ -677,11 +680,8 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'advantage',
       holder: 'self',
       rolls: [{ category: 'savingThrow', ability: ['strength'] }],
-      window: {
-        kind: 'while',
-        quote:
-          'While raging, you gain the following benefits if you aren’t wearing heavy armor',
-      },
+      gates: [{ kind: 'quoted', quote: 'if you aren’t wearing heavy armor' }],
+      window: { kind: 'while', quote: 'While raging' },
     },
     decidedBy: DECIDER,
     ambiguity: 'low',
@@ -704,6 +704,10 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           attackForm: ['melee', 'weapon'],
         },
       ],
+      activation: {
+        kind: 'elective',
+        quote: 'you can decide to attack recklessly',
+      },
       window: {
         kind: 'duration',
         quote: 'during this turn',
@@ -711,9 +715,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       },
     },
     decidedBy: DECIDER,
-    ambiguity: 'high',
-    basis:
-      'The benefit is elective ("you can decide to attack recklessly" on the first attack) and the schema has no activation field; the span "during this turn" is typed as a special duration.',
+    ambiguity: 'low',
     notes:
       'was attackRollModifier attackType melee with free-text constraint "using Strength during this turn" (Sol W31: dropped weapon and activation)',
   },
@@ -727,12 +729,14 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'advantage',
       holder: 'attackers-against-holder',
       rolls: [{ category: 'attack' }],
+      activation: {
+        kind: 'elective',
+        quote: 'you can decide to attack recklessly',
+      },
       window: { kind: 'until', quote: 'until your next turn' },
     },
     decidedBy: DECIDER,
-    ambiguity: 'high',
-    basis:
-      'The drawback applies only if the barbarian elected to attack recklessly; the schema has no activation field.',
+    ambiguity: 'low',
     notes:
       'was attackRollModifier subject attackers-against-you (Sol W32: dropped the activation and expiry)',
   },
@@ -766,8 +770,14 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       'As an action, you can start a performance that lasts until the end of your next turn. During that time, you and any friendly creatures within 30 feet of you have advantage on saving throws against being frightened or charmed. A creature must be able to hear you to gain this benefit.',
     value: {
       mode: 'advantage',
-      holder: 'quoted',
-      holderQuote: 'any friendly creatures within 30 feet of you',
+      holder: 'allies-of-self',
+      area: { shape: 'radius', feet: 30, quote: 'within 30 feet of you' },
+      gates: [
+        {
+          kind: 'can-perceive',
+          quote: 'A creature must be able to hear you to gain this benefit',
+        },
+      ],
       rolls: [
         {
           category: 'savingThrow',
@@ -777,9 +787,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       window: { kind: 'until', quote: 'until the end of your next turn' },
     },
     decidedBy: DECIDER,
-    ambiguity: 'high',
-    basis:
-      'The allies holder carries a 30-foot radius that allies-of-self cannot express, and "must be able to hear you" has no typed field.',
+    ambiguity: 'low',
     notes: 'added (Sol W33): the friendly-creature half of the printed clause',
   },
   {
@@ -811,15 +819,16 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     sourceText: 'Opportunity attacks against you are made with disadvantage.',
     value: {
       mode: 'disadvantage',
-      holder: 'quoted',
-      holderQuote: 'Opportunity attacks against you',
+      holder: 'attackers-against-holder',
+      holderQualifier: {
+        attackClass: 'opportunity',
+        quote: 'Opportunity attacks',
+      },
       rolls: [{ category: 'attack' }],
       binding: { choiceOptionId: 'defensive-tactics:escape-the-horde' },
     },
     decidedBy: DECIDER,
-    ambiguity: 'high',
-    basis:
-      'Only opportunity attacks against the hunter are affected; the attack-class limit has no typed field, so the holder is the printed phrase rather than attackers-against-holder.',
+    ambiguity: 'low',
     notes:
       'omitted (Sol O37): the pack had choice prose only; bound to the Escape the Horde option',
   },
@@ -873,20 +882,21 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       'Protection When a creature you can see attacks a target other than you that is within 5 feet of you, you can use your reaction to impose disadvantage on the attack roll. You must be wielding a shield.',
     value: {
       mode: 'disadvantage',
-      holder: 'quoted',
-      holderQuote: 'a creature you can see',
+      holder: 'attackers-against-target',
       rolls: [{ category: 'attack' }],
-      target: {
-        kind: 'quoted',
-        quote: 'a target other than you that is within 5 feet of you',
-      },
-      window: { kind: 'while', quote: 'You must be wielding a shield' },
+      gates: [
+        { kind: 'can-perceive', quote: 'a creature you can see' },
+        { kind: 'within-distance', feet: 5, quote: 'within 5 feet of you' },
+        { kind: 'quoted', quote: 'You must be wielding a shield' },
+      ],
+      activation: { kind: 'reaction', quote: 'you can use your reaction' },
+      exclusions: [{ quote: 'a target other than you' }],
       binding: { choiceOptionId: 'fighting-style:protection' },
     },
     decidedBy: DECIDER,
     ambiguity: 'high',
     basis:
-      'The disadvantage is imposed by the paladin spending a reaction (no activation field), and the attacker holder is none of the closed holder values.',
+      'The protected creature (a target other than the paladin within 5 feet of the paladin, chosen at use) has no typed record-target to bind attackers-against-target to, so which creature that holder refers to rests on the quoted exclusion and distance gate.',
     notes:
       'omitted (Sol O39): the pack had choice prose and the shared option id only; the Fighter record keeps its bounded procedure and gets no row',
   },
@@ -904,14 +914,12 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           category: 'abilityCheck',
           ability: ['wisdom'],
           skill: ['Survival'],
-          againstQuotes: ['to track your favored enemies'],
+          purposeQuote: 'to track your favored enemies',
         },
       ],
     },
     decidedBy: DECIDER,
-    ambiguity: 'high',
-    basis:
-      'The "to track your favored enemies" purpose has no typed field; it is carried in againstQuotes.',
+    ambiguity: 'low',
     notes:
       'was abilityCheckModifier ability wisdom skill survival (Sol W35: dropped the tracking limit)',
   },
@@ -928,14 +936,12 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         {
           category: 'abilityCheck',
           ability: ['intelligence'],
-          againstQuotes: ['to recall information about them'],
+          purposeQuote: 'to recall information about them',
         },
       ],
     },
     decidedBy: DECIDER,
-    ambiguity: 'high',
-    basis:
-      'The "to recall information about them" purpose has no typed field; it is carried in againstQuotes.',
+    ambiguity: 'low',
     notes: 'omitted (Sol O40): the Intelligence half of the printed clause',
   },
   {
@@ -972,15 +978,18 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       rolls: [
         {
           category: 'savingThrow',
-          againstQuotes: ['first saving throw made against the spell'],
+          againstQuotes: ['the spell'],
+          occurrence: { kind: 'first', quote: 'its first saving throw' },
         },
       ],
+      activation: {
+        kind: 'resource',
+        quote: 'you can spend 3 sorcery points',
+      },
       binding: { choiceOptionId: 'metamagic:heightened-spell' },
     },
     decidedBy: DECIDER,
-    ambiguity: 'high',
-    basis:
-      "The sorcerer opts in by spending 3 sorcery points, and only the target's first save counts; neither has a typed field (the first-save limit is carried in againstQuotes).",
+    ambiguity: 'low',
     notes:
       'omitted (Sol O43): the pack had choice prose only; bound to the Heightened Spell option',
   },
@@ -1000,10 +1009,12 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           skill: ['Stealth'],
         },
       ],
-      window: {
-        kind: 'while',
-        quote: 'if you move no more than half your speed on the same turn',
-      },
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'if you move no more than half your speed on the same turn',
+        },
+      ],
     },
     decidedBy: DECIDER,
     ambiguity: 'low',
@@ -1026,14 +1037,14 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         {
           category: 'abilityCheck',
           ability: ['dexterity'],
-          againstQuotes: ['using any edged weapon or edged tool'],
+          purposeQuote: 'using any edged weapon or edged tool',
         },
       ],
     },
     decidedBy: DECIDER,
     ambiguity: 'high',
     basis:
-      '"This check" is the preceding sentence\'s DC 15 Dexterity disable check (ability read from that sentence), and the improvised-tool qualifier has no typed field.',
+      "\"This check\" is the preceding sentence's DC 15 Dexterity disable check (ability read from that sentence), and no closed holder value names a character without thieves' tools (self is the trap's own creature), so the holder stays the printed phrase.",
     notes: 'omitted (Sol O44)',
   },
   {
@@ -1050,14 +1061,14 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         {
           category: 'abilityCheck',
           ability: ['dexterity'],
-          againstQuotes: ['using any edged weapon or edged tool'],
+          purposeQuote: 'using any edged weapon or edged tool',
         },
       ],
     },
     decidedBy: DECIDER,
     ambiguity: 'high',
     basis:
-      '"This check" is the preceding sentence\'s DC 15 Dexterity disable check (ability read from that sentence), and the improvised-tool qualifier has no typed field.',
+      "\"This check\" is the preceding sentence's DC 15 Dexterity disable check (ability read from that sentence), and no closed holder value names a character without thieves' tools (self is the trap's own creature), so the holder stays the printed phrase.",
     notes: 'omitted (Sol O45)',
   },
 ];

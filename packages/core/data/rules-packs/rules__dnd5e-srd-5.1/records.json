@@ -202,9 +202,15 @@
                 "category": "attack"
               }
             ],
+            "gates": [
+              {
+                "kind": "can-perceive",
+                "quote": "if you can see the attacker"
+              }
+            ],
             "window": {
               "kind": "until",
-              "quote": "Until the start of your next turn, any attack roll made against you has disadvantage if you can see the attacker"
+              "quote": "Until the start of your next turn"
             }
           },
           {
@@ -273,12 +279,17 @@
             "holder": "target",
             "rolls": [
               {
-                "category": "abilityCheck"
+                "category": "abilityCheck",
+                "purposeQuote": "to perform the task you are helping with",
+                "occurrence": {
+                  "kind": "next",
+                  "quote": "the next ability check"
+                }
               }
             ],
             "window": {
               "kind": "until",
-              "quote": "the next ability check it makes to perform the task you are helping with, provided that it makes the check before the start of your next turn"
+              "quote": "before the start of your next turn"
             },
             "binding": {
               "choiceOptionId": "aid-task"
@@ -290,16 +301,26 @@
             "holder": "target",
             "rolls": [
               {
-                "category": "attack"
+                "category": "attack",
+                "occurrence": {
+                  "kind": "first",
+                  "quote": "the first attack roll"
+                }
               }
             ],
             "target": {
-              "kind": "quoted",
-              "quote": "a creature within 5 feet of you"
+              "kind": "any"
             },
+            "gates": [
+              {
+                "kind": "within-distance",
+                "feet": 5,
+                "quote": "a creature within 5 feet of you"
+              }
+            ],
             "window": {
               "kind": "until",
-              "quote": "before your next turn, the first attack roll"
+              "quote": "before your next turn"
             },
             "binding": {
               "choiceOptionId": "aid-attack"
@@ -10180,9 +10201,7 @@
             "rolls": [
               {
                 "category": "abilityCheck",
-                "againstQuotes": [
-                  "to interact socially with the creature"
-                ]
+                "purposeQuote": "to interact socially with the creature"
               }
             ]
           }
@@ -10933,10 +10952,13 @@
                 "category": "attack"
               }
             ],
-            "window": {
-              "kind": "while",
-              "quote": "if the attacker is within 5 feet of the creature"
-            }
+            "gates": [
+              {
+                "kind": "within-distance",
+                "feet": 5,
+                "quote": "if the attacker is within 5 feet of the creature"
+              }
+            ]
           },
           {
             "kind": "rollModifier",
@@ -10947,10 +10969,13 @@
                 "category": "attack"
               }
             ],
-            "window": {
-              "kind": "while",
-              "quote": "if the attacker is within 5 feet of the creature. Otherwise"
-            }
+            "gates": [
+              {
+                "kind": "beyond-distance",
+                "feet": 5,
+                "quote": "if the attacker is within 5 feet of the creature. Otherwise"
+              }
+            ]
           }
         ]
       }
@@ -79087,10 +79112,11 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "while",
-              "quote": "you can’t be blinded, deafened, or incapacitated"
-            }
+            "suspensions": [
+              {
+                "quote": "you can’t be blinded, deafened, or incapacitated"
+              }
+            ]
           }
         ]
       }
@@ -79462,9 +79488,15 @@
                 ]
               }
             ],
+            "gates": [
+              {
+                "kind": "quoted",
+                "quote": "if you aren’t wearing heavy armor"
+              }
+            ],
             "window": {
               "kind": "while",
-              "quote": "While raging, you gain the following benefits if you aren’t wearing heavy armor"
+              "quote": "While raging"
             }
           },
           {
@@ -79479,9 +79511,15 @@
                 ]
               }
             ],
+            "gates": [
+              {
+                "kind": "quoted",
+                "quote": "if you aren’t wearing heavy armor"
+              }
+            ],
             "window": {
               "kind": "while",
-              "quote": "While raging, you gain the following benefits if you aren’t wearing heavy armor"
+              "quote": "While raging"
             }
           }
         ]
@@ -79536,6 +79574,10 @@
                 ]
               }
             ],
+            "activation": {
+              "kind": "elective",
+              "quote": "you can decide to attack recklessly"
+            },
             "window": {
               "kind": "duration",
               "quote": "during this turn",
@@ -79553,6 +79595,10 @@
                 "category": "attack"
               }
             ],
+            "activation": {
+              "kind": "elective",
+              "quote": "you can decide to attack recklessly"
+            },
             "window": {
               "kind": "until",
               "quote": "until your next turn"
@@ -79857,8 +79903,18 @@
           {
             "kind": "rollModifier",
             "mode": "advantage",
-            "holder": "quoted",
-            "holderQuote": "any friendly creatures within 30 feet of you",
+            "holder": "allies-of-self",
+            "area": {
+              "shape": "radius",
+              "feet": 30,
+              "quote": "within 30 feet of you"
+            },
+            "gates": [
+              {
+                "kind": "can-perceive",
+                "quote": "A creature must be able to hear you to gain this benefit"
+              }
+            ],
             "rolls": [
               {
                 "category": "savingThrow",
@@ -82621,8 +82677,11 @@
           {
             "kind": "rollModifier",
             "mode": "disadvantage",
-            "holder": "quoted",
-            "holderQuote": "Opportunity attacks against you",
+            "holder": "attackers-against-holder",
+            "holderQualifier": {
+              "attackClass": "opportunity",
+              "quote": "Opportunity attacks"
+            },
             "rolls": [
               {
                 "category": "attack"
@@ -84567,21 +84626,36 @@
           {
             "kind": "rollModifier",
             "mode": "disadvantage",
-            "holder": "quoted",
-            "holderQuote": "a creature you can see",
+            "holder": "attackers-against-target",
             "rolls": [
               {
                 "category": "attack"
               }
             ],
-            "target": {
-              "kind": "quoted",
-              "quote": "a target other than you that is within 5 feet of you"
+            "gates": [
+              {
+                "kind": "can-perceive",
+                "quote": "a creature you can see"
+              },
+              {
+                "kind": "within-distance",
+                "feet": 5,
+                "quote": "within 5 feet of you"
+              },
+              {
+                "kind": "quoted",
+                "quote": "You must be wielding a shield"
+              }
+            ],
+            "activation": {
+              "kind": "reaction",
+              "quote": "you can use your reaction"
             },
-            "window": {
-              "kind": "while",
-              "quote": "You must be wielding a shield"
-            },
+            "exclusions": [
+              {
+                "quote": "a target other than you"
+              }
+            ],
             "binding": {
               "choiceOptionId": "fighting-style:protection"
             }
@@ -85218,9 +85292,7 @@
                 "skill": [
                   "Survival"
                 ],
-                "againstQuotes": [
-                  "to track your favored enemies"
-                ]
+                "purposeQuote": "to track your favored enemies"
               }
             ]
           },
@@ -85234,9 +85306,7 @@
                 "ability": [
                   "intelligence"
                 ],
-                "againstQuotes": [
-                  "to recall information about them"
-                ]
+                "purposeQuote": "to recall information about them"
               }
             ]
           }
@@ -86858,10 +86928,18 @@
               {
                 "category": "savingThrow",
                 "againstQuotes": [
-                  "first saving throw made against the spell"
-                ]
+                  "the spell"
+                ],
+                "occurrence": {
+                  "kind": "first",
+                  "quote": "its first saving throw"
+                }
               }
             ],
+            "activation": {
+              "kind": "resource",
+              "quote": "you can spend 3 sorcery points"
+            },
             "binding": {
               "choiceOptionId": "metamagic:heightened-spell"
             }
@@ -87358,10 +87436,12 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "while",
-              "quote": "if you move no more than half your speed on the same turn"
-            }
+            "gates": [
+              {
+                "kind": "quoted",
+                "quote": "if you move no more than half your speed on the same turn"
+              }
+            ]
           }
         ]
       }
@@ -89231,9 +89311,7 @@
                 "ability": [
                   "dexterity"
                 ],
-                "againstQuotes": [
-                  "using any edged weapon or edged tool"
-                ]
+                "purposeQuote": "using any edged weapon or edged tool"
               }
             ]
           }
@@ -89474,9 +89552,7 @@
                 "ability": [
                   "dexterity"
                 ],
-                "againstQuotes": [
-                  "using any edged weapon or edged tool"
-                ]
+                "purposeQuote": "using any edged weapon or edged tool"
               }
             ]
           }
