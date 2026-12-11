@@ -22,6 +22,7 @@ import type {
 import {
   ModelClientError,
   ModelRateLimitError,
+  NATIVE_TOOL_CONTINUATION_PROMPT,
   toToolResultPayload,
 } from './client.js';
 import type { ModelToolDefinition } from './toolSchema.js';
@@ -207,10 +208,58 @@ function toNativeMessage(message: ModelMessage): Anthropic.MessageParam {
     content: JSON.stringify(toResultPayload(result.result)),
     ...(result.result.ok ? {} : { is_error: true }),
   }));
-  if (message.content.length > 0) {
+  // Anthropic documents that text after tool_result blocks can make Claude
+  // treat the tool cycle as complete and return an empty end_turn, so the turn
+  // loop's synthetic continuation prompt is not sent; tool results go alone.
+  if (
+    message.content.length > 0 &&
+    message.content !== NATIVE_TOOL_CONTINUATION_PROMPT
+  ) {
     blocks.push({ type: 'text', text: message.content });
   }
   return { role: 'user', content: blocks };
+}
+
+/**
+ * The SDK returns a successful HTTP body without validating the Messages
+ * envelope (e.g. a misconfigured gateway's HTTP 200 page). Check the parts the
+ * adapter reads so a malformed body fails as a typed {@link ModelClientError}
+ * rather than a raw TypeError. Returns a short structural reason, or
+ * `undefined` when the shape is usable.
+ */
+function malformedResponseReason(response: unknown): string | undefined {
+  if (typeof response !== 'object' || response === null) return 'not an object';
+  const r = response as Record<string, unknown>;
+  if (!Array.isArray(r.content)) return 'content is not an array';
+  for (const block of r.content as unknown[]) {
+    if (typeof block !== 'object' || block === null) {
+      return 'content block is not an object';
+    }
+    const b = block as Record<string, unknown>;
+    if (typeof b.type !== 'string') return 'content block has no type';
+    if (b.type === 'text' && typeof b.text !== 'string') {
+      return 'text block has no text';
+    }
+    if (
+      b.type === 'tool_use' &&
+      (typeof b.id !== 'string' ||
+        b.id.length === 0 ||
+        typeof b.name !== 'string' ||
+        b.name.length === 0)
+    ) {
+      return 'tool_use block has no id or name';
+    }
+  }
+  const usage = r.usage as Record<string, unknown> | null | undefined;
+  if (
+    typeof usage !== 'object' ||
+    usage === null ||
+    typeof usage.input_tokens !== 'number' ||
+    typeof usage.output_tokens !== 'number'
+  ) {
+    return 'usage is missing token counts';
+  }
+  return undefined;
 }
 
 /** Map an Anthropic stop reason onto the provider-neutral {@link ModelStopReason}. */
@@ -306,6 +355,16 @@ export class AnthropicNativeModelClient implements ModelClient {
       throw new ModelClientError(`Anthropic API call failed: ${message}`);
     }
 
+    const malformed = malformedResponseReason(response);
+    if (malformed !== undefined) {
+      const message = `Anthropic response was not a valid Messages result (${malformed}); no tool was executed`;
+      this.#recordDebug(input, forwardedToolNames, {
+        ok: false,
+        error: message,
+      });
+      throw new ModelClientError(message);
+    }
+
     const text = response.content
       .filter((block): block is Anthropic.TextBlock => block.type === 'text')
       .map((block) => block.text)
@@ -320,11 +379,12 @@ export class AnthropicNativeModelClient implements ModelClient {
         args: block.input,
       }));
     const stopReason = toStopReason(response.stop_reason);
-    if (response.stop_reason === 'max_tokens' && toolCalls.length > 0) {
-      // Truncated tool generation: the final tool_use block may be partial even
-      // when its input parses. No tool may run from a truncated response.
-      const message =
-        'Anthropic response hit max_tokens during tool generation; no tool was executed';
+    if (toolCalls.length > 0 !== (response.stop_reason === 'tool_use')) {
+      // Tools run only from a completed tool round. tool_use blocks under any
+      // other stop reason (max_tokens, model_context_window_exceeded, refusal,
+      // ...) may be truncated or interrupted even when their input parses; a
+      // tool_use stop with no tool_use block is an inconsistent response.
+      const message = `Anthropic response stop_reason ${String(response.stop_reason)} with ${toolCalls.length} tool call(s) is not a completed tool round; no tool was executed`;
       this.#recordDebug(input, forwardedToolNames, {
         ok: false,
         error: message,

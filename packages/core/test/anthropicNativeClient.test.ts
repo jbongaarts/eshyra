@@ -660,6 +660,9 @@ describe('AnthropicNativeModelClient', () => {
           { type: 'text', text: 'Rolling.', citations: null },
           ...ids.map((id, n) => toolUse(id, `1d${20 + n}`)),
         ];
+        // Independent snapshot: the mock below hands round1 itself to the
+        // adapter, so the expectation must not share that object.
+        const expectedReplay = structuredClone(round1);
         createMock
           .mockResolvedValueOnce(
             message({ content: round1, stop_reason: 'tool_use' }),
@@ -680,38 +683,73 @@ describe('AnthropicNativeModelClient', () => {
         };
         expect(second.messages[1]).toEqual({
           role: 'assistant',
-          content: round1,
+          content: expectedReplay,
         });
-        expect(second.messages[2]).toMatchObject({
-          role: 'user',
-          content: [
-            ...ids.map((id) => ({ type: 'tool_result', tool_use_id: id })),
-            { type: 'text' },
-          ],
-        });
+        // Tool results go alone, in call order: Anthropic documents that text
+        // after tool_result blocks can end the tool cycle with an empty reply.
+        const followUp = second.messages[2] as {
+          role: string;
+          content: Array<{ type: string; tool_use_id?: string }>;
+        };
+        expect(followUp.role).toBe('user');
+        expect(followUp.content.map((b) => [b.type, b.tool_use_id])).toEqual(
+          ids.map((id) => ['tool_result', id]),
+        );
       },
     );
 
-    it.each([
-      { label: 'a lone tool_use', content: [toolUse('toolu_a', '1d20')] },
-      {
-        label: 'thinking, text and tool_use',
+    // Tools run only from a completed tool round (stop_reason tool_use). Any
+    // other stop reason may have interrupted generation, even when every
+    // call's arguments are schema-valid.
+    it.each(
+      [
+        'max_tokens',
+        'model_context_window_exceeded',
+        'refusal',
+        'end_turn',
+      ].map((stop_reason) => ({
+        stop_reason,
         content: [
           { type: 'thinking', thinking: '', signature: 'sig-1' },
           { type: 'text', text: 'Rolling.' },
           toolUse('toolu_a', '1d20'),
           toolUse('toolu_b', '1d4'),
         ],
-      },
-    ])(
-      'never executes tool calls from a max_tokens response with $label',
-      async ({ content }) => {
-        createMock.mockResolvedValueOnce(
-          message({ content, stop_reason: 'max_tokens' }),
-        );
+      })),
+    )(
+      'never executes valid tool calls from a $stop_reason response',
+      async ({ content, stop_reason }) => {
+        createMock.mockResolvedValueOnce(message({ content, stop_reason }));
         const err = await runLoop().catch((e: unknown) => e);
         expect(err).toBeInstanceOf(ModelClientError);
         expect(String((err as Error).message)).toMatch(/no tool was executed/);
+        expect(invocations).toHaveLength(0);
+      },
+    );
+
+    it.each([
+      { label: 'an HTML gateway page', body: '<html>maintenance</html>' },
+      { label: 'an object without content', body: { id: 'x', usage: {} } },
+      {
+        label: 'a tool_use block without an id',
+        body: message({
+          content: [{ type: 'tool_use', name: 'roll', input: {} }],
+          stop_reason: 'tool_use',
+        }),
+      },
+      {
+        label: 'a tool_use stop with no tool_use block',
+        body: message({
+          content: [{ type: 'text', text: 'Rolling.' }],
+          stop_reason: 'tool_use',
+        }),
+      },
+    ])(
+      'fails $label as a typed ModelClientError before any dispatch',
+      async ({ body }) => {
+        createMock.mockResolvedValueOnce(body);
+        const err = await runLoop().catch((e: unknown) => e);
+        expect(err).toBeInstanceOf(ModelClientError);
         expect(invocations).toHaveLength(0);
       },
     );
