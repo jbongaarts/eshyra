@@ -7,14 +7,17 @@ import type { ModifierCensusRow } from './types.js';
  * from the printed sentence of the owning spell (`description` plus
  * `higherLevels`). Kept sorted by (recordKey, path, ordinal).
  *
- * Conventions used by this table, where the schema has no dedicated field:
+ * Conventions used by this table:
  * - A spell-wide effect ("for the duration", "until the spell ends") carries
  *   no window: the spell's own typed duration already bounds it. A printed
  *   narrower span is a `window`.
- * - A printed gate with no field of its own (a choice, a failed save, a hit)
- *   is carried verbatim in `window.quote`; the row is `high` and says so.
- * - A holder or an attack target the enums cannot name uses the `quoted`
- *   fallback with the printed words; the row is `high` and says so.
+ * - A printed condition with no enum kind (size, "fighting it", a proviso) is
+ *   a `quoted` gate with the printed words; it is not interpretive doubt, so
+ *   the row stays `low`.
+ * - A holder or an attack target no enum can name uses the `quoted` fallback
+ *   with the printed words, and the row is `high` and says so.
+ * - A caster-chosen option is carried by `binding.optionQuote`; its row's
+ *   sourceText is narrowed to that option.
  */
 
 const DECIDER = 'claude-sonnet-5-5';
@@ -39,12 +42,6 @@ function row(
   };
 }
 
-const NEED_GATE =
-  'schema has no gate/condition field; the printed gate is carried verbatim as window.quote';
-const NEED_SELF_TARGET =
-  'schema lacks a target kind for "the self" (attacks against the caster); quoted fallback used';
-const NEED_TYPE_HOLDER =
-  'schema lacks a creature-type holder; quoted fallback used';
 const OMITTED = 'omitted by the heuristic (Sol audit); added by the census';
 
 export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
@@ -56,16 +53,12 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'advantage',
       holder: 'self',
       rolls: [{ category: 'abilityCheck', ability: ['strength'] }],
-      window: {
-        kind: 'while',
-        quote: 'If the target is Medium or smaller',
-      },
+      gates: [{ kind: 'quoted', quote: 'If the target is Medium or smaller' }],
     },
-    'high',
+    'low',
     {
-      basis: `Forceful Hand contested check; ${NEED_GATE}`,
       notes:
-        'heuristic: {subject:caster,mode:advantage,scope:"the check"}; gate was dropped (Sol W56)',
+        'Forceful Hand contested check; the size condition is a quoted gate (no size gate kind)',
     },
   ),
   row(
@@ -76,16 +69,12 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'advantage',
       holder: 'self',
       rolls: [{ category: 'abilityCheck', ability: ['strength'] }],
-      window: {
-        kind: 'while',
-        quote: 'If the target is Medium or smaller',
-      },
+      gates: [{ kind: 'quoted', quote: 'If the target is Medium or smaller' }],
     },
-    'high',
+    'low',
     {
-      basis: `Grasping Hand grapple check; ${NEED_GATE}`,
       notes:
-        'heuristic: {subject:caster,mode:advantage,scope:"the check"}; gate was dropped (Sol W57)',
+        'Grasping Hand grapple check; the size condition is a quoted gate (no size gate kind)',
     },
   ),
   row(
@@ -114,16 +103,13 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'disadvantage',
       holder: 'target',
       rolls: [{ category: 'abilityCheck' }, { category: 'savingThrow' }],
-      window: {
-        kind: 'while',
-        quote: 'While cursed',
-      },
+      window: { kind: 'while', quote: 'While cursed' },
+      binding: { optionQuote: 'Choose one ability score' },
     },
     'high',
     {
       basis:
-        'the cursed ability score is the caster’s choice and no choice is typed on the record, so no ability or binding can be set; the curse option is not typed (Sol W59)',
-      notes: 'heuristic: scope string only; no ability or curse window',
+        'the cursed ability score is the caster’s choice and no schema field types a chosen ability, so the scopes name no ability and read as all abilities although the print limits them to the one chosen',
     },
   ),
   row(
@@ -134,16 +120,17 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'disadvantage',
       holder: 'target',
       rolls: [{ category: 'attack' }],
-      target: { kind: 'quoted', quote: 'against you' },
-      window: {
-        kind: 'while',
-        quote: 'While cursed',
+      target: { kind: 'self', quote: 'against you' },
+      window: { kind: 'while', quote: 'While cursed' },
+      binding: {
+        optionQuote:
+          'While cursed, the target has disadvantage on attack rolls against you',
       },
     },
-    'high',
+    'low',
     {
-      basis: `${NEED_SELF_TARGET}; the curse option is the caster’s choice and is not typed (Sol W60)`,
-      notes: 'heuristic: scope "attack rolls against you"; no curse window',
+      notes:
+        'curse option is unnamed in print; the option’s own sentence identifies it',
     },
   ),
   row(
@@ -152,13 +139,17 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     'If you target a plant creature or a magical plant, it makes the saving throw with disadvantage, and the spell deals maximum damage to it.',
     {
       mode: 'disadvantage',
-      holder: 'quoted',
-      holderQuote: 'a plant creature or a magical plant',
+      holder: 'target',
+      holderQualifier: {
+        creatureTypes: ['plant'],
+        quote: 'a plant creature or a magical plant',
+      },
       rolls: [{ category: 'savingThrow', ability: ['constitution'] }],
     },
     'high',
     {
-      basis: NEED_TYPE_HOLDER,
+      basis:
+        '"a magical plant" is not clearly the plant creature type; the qualifier types only the plant creature type and the magical-plant half is carried only in its quote',
       notes: `${OMITTED} (Sol O69)`,
     },
   ),
@@ -170,13 +161,12 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'disadvantage',
       holder: 'attackers-against-holder',
       rolls: [{ category: 'attack', reliesOn: ['sight'] }],
+      exclusions: [{ quote: 'can see through illusions, as with truesight' }],
     },
-    'high',
+    'low',
     {
-      basis:
-        'the immunity of attackers that can see through illusions (truesight) has no typed field; only the sight reliance is typed (Sol W61)',
       notes:
-        'heuristic: subject other-creatures, scope "attack rolls against you"',
+        'immunity of attackers that do not rely on sight is typed as reliesOn sight; immunity of attackers that see through illusions is an exclusion',
     },
   ),
   row(
@@ -187,10 +177,12 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'advantage',
       holder: 'target',
       rolls: [{ category: 'savingThrow', ability: ['wisdom'] }],
-      window: {
-        kind: 'while',
-        quote: 'if you or your companions are fighting it',
-      },
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'if you or your companions are fighting it',
+        },
+      ],
     },
     'low',
     { notes: `${OMITTED} (Sol O70)` },
@@ -202,19 +194,16 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     {
       mode: 'disadvantage',
       holder: 'target',
+      holderQualifier: { creatureTypes: ['undead'], quote: 'an undead target' },
       rolls: [{ category: 'attack' }],
-      target: { kind: 'quoted', quote: 'against you' },
-      window: {
-        kind: 'until',
-        quote:
-          'If you hit an undead target, it also has disadvantage on attack rolls against you until the end of your next turn',
-      },
+      target: { kind: 'self', quote: 'against you' },
+      gates: [{ kind: 'on-hit', quote: 'If you hit an undead target' }],
+      window: { kind: 'until', quote: 'until the end of your next turn' },
     },
-    'high',
+    'low',
     {
-      basis: `${NEED_SELF_TARGET}; the on-hit-on-undead gate shares the window quote (Sol W62)`,
       notes:
-        'heuristic: scope "attack rolls against you until the end of your next turn"; the undead and on-hit gate was dropped',
+        'the hit gate and the undead qualifier overlap in one printed phrase and both are typed',
     },
   ),
   row(
@@ -228,14 +217,12 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         { category: 'abilityCheck', ability: ['wisdom'] },
         { category: 'savingThrow', ability: ['wisdom'] },
       ],
-      window: { kind: 'while', quote: 'Blinding Sickness' },
+      binding: { optionQuote: 'Blinding Sickness' },
     },
-    'high',
+    'low',
     {
-      basis:
-        'the disease is the caster’s choice and no choice is typed on the record; the branch name is carried as window.quote (Sol W63)',
       notes:
-        'heuristic scope included "and is blinded", a separate condition, not a roll scope',
+        'disease option is the caster’s choice; its printed name is the binding. "is blinded" is a separate condition, not a roll scope',
     },
   ),
   row(
@@ -250,12 +237,12 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         { category: 'savingThrow', ability: ['strength'] },
         { category: 'attack', ability: ['strength'] },
       ],
-      window: { kind: 'while', quote: 'Filth Fever' },
+      binding: { optionQuote: 'Filth Fever' },
     },
-    'high',
+    'low',
     {
-      basis:
-        'the disease is the caster’s choice and no choice is typed on the record; the branch name is carried as window.quote (Sol W64)',
+      notes:
+        'disease option is the caster’s choice; its printed name is the binding',
     },
   ),
   row(
@@ -266,14 +253,12 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'disadvantage',
       holder: 'target',
       rolls: [{ category: 'abilityCheck', ability: ['charisma'] }],
-      window: { kind: 'while', quote: 'Flesh Rot' },
+      binding: { optionQuote: 'Flesh Rot' },
     },
-    'high',
+    'low',
     {
-      basis:
-        'the disease is the caster’s choice and no choice is typed on the record; the branch name is carried as window.quote (Sol W65)',
       notes:
-        'heuristic scope included "vulnerability to all damage", a separate effect',
+        'disease option is the caster’s choice; its printed name is the binding. "vulnerability to all damage" is a separate effect',
     },
   ),
   row(
@@ -287,13 +272,12 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         { category: 'abilityCheck', ability: ['intelligence'] },
         { category: 'savingThrow', ability: ['intelligence'] },
       ],
-      window: { kind: 'while', quote: 'Mindfire' },
+      binding: { optionQuote: 'Mindfire' },
     },
-    'high',
+    'low',
     {
-      basis:
-        'the disease is the caster’s choice and no choice is typed on the record; the branch name is carried as window.quote (Sol W66)',
-      notes: 'heuristic scope included the confusion-like behavior clause',
+      notes:
+        'disease option is the caster’s choice; its printed name is the binding. the confusion-like behavior is a separate effect',
     },
   ),
   row(
@@ -308,12 +292,12 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         { category: 'savingThrow', ability: ['dexterity'] },
         { category: 'attack', ability: ['dexterity'] },
       ],
-      window: { kind: 'while', quote: 'Seizure' },
+      binding: { optionQuote: 'Seizure' },
     },
-    'high',
+    'low',
     {
-      basis:
-        'the disease is the caster’s choice and no choice is typed on the record; the branch name is carried as window.quote (Sol W67)',
+      notes:
+        'disease option is the caster’s choice; its printed name is the binding',
     },
   ),
   row(
@@ -327,12 +311,12 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         { category: 'abilityCheck', ability: ['constitution'] },
         { category: 'savingThrow', ability: ['constitution'] },
       ],
-      window: { kind: 'while', quote: 'Slimy Doom' },
+      binding: { optionQuote: 'Slimy Doom' },
     },
-    'high',
+    'low',
     {
-      basis:
-        'the disease is the caster’s choice and no choice is typed on the record; the branch name is carried as window.quote (Sol W68)',
+      notes:
+        'disease option is the caster’s choice; its printed name is the binding',
     },
   ),
   row(
@@ -348,17 +332,14 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           category: 'abilityCheck',
           ability: ['strength'],
           skill: ['Athletics'],
+          purposeQuote: 'to try to swim away from the vortex',
         },
       ],
-      window: {
-        kind: 'while',
-        quote: 'to try to swim away from the vortex',
-      },
     },
     'high',
     {
       basis:
-        'holder is a caught creature (no enum) and the check applies only to the swim-away attempt (no purpose field); both carried as quotes',
+        'the holder is a creature caught in the vortex, which no holder kind names; the check purpose is typed',
       notes: `${OMITTED} (Sol O71)`,
     },
   ),
@@ -368,16 +349,15 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     'For the duration, celestials, elementals, fey, fiends, and undead have disadvantage on attack rolls against you.',
     {
       mode: 'disadvantage',
-      holder: 'quoted',
-      holderQuote: 'celestials, elementals, fey, fiends, and undead',
+      holder: 'attackers-against-holder',
+      holderQualifier: {
+        creatureTypes: ['celestial', 'elemental', 'fey', 'fiend', 'undead'],
+        quote: 'celestials, elementals, fey, fiends, and undead',
+      },
       rolls: [{ category: 'attack' }],
-      target: { kind: 'quoted', quote: 'against you' },
     },
-    'high',
-    {
-      basis: `${NEED_TYPE_HOLDER}; ${NEED_SELF_TARGET}`,
-      notes: `${OMITTED} (Sol O72)`,
-    },
+    'low',
+    { notes: `${OMITTED} (Sol O72)` },
   ),
   row(
     'spell:dominate-beast',
@@ -387,16 +367,15 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'advantage',
       holder: 'target',
       rolls: [{ category: 'savingThrow', ability: ['wisdom'] }],
-      window: {
-        kind: 'while',
-        quote: 'If you or creatures that are friendly to you are fighting it',
-      },
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'If you or creatures that are friendly to you are fighting it',
+        },
+      ],
     },
     'low',
-    {
-      notes:
-        'heuristic scope "the saving throw" with no gate and no ability (Sol W69); applies to the initial Wisdom save',
-    },
+    { notes: 'applies to the initial Wisdom save' },
   ),
   row(
     'spell:dominate-monster',
@@ -406,16 +385,15 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'advantage',
       holder: 'target',
       rolls: [{ category: 'savingThrow', ability: ['wisdom'] }],
-      window: {
-        kind: 'while',
-        quote: 'If you or creatures that are friendly to you are fighting it',
-      },
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'If you or creatures that are friendly to you are fighting it',
+        },
+      ],
     },
     'low',
-    {
-      notes:
-        'heuristic scope "the saving throw" with no gate and no ability (Sol W70); applies to the initial Wisdom save',
-    },
+    { notes: 'applies to the initial Wisdom save' },
   ),
   row(
     'spell:dominate-person',
@@ -425,16 +403,15 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'advantage',
       holder: 'target',
       rolls: [{ category: 'savingThrow', ability: ['wisdom'] }],
-      window: {
-        kind: 'while',
-        quote: 'If you or creatures that are friendly to you are fighting it',
-      },
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'If you or creatures that are friendly to you are fighting it',
+        },
+      ],
     },
     'low',
-    {
-      notes:
-        'heuristic scope "the saving throw" with no gate and no ability (Sol W71); applies to the initial Wisdom save',
-    },
+    { notes: 'applies to the initial Wisdom save' },
   ),
   row(
     'spell:dream',
@@ -444,138 +421,111 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'disadvantage',
       holder: 'target',
       rolls: [{ category: 'savingThrow', ability: ['wisdom'] }],
-      window: {
-        kind: 'while',
-        quote:
-          'If you have a body part, lock of hair, clipping from a nail, or similar portion of the target’s body',
-      },
+      gates: [
+        {
+          kind: 'quoted',
+          quote:
+            'If you have a body part, lock of hair, clipping from a nail, or similar portion of the target’s body',
+        },
+      ],
     },
-    'high',
-    {
-      basis: `${NEED_GATE} (caster possesses a portion of the target)`,
-      notes: `${OMITTED} (Sol O73)`,
-    },
+    'low',
+    { notes: `${OMITTED} (Sol O73)` },
   ),
   row(
     'spell:enhance-ability',
     0,
-    'Choose one of the following effects; the target gains that effect until the spell ends. Bear’s Endurance. The target has advantage on Constitution checks.',
+    'Bear’s Endurance. The target has advantage on Constitution checks.',
     {
       mode: 'advantage',
       holder: 'target',
       rolls: [{ category: 'abilityCheck', ability: ['constitution'] }],
-      window: {
-        kind: 'until',
-        quote:
-          'the target gains that effect until the spell ends. Bear’s Endurance. The target has advantage on Constitution checks',
-      },
+      binding: { optionQuote: 'Bear’s Endurance' },
     },
-    'high',
+    'low',
     {
-      basis:
-        'only the chosen effect applies and no choice is typed on the record; the option name is carried inside window.quote (Sol W72)',
+      notes: 'only the chosen option applies; its printed name is the binding',
     },
   ),
   row(
     'spell:enhance-ability',
     1,
-    'Choose one of the following effects; the target gains that effect until the spell ends. Bear’s Endurance. The target has advantage on Constitution checks. It also gains 2d6 temporary hit points, which are lost when the spell ends. Bull’s Strength. The target has advantage on Strength checks, and his or her carrying capacity doubles.',
+    'Bull’s Strength. The target has advantage on Strength checks, and his or her carrying capacity doubles.',
     {
       mode: 'advantage',
       holder: 'target',
       rolls: [{ category: 'abilityCheck', ability: ['strength'] }],
-      window: {
-        kind: 'until',
-        quote: 'the target gains that effect until the spell ends',
-      },
+      binding: { optionQuote: 'Bull’s Strength' },
     },
-    'high',
+    'low',
     {
-      basis:
-        'only the chosen effect (Bull’s Strength) applies and no choice is typed on the record; the option is not bound (Sol W73)',
-      notes: 'heuristic scope included the carrying-capacity clause',
+      notes: 'only the chosen option applies; its printed name is the binding',
     },
   ),
   row(
     'spell:enhance-ability',
     2,
-    'Choose one of the following effects; the target gains that effect until the spell ends. Bear’s Endurance. The target has advantage on Constitution checks. It also gains 2d6 temporary hit points, which are lost when the spell ends. Bull’s Strength. The target has advantage on Strength checks, and his or her carrying capacity doubles. Cat’s Grace. The target has advantage on Dexterity checks.',
+    'Cat’s Grace. The target has advantage on Dexterity checks.',
     {
       mode: 'advantage',
       holder: 'target',
       rolls: [{ category: 'abilityCheck', ability: ['dexterity'] }],
-      window: {
-        kind: 'until',
-        quote: 'the target gains that effect until the spell ends',
-      },
+      binding: { optionQuote: 'Cat’s Grace' },
     },
-    'high',
+    'low',
     {
-      basis:
-        'only the chosen effect (Cat’s Grace) applies and no choice is typed on the record; the option is not bound (Sol W74)',
+      notes: 'only the chosen option applies; its printed name is the binding',
     },
   ),
   row(
     'spell:enhance-ability',
     3,
-    'Choose one of the following effects; the target gains that effect until the spell ends. Bear’s Endurance. The target has advantage on Constitution checks. It also gains 2d6 temporary hit points, which are lost when the spell ends. Bull’s Strength. The target has advantage on Strength checks, and his or her carrying capacity doubles. Cat’s Grace. The target has advantage on Dexterity checks. It also doesn’t take damage from falling 20 feet or less if it isn’t incapacitated. Eagle’s Splendor. The target has advantage on Charisma checks.',
+    'Eagle’s Splendor. The target has advantage on Charisma checks.',
     {
       mode: 'advantage',
       holder: 'target',
       rolls: [{ category: 'abilityCheck', ability: ['charisma'] }],
-      window: {
-        kind: 'until',
-        quote: 'the target gains that effect until the spell ends',
-      },
+      binding: { optionQuote: 'Eagle’s Splendor' },
     },
-    'high',
+    'low',
     {
-      basis:
-        'only the chosen effect (Eagle’s Splendor) applies and no choice is typed on the record; the option is not bound (Sol W75)',
+      notes: 'only the chosen option applies; its printed name is the binding',
     },
   ),
   row(
     'spell:enhance-ability',
     4,
-    'Choose one of the following effects; the target gains that effect until the spell ends. Bear’s Endurance. The target has advantage on Constitution checks. It also gains 2d6 temporary hit points, which are lost when the spell ends. Bull’s Strength. The target has advantage on Strength checks, and his or her carrying capacity doubles. Cat’s Grace. The target has advantage on Dexterity checks. It also doesn’t take damage from falling 20 feet or less if it isn’t incapacitated. Eagle’s Splendor. The target has advantage on Charisma checks. Fox’s Cunning. The target has advantage on Intelligence checks.',
+    'Fox’s Cunning. The target has advantage on Intelligence checks.',
     {
       mode: 'advantage',
       holder: 'target',
       rolls: [{ category: 'abilityCheck', ability: ['intelligence'] }],
-      window: {
-        kind: 'until',
-        quote: 'the target gains that effect until the spell ends',
-      },
+      binding: { optionQuote: 'Fox’s Cunning' },
     },
-    'high',
+    'low',
     {
-      basis:
-        'only the chosen effect (Fox’s Cunning) applies and no choice is typed on the record; the option is not bound (Sol W76)',
+      notes: 'only the chosen option applies; its printed name is the binding',
     },
   ),
   row(
     'spell:enhance-ability',
     5,
-    'Choose one of the following effects; the target gains that effect until the spell ends. Bear’s Endurance. The target has advantage on Constitution checks. It also gains 2d6 temporary hit points, which are lost when the spell ends. Bull’s Strength. The target has advantage on Strength checks, and his or her carrying capacity doubles. Cat’s Grace. The target has advantage on Dexterity checks. It also doesn’t take damage from falling 20 feet or less if it isn’t incapacitated. Eagle’s Splendor. The target has advantage on Charisma checks. Fox’s Cunning. The target has advantage on Intelligence checks. Owl’s Wisdom. The target has advantage on Wisdom checks.',
+    'Owl’s Wisdom. The target has advantage on Wisdom checks.',
     {
       mode: 'advantage',
       holder: 'target',
       rolls: [{ category: 'abilityCheck', ability: ['wisdom'] }],
-      window: {
-        kind: 'until',
-        quote: 'the target gains that effect until the spell ends',
-      },
+      binding: { optionQuote: 'Owl’s Wisdom' },
     },
-    'high',
+    'low',
     {
-      basis:
-        'only the chosen effect (Owl’s Wisdom) applies and no choice is typed on the record; the option is not bound (Sol W77)',
+      notes: 'only the chosen option applies; its printed name is the binding',
     },
   ),
   row(
     'spell:enlarge-reduce',
     0,
-    'Until the spell ends, the target also has advantage on Strength checks and Strength saving throws.',
+    'Enlarge. The target’s size doubles in all dimensions, and its weight is multiplied by eight. This growth increases its size by one category— from Medium to Large, for example. If there isn’t enough room for the target to double its size, the creature or object attains the maximum possible size in the space available. Until the spell ends, the target also has advantage on Strength checks and Strength saving throws.',
     {
       mode: 'advantage',
       holder: 'target',
@@ -583,18 +533,18 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         { category: 'abilityCheck', ability: ['strength'] },
         { category: 'savingThrow', ability: ['strength'] },
       ],
-      window: { kind: 'until', quote: 'Until the spell ends' },
+      binding: { optionQuote: 'Enlarge' },
     },
-    'high',
+    'low',
     {
-      basis:
-        'applies only under the Enlarge option (named in the preceding heading) and no choice is typed on the record (Sol W78)',
+      notes:
+        'applies only under the Enlarge option; its printed name is the binding',
     },
   ),
   row(
     'spell:enlarge-reduce',
     1,
-    'Until the spell ends, the target also has disadvantage on Strength checks and Strength saving throws.',
+    'Reduce. The target’s size is halved in all dimensions, and its weight is reduced to one-eighth of normal. This reduction decreases its size by one category—from Medium to Small, for example. Until the spell ends, the target also has disadvantage on Strength checks and Strength saving throws.',
     {
       mode: 'disadvantage',
       holder: 'target',
@@ -602,12 +552,12 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         { category: 'abilityCheck', ability: ['strength'] },
         { category: 'savingThrow', ability: ['strength'] },
       ],
-      window: { kind: 'until', quote: 'Until the spell ends' },
+      binding: { optionQuote: 'Reduce' },
     },
-    'high',
+    'low',
     {
-      basis:
-        'applies only under the Reduce option (named in the preceding heading) and no choice is typed on the record (Sol W79)',
+      notes:
+        'applies only under the Reduce option; its printed name is the binding',
     },
   ),
   row(
@@ -618,15 +568,16 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'advantage',
       holder: 'target',
       rolls: [{ category: 'savingThrow', ability: ['wisdom'] }],
-      window: {
-        kind: 'while',
-        quote: 'if you or your companions are fighting a creature',
-      },
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'if you or your companions are fighting a creature',
+        },
+      ],
     },
     'low',
     {
-      notes:
-        'heuristic scope "the save" with no gate and no ability (Sol W80); the can’t-be-charmed automatic success is a separate rule',
+      notes: 'the can’t-be-charmed automatic success is a separate rule',
     },
   ),
   row(
@@ -641,18 +592,18 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           category: 'abilityCheck',
           ability: ['wisdom'],
           skill: ['Perception'],
+          purposeQuote: 'to perceive any creature other than you',
         },
       ],
+      gates: [{ kind: 'on-failed-save', quote: 'On a failed save' }],
       window: {
         kind: 'until',
         quote:
-          'On a failed save, the target has disadvantage on Wisdom (Perception) checks made to perceive any creature other than you until the spell ends or until the target can no longer hear you',
+          'until the spell ends or until the target can no longer hear you',
       },
     },
-    'high',
-    {
-      basis: `${NEED_GATE}; the perceive-any-creature-other-than-you restriction and the ending on loss of hearing are carried only in that quote (Sol W81)`,
-    },
+    'low',
+    {},
   ),
   row(
     'spell:eyebite',
@@ -665,13 +616,14 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       window: {
         kind: 'until',
         quote:
-          'Sickened. The target has disadvantage on attack rolls and ability checks. At the end of each of its turns, it can make another Wisdom saving throw. If it succeeds, the effect ends.',
+          'it can make another Wisdom saving throw. If it succeeds, the effect ends',
       },
+      binding: { optionQuote: 'Sickened' },
     },
-    'high',
+    'low',
     {
-      basis:
-        'applies only under the Sickened option after a failed save and ends on a repeat-save success; no option or repeat-save binding exists (Sol W82)',
+      notes:
+        'applies only under the Sickened option; the effect ends on a repeat-save success',
     },
   ),
   row(
@@ -743,17 +695,17 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     {
       mode: 'advantage',
       holder: 'attackers-against-target',
-      rolls: [{ category: 'attack' }],
-      window: {
-        kind: 'until',
-        quote:
-          'On a hit, the target takes 4d6 radiant damage, and the next attack roll made against this target before the end of your next turn has advantage',
-      },
+      rolls: [
+        {
+          category: 'attack',
+          occurrence: { kind: 'next', quote: 'the next attack roll' },
+        },
+      ],
+      gates: [{ kind: 'on-hit', quote: 'On a hit' }],
+      window: { kind: 'until', quote: 'before the end of your next turn' },
     },
-    'high',
-    {
-      basis: `${NEED_GATE} (only on a hit); the one-roll limit ("the next attack roll") has no typed field (Sol W83)`,
-    },
+    'low',
+    {},
   ),
   row(
     'spell:haste',
@@ -778,21 +730,19 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'disadvantage',
       holder: 'target',
       rolls: [{ category: 'attack' }, { category: 'abilityCheck' }],
-      window: {
-        kind: 'until',
-        quote:
-          'If it doesn’t drop the object, it has disadvantage on attack rolls and ability checks until the start of your next turn',
-      },
+      gates: [{ kind: 'quoted', quote: 'If it doesn’t drop the object' }],
+      window: { kind: 'until', quote: 'until the start of your next turn' },
     },
-    'high',
+    'low',
     {
-      basis: `${NEED_GATE} (only a creature that holds or wears the object and does not drop it); holder is that creature, not the object (Sol W85)`,
+      notes:
+        'the holder is the creature holding or wearing the object, not the object',
     },
   ),
   row(
     'spell:heroes-feast',
     0,
-    'The creature is cured of all diseases and poison, becomes immune to poison and being frightened, and makes all Wisdom saving throws with advantage. Its hit point maximum also increases by 2d10, and it gains the same number of hit points. These benefits last for 24 hours.',
+    'The feast takes 1 hour to consume and disappears at the end of that time, and the beneficial effects don’t set in until this hour is over. Up to twelve other creatures can partake of the feast. A creature that partakes of the feast gains several benefits. The creature is cured of all diseases and poison, becomes immune to poison and being frightened, and makes all Wisdom saving throws with advantage. Its hit point maximum also increases by 2d10, and it gains the same number of hit points. These benefits last for 24 hours.',
     {
       mode: 'advantage',
       holder: 'target',
@@ -800,15 +750,13 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       window: {
         kind: 'duration',
         quote: 'These benefits last for 24 hours',
+        startsAfterQuote:
+          'the beneficial effects don’t set in until this hour is over',
         duration: { kind: 'timed', amount: 24, unit: 'hour' },
       },
     },
-    'high',
-    {
-      basis:
-        'the 24 hours begin only after the feast hour is consumed ("the beneficial effects don’t set in until this hour is over"); the delayed start has no typed field',
-      notes: `${OMITTED} (Sol O75)`,
-    },
+    'low',
+    { notes: `${OMITTED} (Sol O75)` },
   ),
   row(
     'spell:hideous-laughter',
@@ -817,14 +765,22 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     {
       mode: 'advantage',
       holder: 'target',
-      rolls: [{ category: 'savingThrow', ability: ['wisdom'] }],
-      window: { kind: 'while', quote: 'if it’s triggered by damage' },
+      rolls: [
+        {
+          category: 'savingThrow',
+          ability: ['wisdom'],
+          occurrence: {
+            kind: 'repeat-save',
+            quote: 'the saving throw if it’s triggered by damage',
+          },
+        },
+      ],
+      gates: [{ kind: 'quoted', quote: 'if it’s triggered by damage' }],
     },
-    'high',
+    'low',
     {
-      basis: `${NEED_GATE} (only the repeat save triggered by damage)`,
       notes:
-        'heuristic: scope "the saving throw if it’s triggered by damage" (counted correct by Sol)',
+        'the repeat save is the only save that can be triggered by damage; the ability is the spell’s Wisdom save',
     },
   ),
   row(
@@ -865,16 +821,13 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           category: 'abilityCheck',
           ability: ['wisdom'],
           skill: ['Perception', 'Survival'],
+          purposeQuote: 'to find it',
         },
       ],
       window: { kind: 'until', quote: 'Until the spell ends' },
     },
-    'high',
-    {
-      basis:
-        'the check applies only when made to find the marked creature; that purpose has no typed field',
-      notes: 'heuristic: scope string only (counted correct by Sol)',
-    },
+    'low',
+    {},
   ),
   row(
     'spell:irresistible-dance',
@@ -923,9 +876,7 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     'high',
     {
       basis:
-        'holder is a creature of the caster-chosen type (no enum, no typed choice); the reverse-direction option (protecting targets outside the cylinder) is not typed (Sol W86)',
-      notes:
-        'heuristic: subject target (the protected side), scope "attack rolls against targets within the cylinder"',
+        'the holder is a creature of the caster-chosen type and no typed choice or holder kind names it; the attack target (targets within the cylinder) has no target kind; the reverse-direction option is not typed',
     },
   ),
   row(
@@ -956,13 +907,10 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'advantage',
       holder: 'target',
       rolls: [{ category: 'savingThrow', ability: ['wisdom'] }],
-      window: { kind: 'while', quote: 'If you are fighting the creature' },
+      gates: [{ kind: 'quoted', quote: 'If you are fighting the creature' }],
     },
     'low',
-    {
-      notes:
-        'heuristic scope "the saving throw" with no gate and no ability (Sol W87)',
-    },
+    {},
   ),
   row(
     'spell:moonbeam',
@@ -970,14 +918,13 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     'A shapechanger makes its saving throw with disadvantage.',
     {
       mode: 'disadvantage',
-      holder: 'quoted',
-      holderQuote: 'A shapechanger',
+      holder: 'target',
       rolls: [{ category: 'savingThrow', ability: ['constitution'] }],
+      gates: [{ kind: 'quoted', quote: 'A shapechanger' }],
     },
-    'high',
+    'low',
     {
-      basis: NEED_TYPE_HOLDER,
-      notes: `${OMITTED} (Sol O80)`,
+      notes: `shapechanger is not one of the 14 creature types, so it is a quoted gate; ${OMITTED} (Sol O80)`,
     },
   ),
   row(
@@ -997,17 +944,16 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           ],
         },
       ],
-      window: {
-        kind: 'while',
-        quote:
-          'If the target is already charmed, frightened, or possessed by such a creature',
-      },
+      gates: [
+        {
+          kind: 'quoted',
+          quote:
+            'If the target is already charmed, frightened, or possessed by such a creature',
+        },
+      ],
     },
-    'high',
-    {
-      basis:
-        '"the relevant effect" and "such a creature" refer back to the six listed creature types, which have no typed field here (Sol W88)',
-    },
+    'low',
+    {},
   ),
   row(
     'spell:protection-from-evil-and-good',
@@ -1015,16 +961,22 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     'Until the spell ends, one willing creature you touch is protected against certain types of creatures: aberrations, celestials, elementals, fey, fiends, and undead. The protection grants several benefits. Creatures of those types have disadvantage on attack rolls against the target.',
     {
       mode: 'disadvantage',
-      holder: 'quoted',
-      holderQuote: 'Creatures of those types',
+      holder: 'attackers-against-target',
+      holderQualifier: {
+        creatureTypes: [
+          'aberration',
+          'celestial',
+          'elemental',
+          'fey',
+          'fiend',
+          'undead',
+        ],
+        quote: 'aberrations, celestials, elementals, fey, fiends, and undead',
+      },
       rolls: [{ category: 'attack' }],
-      target: { kind: 'quoted', quote: 'against the target' },
     },
-    'high',
-    {
-      basis: `${NEED_TYPE_HOLDER} (aberrations, celestials, elementals, fey, fiends, undead); target kind for the spell’s own target is also missing`,
-      notes: `${OMITTED} (Sol O81)`,
-    },
+    'low',
+    { notes: `${OMITTED} (Sol O81)` },
   ),
   row(
     'spell:protection-from-poison',
@@ -1053,16 +1005,17 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         { category: 'abilityCheck' },
         { category: 'savingThrow' },
       ],
-      window: {
-        kind: 'until',
-        quote:
-          'Casting this spell to restore life to a creature that has been dead for one year or longer taxes you greatly. Until you finish a long rest',
-      },
+      gates: [
+        {
+          kind: 'quoted',
+          quote:
+            'Casting this spell to restore life to a creature that has been dead for one year or longer',
+        },
+      ],
+      window: { kind: 'until', quote: 'Until you finish a long rest' },
     },
-    'high',
-    {
-      basis: `${NEED_GATE} (only when the creature has been dead for one year or longer) (Sol W90)`,
-    },
+    'low',
+    {},
   ),
   row(
     'spell:shatter',
@@ -1070,15 +1023,18 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     'A creature made of inorganic material such as stone, crystal, or metal has disadvantage on this saving throw.',
     {
       mode: 'disadvantage',
-      holder: 'quoted',
-      holderQuote:
-        'A creature made of inorganic material such as stone, crystal, or metal',
+      holder: 'target',
       rolls: [{ category: 'savingThrow', ability: ['constitution'] }],
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'made of inorganic material such as stone, crystal, or metal',
+        },
+      ],
     },
-    'high',
+    'low',
     {
-      basis: NEED_TYPE_HOLDER,
-      notes: `${OMITTED} (Sol O82)`,
+      notes: `inorganic material is not a creature type, so it is a quoted gate; ${OMITTED} (Sol O82)`,
     },
   ),
   row(
@@ -1089,16 +1045,16 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'advantage',
       holder: 'self',
       rolls: [{ category: 'attack', attackForm: ['melee', 'spell'] }],
-      target: {
-        kind: 'quoted',
-        quote: 'the target is wearing armor made of metal',
-      },
+      target: { kind: 'record-target', quote: 'against the target' },
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'if the target is wearing armor made of metal',
+        },
+      ],
     },
     'low',
-    {
-      notes:
-        'heuristic: scope "the attack roll if the target is wearing armor made of metal" (counted correct by Sol)',
-    },
+    {},
   ),
   row(
     'spell:sunbeam',
@@ -1106,15 +1062,15 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     'Undead and oozes have disadvantage on this saving throw.',
     {
       mode: 'disadvantage',
-      holder: 'quoted',
-      holderQuote: 'Undead and oozes',
+      holder: 'target',
+      holderQualifier: {
+        creatureTypes: ['undead', 'ooze'],
+        quote: 'Undead and oozes',
+      },
       rolls: [{ category: 'savingThrow', ability: ['constitution'] }],
     },
-    'high',
-    {
-      basis: NEED_TYPE_HOLDER,
-      notes: `${OMITTED} (Sol O83)`,
-    },
+    'low',
+    { notes: `${OMITTED} (Sol O83)` },
   ),
   row(
     'spell:sunburst',
@@ -1122,15 +1078,15 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     'Undead and oozes have disadvantage on this saving throw.',
     {
       mode: 'disadvantage',
-      holder: 'quoted',
-      holderQuote: 'Undead and oozes',
+      holder: 'target',
+      holderQualifier: {
+        creatureTypes: ['undead', 'ooze'],
+        quote: 'Undead and oozes',
+      },
       rolls: [{ category: 'savingThrow', ability: ['constitution'] }],
     },
-    'high',
-    {
-      basis: NEED_TYPE_HOLDER,
-      notes: `${OMITTED} (Sol O84)`,
-    },
+    'low',
+    { notes: `${OMITTED} (Sol O84)` },
   ),
   row(
     'spell:symbol',
@@ -1140,17 +1096,16 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'disadvantage',
       holder: 'target',
       rolls: [{ category: 'attack' }, { category: 'abilityCheck' }],
+      gates: [{ kind: 'on-failed-save', quote: 'On a failed save' }],
       window: {
         kind: 'duration',
-        quote:
-          'On a failed save, a target bickers and argues with other creatures for 1 minute',
+        quote: 'for 1 minute',
         duration: { kind: 'timed', amount: 1, unit: 'minute' },
       },
+      binding: { optionQuote: 'Discord' },
     },
-    'high',
-    {
-      basis: `${NEED_GATE} (Discord glyph option and a failed Constitution save; the option is not typed) (Sol W91)`,
-    },
+    'low',
+    {},
   ),
   row(
     'spell:true-strike',
@@ -1159,16 +1114,23 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'attack' }],
-      target: { kind: 'quoted', quote: 'against the target' },
+      rolls: [
+        {
+          category: 'attack',
+          occurrence: { kind: 'first', quote: 'your first attack roll' },
+        },
+      ],
+      target: { kind: 'record-target', quote: 'against the target' },
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'provided that this spell hasn’t ended',
+        },
+      ],
       window: { kind: 'first-turn', quote: 'On your next turn' },
     },
-    'high',
-    {
-      basis:
-        'schema lacks a target kind for the spell’s own target and a one-roll limit ("your first attack roll"); the "provided that this spell hasn’t ended" proviso is not typed (Sol W92)',
-      notes: 'heuristic: scope string without the next-turn timing',
-    },
+    'low',
+    {},
   ),
   row(
     'spell:vicious-mockery',
@@ -1177,17 +1139,24 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     {
       mode: 'disadvantage',
       holder: 'target',
-      rolls: [{ category: 'attack' }],
-      window: {
-        kind: 'until',
-        quote:
-          'have disadvantage on the next attack roll it makes before the end of its next turn',
-      },
+      rolls: [
+        {
+          category: 'attack',
+          occurrence: { kind: 'next', quote: 'the next attack roll' },
+        },
+      ],
+      gates: [
+        { kind: 'can-perceive', quote: 'If the target can hear you' },
+        {
+          kind: 'on-failed-save',
+          quote:
+            'it must succeed on a Wisdom saving throw or take 1d4 psychic damage',
+        },
+      ],
+      window: { kind: 'until', quote: 'before the end of its next turn' },
     },
-    'high',
-    {
-      basis: `${NEED_GATE} (the target can hear the caster and fails its Wisdom save); the one-roll limit ("the next attack roll") has no typed field (Sol W93)`,
-    },
+    'low',
+    {},
   ),
   row(
     'spell:wish',
@@ -1206,7 +1175,7 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     'high',
     {
       basis:
-        'the caster CHOOSES advantage or disadvantage; schema has one mode per entry, so two entries (this and index 1) are emitted and neither applies unless chosen; the rerolled roll category is any roll and has no enum',
+        'the caster CHOOSES advantage or disadvantage; the importer census check does not yet recognise mode "chosen" as a modifier entry (modifierCensusCheck.ts isModifierEffect), so two single-mode entries are kept and neither applies unless chosen; the holder and "any roll" have no enum',
       notes: `${OMITTED} (Sol O85); advantage half`,
     },
   ),
@@ -1227,7 +1196,7 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     'high',
     {
       basis:
-        'the caster CHOOSES advantage or disadvantage; schema has one mode per entry, so two entries (index 0 and this) are emitted and neither applies unless chosen; the rerolled roll category is any roll and has no enum',
+        'the caster CHOOSES advantage or disadvantage; the importer census check does not yet recognise mode "chosen" as a modifier entry (modifierCensusCheck.ts isModifierEffect), so two single-mode entries are kept and neither applies unless chosen; the holder and "any roll" have no enum',
       notes: `${OMITTED} (Sol O85); disadvantage half`,
     },
   ),
