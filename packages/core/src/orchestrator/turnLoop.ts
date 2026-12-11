@@ -1,11 +1,10 @@
-import {
-  type ModelClient,
-  type ModelCompleteResult,
-  type ModelMessage,
-  type ModelStopReason,
-  type ModelToolExecutor,
-  type ModelToolResult,
-  NATIVE_TOOL_CONTINUATION_PROMPT,
+import type {
+  ModelClient,
+  ModelCompleteResult,
+  ModelMessage,
+  ModelStopReason,
+  ModelToolExecutor,
+  ModelToolResult,
 } from '../model/client.js';
 import { parseToolCalls, renderToolResults } from './protocol.js';
 import {
@@ -365,8 +364,11 @@ export async function runModelLoop(
       content:
         fencedResults.length > 0
           ? renderToolResults(fencedResults)
-          : NATIVE_TOOL_CONTINUATION_PROMPT,
+          : 'Tool results are attached. Continue the turn: call more tools if needed, otherwise reply with final narration only.',
       ...(nativeResults.length > 0 ? { toolResults: nativeResults } : {}),
+      ...(fencedResults.length === 0 && nativeResults.length > 0
+        ? { syntheticContinuation: true as const }
+        : {}),
     });
   }
 

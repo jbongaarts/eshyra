@@ -698,6 +698,51 @@ describe('AnthropicNativeModelClient', () => {
       },
     );
 
+    it.each([
+      { origin: 'turn-loop synthetic', synthetic: true, sendsText: false },
+      { origin: 'caller-supplied', synthetic: false, sendsText: true },
+    ])(
+      'decides the text after tool results by origin, not text ($origin)',
+      async ({ synthetic, sendsText }) => {
+        createMock.mockResolvedValueOnce(
+          message({ content: [{ type: 'text', text: 'ok' }] }),
+        );
+        const sameText = 'Tool results are attached. Continue the turn.';
+        await new AnthropicNativeModelClient('claude-opus-5-5').complete({
+          messages: [
+            { role: 'user', content: 'Attack!' },
+            {
+              role: 'assistant',
+              content: '',
+              toolCalls: [{ id: 'toolu_a', name: 'roll', args: {} }],
+            },
+            {
+              role: 'user',
+              content: sameText,
+              toolResults: [
+                {
+                  callId: 'toolu_a',
+                  name: 'roll',
+                  result: { ok: true, data: { total: 17 } },
+                },
+              ],
+              ...(synthetic ? { syntheticContinuation: true as const } : {}),
+            },
+          ],
+        });
+        const sent = createMock.mock.calls[0][0] as {
+          messages: Array<{ content: Array<{ type: string; text?: string }> }>;
+        };
+        expect(sent.messages[2].content).toEqual([
+          expect.objectContaining({
+            type: 'tool_result',
+            tool_use_id: 'toolu_a',
+          }),
+          ...(sendsText ? [{ type: 'text', text: sameText }] : []),
+        ]);
+      },
+    );
+
     // Tools run only from a completed tool round (stop_reason tool_use). Any
     // other stop reason may have interrupted generation, even when every
     // call's arguments are schema-valid.

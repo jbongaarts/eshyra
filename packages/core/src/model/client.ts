@@ -293,15 +293,6 @@ export function toToolResultPayload(
 export type ModelStopReason = 'end_turn' | 'tool_use' | 'max_tokens' | 'other';
 
 /**
- * Synthetic `content` the turn loop puts on a user message that carries only
- * native `toolResults`. Text-channel adapters need it; a native adapter whose
- * provider treats trailing text after tool results as the end of the tool
- * cycle may recognise it and send the results alone.
- */
-export const NATIVE_TOOL_CONTINUATION_PROMPT =
-  'Tool results are attached. Continue the turn: call more tools if needed, otherwise reply with final narration only.';
-
-/**
  * Provider-neutral conversation message. Plain-text adapters use `content`
  * only. Native-tool adapters also render `toolCalls` on assistant messages and
  * `toolResults` on user messages into the provider-specific wire format.
@@ -321,6 +312,13 @@ export interface ModelMessage {
    * history only: never persist, display, or log it.
    */
   readonly providerState?: unknown;
+  /**
+   * Set by the turn loop when `content` on a native `toolResults` message is
+   * its own synthetic continuation guidance rather than caller text. A native
+   * adapter whose provider treats text after tool results as the end of the
+   * tool cycle may omit such content; caller-supplied text is always sent.
+   */
+  readonly syntheticContinuation?: true;
 }
 
 /**

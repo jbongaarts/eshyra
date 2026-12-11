@@ -22,7 +22,6 @@ import type {
 import {
   ModelClientError,
   ModelRateLimitError,
-  NATIVE_TOOL_CONTINUATION_PROMPT,
   toToolResultPayload,
 } from './client.js';
 import type { ModelToolDefinition } from './toolSchema.js';
@@ -210,11 +209,9 @@ function toNativeMessage(message: ModelMessage): Anthropic.MessageParam {
   }));
   // Anthropic documents that text after tool_result blocks can make Claude
   // treat the tool cycle as complete and return an empty end_turn, so the turn
-  // loop's synthetic continuation prompt is not sent; tool results go alone.
-  if (
-    message.content.length > 0 &&
-    message.content !== NATIVE_TOOL_CONTINUATION_PROMPT
-  ) {
+  // loop's own synthetic continuation guidance (marked by origin, never by
+  // text) is not sent; caller-supplied text still follows the results.
+  if (message.content.length > 0 && message.syntheticContinuation !== true) {
     blocks.push({ type: 'text', text: message.content });
   }
   return { role: 'user', content: blocks };
