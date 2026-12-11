@@ -423,6 +423,56 @@ function npm(args, extraEnv = {}) {
   return run(process.execPath, [npmCli, ...args], extraEnv);
 }
 
+/**
+ * The only file a better-sqlite3 PREBUILT install leaves under `build/`:
+ * prebuild-install extracts exactly this binary. Anything else there (a
+ * `test_extension.node`, `obj.target/`, a Makefile, `config.gypi`) means its
+ * install script fell back to `node-gyp rebuild`, because
+ * `prebuild-install || node-gyp rebuild --release` turns a failed prebuilt
+ * download into a silent source build on any runner with a toolchain.
+ */
+const BETTER_SQLITE3_PREBUILT_FILE = join('Release', 'better_sqlite3.node');
+
+function listFilesRelative(dir, base = dir) {
+  const files = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) files.push(...listFilesRelative(path, base));
+    else files.push(relative(base, path));
+  }
+  return files;
+}
+
+/**
+ * Every installed better-sqlite3 under `modulesDir` whose `build/` holds
+ * anything besides the prebuilt binary, with the unexpected files. An empty
+ * result means every copy came from a prebuild. An accidental source-build
+ * fallback is a regression (ADR 0008, ADR 0016), so the release build checks
+ * for it at install time instead of leaving the validator to report a stray
+ * `test_extension.node` (eshyra-4cq0).
+ */
+function findSourceBuiltSqlite(modulesDir) {
+  const found = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const child = join(dir, entry.name);
+      if (entry.name === 'better-sqlite3' && basename(dir) === 'node_modules') {
+        const build = join(child, 'build');
+        const extras = existsSync(build)
+          ? listFilesRelative(build).filter(
+              (file) => file !== BETTER_SQLITE3_PREBUILT_FILE,
+            )
+          : [];
+        if (extras.length > 0) found.push({ dir: child, extras });
+      }
+      walk(child);
+    }
+  };
+  if (existsSync(modulesDir)) walk(modulesDir);
+  return found;
+}
+
 /** Recursively find the first file whose path ends with `suffix`. */
 function findFile(dir, suffix) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -676,21 +726,63 @@ async function main() {
     // tsx/pdfkit/pdfjs out; build_from_source=false keeps the better-sqlite3
     // prebuilt-binary path (ADR 0008). This reuses the exact mechanism the
     // install-smoke job already validates.
-    npm(
-      [
-        'install',
-        '--omit=dev',
-        '--global',
-        '--prefix',
-        appPrefix,
-        '--cache',
-        cache,
-        '--prefer-online',
-        coreTar,
-        cliTar,
-      ],
-      { npm_config_build_from_source: 'false' },
-    );
+    //
+    // build_from_source=false does not stop better-sqlite3's own install
+    // script from falling back to node-gyp when the prebuilt download fails,
+    // which macOS and Windows runners have toolchains for. That transient
+    // failure is retried with a fresh prefix. A fallback that persists fails
+    // here, naming the cause, and is never packaged.
+    const installedModulesIn = (prefix) =>
+      existsSync(join(prefix, 'lib', 'node_modules'))
+        ? join(prefix, 'lib', 'node_modules')
+        : join(prefix, 'node_modules');
+    const INSTALL_ATTEMPTS = 3;
+    for (let attempt = 1; ; attempt += 1) {
+      npm(
+        [
+          'install',
+          '--omit=dev',
+          '--global',
+          '--prefix',
+          appPrefix,
+          '--cache',
+          cache,
+          '--prefer-online',
+          coreTar,
+          cliTar,
+        ],
+        { npm_config_build_from_source: 'false' },
+      );
+      const sourceBuilt = findSourceBuiltSqlite(installedModulesIn(appPrefix));
+      if (sourceBuilt.length === 0) break;
+      const detail = sourceBuilt
+        .map(({ dir, extras }) => {
+          // Lead with compiled binaries (test_extension.node), not .deps noise.
+          const shown = [...extras]
+            .sort(
+              (a, b) =>
+                Number(!a.endsWith('.node')) - Number(!b.endsWith('.node')),
+            )
+            .slice(0, 5);
+          return `${dir}: ${shown.join(', ')}${extras.length > 5 ? ', …' : ''}`;
+        })
+        .join('; ');
+      if (attempt >= INSTALL_ATTEMPTS) {
+        throw new Error(
+          'better-sqlite3 was built from source instead of installed from its ' +
+            `prebuild on all ${INSTALL_ATTEMPTS} attempts (${detail}). An ` +
+            'accidental source-build fallback is a regression (ADR 0008, ' +
+            'ADR 0016); check that a prebuild exists for this Node ABI and ' +
+            'platform and that its download is reachable.',
+        );
+      }
+      console.warn(
+        `! attempt ${attempt}: better-sqlite3 fell back to a source build ` +
+          `(${detail}); reinstalling into a fresh prefix…`,
+      );
+      rmSync(appPrefix, { recursive: true, force: true });
+      mkdirSync(appPrefix, { recursive: true });
+    }
 
     console.log('• assembling staging tree…');
     // app/node_modules: the installed production module tree only. We
@@ -699,9 +791,7 @@ async function main() {
     // bin/ supersedes them. The global-install layout differs by platform
     // (lib/node_modules on POSIX, node_modules on Windows), so normalize both
     // to app/node_modules.
-    const installedModules = existsSync(join(appPrefix, 'lib', 'node_modules'))
-      ? join(appPrefix, 'lib', 'node_modules')
-      : join(appPrefix, 'node_modules');
+    const installedModules = installedModulesIn(appPrefix);
     cpSync(installedModules, join(stageDir, 'app', 'node_modules'), {
       recursive: true,
     });
@@ -834,6 +924,7 @@ function packWorkspace(workspace, packDir, cache) {
 }
 
 export {
+  findSourceBuiltSqlite,
   normalizeVersion,
   pruneReleasePayload,
   removeBinShimsFor,
