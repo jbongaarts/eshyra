@@ -855,10 +855,20 @@ describe('corrected creature accepted-prose entries (eshyra-o9bd.18.7.9)', () =>
       sense: 'read-surface-thoughts',
       rangeFeet: 60,
     });
-    // The Insight/Charisma checks are one census-typed rollModifier entry.
-    expect(readThoughts.filter((e) => e.kind === 'rollModifier')).toHaveLength(
-      1,
-    );
+    // The Wisdom (Insight) and Charisma (Deception, Intimidation, Persuasion)
+    // checks are census-typed rollModifier entries, one per printed ability so
+    // each skill keeps the ability the print pairs it with.
+    expect(
+      readThoughts
+        .filter((e) => e.kind === 'rollModifier')
+        .map((e) => (e.rolls as Array<Record<string, unknown>>)[0]),
+    ).toEqual([
+      expect.objectContaining({ ability: ['wisdom'], skill: ['Insight'] }),
+      expect.objectContaining({
+        ability: ['charisma'],
+        skill: ['Deception', 'Intimidation', 'Persuasion'],
+      }),
+    ]);
     expect(
       creatureEntry('creature:green-hag', 'actions', 'Illusory Appearance')
         .mechanics?.effects,

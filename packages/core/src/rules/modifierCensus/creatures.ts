@@ -21,14 +21,27 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'disadvantage',
       holder: 'target',
       rolls: [
-        { category: 'attack', ability: ['strength'] },
-        { category: 'abilityCheck', ability: ['strength'] },
-        { category: 'savingThrow', ability: ['strength'] },
+        {
+          category: 'attack',
+          ability: ['strength'],
+        },
+        {
+          category: 'abilityCheck',
+          ability: ['strength'],
+        },
+        {
+          category: 'savingThrow',
+          ability: ['strength'],
+        },
       ],
       window: {
         kind: 'duration',
         quote: 'for 1 minute',
-        duration: { kind: 'timed', amount: 1, unit: 'minute' },
+        duration: {
+          kind: 'timed',
+          amount: 1,
+          unit: 'minute',
+        },
       },
     },
     decidedBy: 'claude-sonnet-5-5',
@@ -44,14 +57,27 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'disadvantage',
       holder: 'target',
       rolls: [
-        { category: 'attack', ability: ['strength'] },
-        { category: 'abilityCheck', ability: ['strength'] },
-        { category: 'savingThrow', ability: ['strength'] },
+        {
+          category: 'attack',
+          ability: ['strength'],
+        },
+        {
+          category: 'abilityCheck',
+          ability: ['strength'],
+        },
+        {
+          category: 'savingThrow',
+          ability: ['strength'],
+        },
       ],
       window: {
         kind: 'duration',
         quote: 'for 1 minute',
-        duration: { kind: 'timed', amount: 1, unit: 'minute' },
+        duration: {
+          kind: 'timed',
+          amount: 1,
+          unit: 'minute',
+        },
       },
     },
     decidedBy: 'claude-sonnet-5-5',
@@ -65,19 +91,21 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       'Wisdom (Insight) checks made to ascertain the sphinx’s intentions or sincerity have disadvantage.',
     value: {
       mode: 'disadvantage',
-      holder: 'quoted',
-      holderQuote:
-        'checks made to ascertain the sphinx’s intentions or sincerity',
+      holder: 'checkers-against-holder',
       rolls: [
-        { category: 'abilityCheck', ability: ['wisdom'], skill: ['Insight'] },
+        {
+          category: 'abilityCheck',
+          ability: ['wisdom'],
+          skill: ['Insight'],
+          purposeQuote:
+            'made to ascertain the sphinx’s intentions or sincerity',
+        },
       ],
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
-    basis:
-      'The print never names who rolls (whoever makes the Insight check against the sphinx); no holder value for the checker of a check against the self, so holder is quoted (needs a holder such as checkers-against-holder).',
+    ambiguity: 'low',
     notes:
-      'Replaces heuristic abilityCheckModifier {"mode":"disadvantage","ability":"wisdom","skill":"insight","subject":"checks-against-it","condition":"made to ascertain its intentions or sincerity"}.',
+      'Replaces heuristic abilityCheckModifier {"mode":"disadvantage","ability":"wisdom","skill":"insight","subject":"checks-against-it","condition":"made to ascertain its intentions or sincerity"}. eshyra-o5pb.4.3: holder checkers-against-holder; purpose typed.',
   },
   {
     recordKey: 'creature:ankheg',
@@ -88,9 +116,19 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'attack' }],
-      target: { kind: 'grappled-by-self', quote: 'the grappled creature' },
-      window: { kind: 'until', quote: 'Until this grapple ends' },
+      rolls: [
+        {
+          category: 'attack',
+        },
+      ],
+      target: {
+        kind: 'grappled-by-self',
+        quote: 'the grappled creature',
+      },
+      window: {
+        kind: 'until',
+        quote: 'Until this grapple ends',
+      },
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
@@ -127,19 +165,24 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'attack' }],
+      rolls: [
+        {
+          category: 'attack',
+        },
+      ],
       target: {
-        kind: 'quoted',
+        kind: 'has-not-taken-a-turn',
         quote: 'any creature that hasn’t taken a turn',
       },
-      window: { kind: 'first-turn', quote: 'During its first turn' },
+      window: {
+        kind: 'first-turn',
+        quote: 'During its first turn',
+      },
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
-    basis:
-      'No typed attack-target kind for a creature that has not yet taken a turn; quoted fallback (needs a target kind such as has-not-taken-a-turn).',
+    ambiguity: 'low',
     notes:
-      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against any creature that hasn’t taken a turn"}.',
+      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against any creature that hasn’t taken a turn"}. eshyra-o5pb.4.3: target kind has-not-taken-a-turn.',
   },
   {
     recordKey: 'creature:baboon',
@@ -150,19 +193,29 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'attack' }],
+      rolls: [
+        {
+          category: 'attack',
+        },
+      ],
       target: {
-        kind: 'quoted',
+        kind: 'ally-within-5ft-of-target',
         quote:
-          'a creature if at least one of the baboon’s allies is within 5 feet of the creature and the ally isn’t incapacitated',
+          'a creature if at least one of the baboon’s allies is within 5 feet of the creature',
       },
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'the ally isn’t incapacitated',
+        },
+      ],
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'high',
-    basis:
-      'No typed attack-target kind for a creature that has an adjacent, un-incapacitated ally of the holder; quoted fallback (needs a target kind such as ally-within-5ft-of-target).',
     notes:
-      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the baboon’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}.',
+      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the baboon’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
+    basis:
+      'The ally must not be incapacitated, and no gate kind types an ally condition, so that clause stays a quoted gate.',
   },
   {
     recordKey: 'creature:badger',
@@ -341,19 +394,29 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'attack' }],
+      rolls: [
+        {
+          category: 'attack',
+        },
+      ],
       target: {
-        kind: 'quoted',
+        kind: 'ally-within-5ft-of-target',
         quote:
-          'a creature if at least one of the hawk’s allies is within 5 feet of the creature and the ally isn’t incapacitated',
+          'a creature if at least one of the hawk’s allies is within 5 feet of the creature',
       },
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'the ally isn’t incapacitated',
+        },
+      ],
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'high',
-    basis:
-      'No typed attack-target kind for a creature that has an adjacent, un-incapacitated ally of the holder; quoted fallback (needs a target kind such as ally-within-5ft-of-target).',
     notes:
-      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the hawk’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}.',
+      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the hawk’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
+    basis:
+      'The ally must not be incapacitated, and no gate kind types an ally condition, so that clause stays a quoted gate.',
   },
   {
     recordKey: 'creature:bone-devil',
@@ -448,8 +511,16 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'savingThrow', ability: ['dexterity'] }],
-      window: { kind: 'until', quote: 'Until the end of its next turn' },
+      rolls: [
+        {
+          category: 'savingThrow',
+          ability: ['dexterity'],
+        },
+      ],
+      window: {
+        kind: 'until',
+        quote: 'Until the end of its next turn',
+      },
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
@@ -484,14 +555,23 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'attack' }],
-      target: { kind: 'quoted', quote: 'the target' },
-      window: { kind: 'while', quote: 'While attached' },
+      rolls: [
+        {
+          category: 'attack',
+        },
+      ],
+      target: {
+        kind: 'attached-to-self',
+        quote: 'the target',
+      },
+      window: {
+        kind: 'while',
+        quote: 'While attached',
+      },
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
-    basis:
-      'The attack is made against the creature the cloaker is attached to; no typed attack-target kind for an attached creature, so quoted (needs a target kind such as attached-to-self).',
+    ambiguity: 'low',
+    notes: 'eshyra-o5pb.4.3: target kind attached-to-self.',
   },
   {
     recordKey: 'creature:cloaker',
@@ -503,7 +583,9 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'disadvantage',
       holder: 'self',
       rolls: [
-        { category: 'attack' },
+        {
+          category: 'attack',
+        },
         {
           category: 'abilityCheck',
           ability: ['wisdom'],
@@ -511,7 +593,10 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           reliesOn: ['sight'],
         },
       ],
-      window: { kind: 'while', quote: 'While in bright light' },
+      window: {
+        kind: 'while',
+        quote: 'While in bright light',
+      },
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
@@ -590,14 +675,23 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'attack' }],
-      target: { kind: 'quoted', quote: 'the target' },
-      window: { kind: 'while', quote: 'While attached to the target' },
+      rolls: [
+        {
+          category: 'attack',
+        },
+      ],
+      target: {
+        kind: 'attached-to-self',
+        quote: 'the target',
+      },
+      window: {
+        kind: 'while',
+        quote: 'While attached to the target',
+      },
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
-    basis:
-      'The attack is made against the creature the darkmantle is attached to; no typed attack-target kind for an attached creature, so quoted (needs a target kind such as attached-to-self).',
+    ambiguity: 'low',
+    notes: 'eshyra-o5pb.4.3: target kind attached-to-self.',
   },
   {
     recordKey: 'creature:death-dog',
@@ -681,19 +775,29 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'attack' }],
+      rolls: [
+        {
+          category: 'attack',
+        },
+      ],
       target: {
-        kind: 'quoted',
+        kind: 'ally-within-5ft-of-target',
         quote:
-          'a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated',
+          'a creature if at least one of the wolf’s allies is within 5 feet of the creature',
       },
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'the ally isn’t incapacitated',
+        },
+      ],
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'high',
-    basis:
-      'No typed attack-target kind for a creature that has an adjacent, un-incapacitated ally of the holder; quoted fallback (needs a target kind such as ally-within-5ft-of-target).',
     notes:
-      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}.',
+      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
+    basis:
+      'The ally must not be incapacitated, and no gate kind types an ally condition, so that clause stays a quoted gate.',
   },
   {
     recordKey: 'creature:doppelganger',
@@ -707,19 +811,53 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       rolls: [
         {
           category: 'abilityCheck',
-          ability: ['wisdom', 'charisma'],
-          skill: ['Insight', 'Deception', 'Intimidation', 'Persuasion'],
-          againstQuotes: ['the target'],
+          ability: ['wisdom'],
+          skill: ['Insight'],
         },
       ],
-      window: { kind: 'while', quote: 'While reading the target’s mind' },
+      window: {
+        kind: 'while',
+        quote: 'While reading the target’s mind',
+      },
+      target: {
+        kind: 'record-target',
+        quote: 'the target',
+      },
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
-    basis:
-      'One ability-check scope covers Wisdom (Insight) and Charisma (Deception, Intimidation, Persuasion); the print has no typed field for checks "against the target" outside attacks, so the target is carried in againstQuotes and the mind-reading state only as a quoted while-window (needs a target binding for non-attack scopes and a typed reading state).',
+    ambiguity: 'low',
     notes:
-      'Replaces heuristic abilityCheckModifier {"mode":"advantage","ability":"wisdom","skill":"insight","condition":"while reading the target’s mind"}; abilityCheckModifier {"mode":"advantage","ability":"charisma","skill":"deception","condition":"while reading the target’s mind"}; abilityCheckModifier {"mode":"advantage","ability":"charisma","skill":"intimidation","condition":"while reading the target’s mind"}; abilityCheckModifier {"mode":"advantage","ability":"charisma","skill":"persuasion","condition":"while reading the target’s mind"}. Legacy entries at indices 2, 3, 4 are folded into this entry\'s scopes and remain only until the heuristic is deleted.',
+      'Replaces heuristic abilityCheckModifier {"mode":"advantage","ability":"wisdom","skill":"insight","condition":"while reading the target’s mind"}; abilityCheckModifier {"mode":"advantage","ability":"charisma","skill":"deception","condition":"while reading the target’s mind"}; abilityCheckModifier {"mode":"advantage","ability":"charisma","skill":"intimidation","condition":"while reading the target’s mind"}; abilityCheckModifier {"mode":"advantage","ability":"charisma","skill":"persuasion","condition":"while reading the target’s mind"}. Legacy entries at indices 2, 3, 4 are folded into this entry\'s scopes and remain only until the heuristic is deleted. eshyra-o5pb.4.3: split per ability so each skill keeps its own ability; target typed record-target (no againstQuotes).',
+  },
+  {
+    recordKey: 'creature:doppelganger',
+    path: '/actions/2/mechanics',
+    ordinal: 1,
+    sourceText:
+      'While reading the target’s mind, the doppelganger has advantage on Wisdom (Insight) and Charisma (Deception, Intimidation, and Persuasion) checks against the target.',
+    value: {
+      mode: 'advantage',
+      holder: 'self',
+      rolls: [
+        {
+          category: 'abilityCheck',
+          ability: ['charisma'],
+          skill: ['Deception', 'Intimidation', 'Persuasion'],
+        },
+      ],
+      window: {
+        kind: 'while',
+        quote: 'While reading the target’s mind',
+      },
+      target: {
+        kind: 'record-target',
+        quote: 'the target',
+      },
+    },
+    decidedBy: 'claude-sonnet-5-5',
+    ambiguity: 'low',
+    notes:
+      'Replaces heuristic abilityCheckModifier {"mode":"advantage","ability":"wisdom","skill":"insight","condition":"while reading the target’s mind"}; abilityCheckModifier {"mode":"advantage","ability":"charisma","skill":"deception","condition":"while reading the target’s mind"}; abilityCheckModifier {"mode":"advantage","ability":"charisma","skill":"intimidation","condition":"while reading the target’s mind"}; abilityCheckModifier {"mode":"advantage","ability":"charisma","skill":"persuasion","condition":"while reading the target’s mind"}. Legacy entries at indices 2, 3, 4 are folded into this entry\'s scopes and remain only until the heuristic is deleted. eshyra-o5pb.4.3: split per ability so each skill keeps its own ability; target typed record-target (no againstQuotes).',
   },
   {
     recordKey: 'creature:doppelganger',
@@ -730,12 +868,19 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'attack' }],
+      rolls: [
+        {
+          category: 'attack',
+        },
+      ],
       target: {
         kind: 'surprised-by-self',
         quote: 'any creature it has surprised',
       },
-      window: { kind: 'first-round', quote: 'In the first round of a combat' },
+      window: {
+        kind: 'first-round',
+        quote: 'In the first round of a combat',
+      },
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
@@ -751,7 +896,12 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'savingThrow', againstQuotes: ['being charmed'] }],
+      rolls: [
+        {
+          category: 'savingThrow',
+          againstQuotes: ['being charmed'],
+        },
+      ],
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
@@ -766,7 +916,9 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'disadvantage',
       holder: 'self',
       rolls: [
-        { category: 'attack' },
+        {
+          category: 'attack',
+        },
         {
           category: 'abilityCheck',
           ability: ['wisdom'],
@@ -774,7 +926,10 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           reliesOn: ['sight'],
         },
       ],
-      window: { kind: 'while', quote: 'While in sunlight' },
+      window: {
+        kind: 'while',
+        quote: 'While in sunlight',
+      },
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
@@ -812,10 +967,19 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'advantage',
       holder: 'self',
       rolls: [
-        { category: 'abilityCheck', ability: ['strength'] },
-        { category: 'savingThrow', ability: ['strength'] },
+        {
+          category: 'abilityCheck',
+          ability: ['strength'],
+        },
+        {
+          category: 'savingThrow',
+          ability: ['strength'],
+        },
       ],
-      window: { kind: 'while', quote: 'While enlarged' },
+      window: {
+        kind: 'while',
+        quote: 'While enlarged',
+      },
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
@@ -857,7 +1021,9 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'disadvantage',
       holder: 'self',
       rolls: [
-        { category: 'attack' },
+        {
+          category: 'attack',
+        },
         {
           category: 'abilityCheck',
           ability: ['wisdom'],
@@ -865,7 +1031,10 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           reliesOn: ['sight'],
         },
       ],
-      window: { kind: 'while', quote: 'While in sunlight' },
+      window: {
+        kind: 'while',
+        quote: 'While in sunlight',
+      },
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
@@ -902,7 +1071,12 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'savingThrow', againstQuotes: ['being charmed'] }],
+      rolls: [
+        {
+          category: 'savingThrow',
+          againstQuotes: ['being charmed'],
+        },
+      ],
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
@@ -917,7 +1091,9 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'disadvantage',
       holder: 'self',
       rolls: [
-        { category: 'attack' },
+        {
+          category: 'attack',
+        },
         {
           category: 'abilityCheck',
           ability: ['wisdom'],
@@ -925,7 +1101,10 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           reliesOn: ['sight'],
         },
       ],
-      window: { kind: 'while', quote: 'While in sunlight' },
+      window: {
+        kind: 'while',
+        quote: 'While in sunlight',
+      },
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
@@ -993,8 +1172,18 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'disadvantage',
       holder: 'self',
-      rolls: [{ category: 'attack' }, { category: 'abilityCheck' }],
-      window: { kind: 'until', quote: 'until the end of its next turn' },
+      rolls: [
+        {
+          category: 'attack',
+        },
+        {
+          category: 'abilityCheck',
+        },
+      ],
+      window: {
+        kind: 'until',
+        quote: 'until the end of its next turn',
+      },
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
@@ -1030,16 +1219,18 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       'Other creatures can enter the space, but a creature that does so is subjected to the cube’s Engulf and has disadvantage on the saving throw.',
     value: {
       mode: 'disadvantage',
-      holder: 'quoted',
-      holderQuote: 'a creature that does so',
+      holder: 'target',
       rolls: [
-        { category: 'savingThrow', againstQuotes: ['the cube’s Engulf'] },
+        {
+          category: 'savingThrow',
+          againstQuotes: ['the cube’s Engulf'],
+        },
       ],
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
-    basis:
-      'The holder is a creature that enters the cube’s space (back-reference "a creature that does so"); no holder value for creatures in the self’s space, so quoted (needs a holder such as creatures-in-holders-space).',
+    ambiguity: 'low',
+    notes:
+      'eshyra-o5pb.4.3: holder target: the creature that enters the space is the one subjected to Engulf.',
   },
   {
     recordKey: 'creature:ghast',
@@ -1082,7 +1273,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'high',
     basis:
-      'The second holder is only the ghouls within 30 feet of the ghast, not all allies; no holder value for creatures within a range of the self, so holder is quoted (needs a holder such as creatures-within-range-of-self).',
+      'Only ghouls within 30 feet share the benefit; holderQualifier cannot name ghouls (ghoul is not a creature type), so creatures-in-area would over-include and the holder stays quoted.',
   },
   {
     recordKey: 'creature:giant-badger',
@@ -1183,7 +1374,10 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           skill: ['Stealth'],
         },
       ],
-      window: { kind: 'while', quote: 'while underwater' },
+      window: {
+        kind: 'while',
+        quote: 'while underwater',
+      },
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
@@ -1239,19 +1433,29 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'attack' }],
+      rolls: [
+        {
+          category: 'attack',
+        },
+      ],
       target: {
-        kind: 'quoted',
+        kind: 'ally-within-5ft-of-target',
         quote:
-          'a creature if at least one of the rat’s allies is within 5 feet of the creature and the ally isn’t incapacitated',
+          'a creature if at least one of the rat’s allies is within 5 feet of the creature',
       },
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'the ally isn’t incapacitated',
+        },
+      ],
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'high',
-    basis:
-      'No typed attack-target kind for a creature that has an adjacent, un-incapacitated ally of the holder; quoted fallback (needs a target kind such as ally-within-5ft-of-target).',
     notes:
-      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the rat’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}.',
+      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the rat’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
+    basis:
+      'The ally must not be incapacitated, and no gate kind types an ally condition, so that clause stays a quoted gate.',
   },
   {
     recordKey: 'creature:giant-shark',
@@ -1262,18 +1466,21 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'attack', attackForm: ['melee'] }],
+      rolls: [
+        {
+          category: 'attack',
+          attackForm: ['melee'],
+        },
+      ],
       target: {
-        kind: 'quoted',
+        kind: 'below-max-hit-points',
         quote: 'any creature that doesn’t have all its hit points',
       },
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
-    basis:
-      'No typed attack-target kind for a creature that is below its maximum hit points; quoted fallback (needs a target kind such as below-max-hit-points).',
+    ambiguity: 'low',
     notes:
-      'Replaces heuristic attackRollModifier {"mode":"advantage","attackType":"melee","constraint":"against any creature that doesn’t have all its hit points"}.',
+      'Replaces heuristic attackRollModifier {"mode":"advantage","attackType":"melee","constraint":"against any creature that doesn’t have all its hit points"}. eshyra-o5pb.4.3: target kind below-max-hit-points.',
   },
   {
     recordKey: 'creature:giant-vulture',
@@ -1305,19 +1512,29 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'attack' }],
+      rolls: [
+        {
+          category: 'attack',
+        },
+      ],
       target: {
-        kind: 'quoted',
+        kind: 'ally-within-5ft-of-target',
         quote:
-          'a creature if at least one of the vulture’s allies is within 5 feet of the creature and the ally isn’t incapacitated',
+          'a creature if at least one of the vulture’s allies is within 5 feet of the creature',
       },
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'the ally isn’t incapacitated',
+        },
+      ],
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'high',
-    basis:
-      'No typed attack-target kind for a creature that has an adjacent, un-incapacitated ally of the holder; quoted fallback (needs a target kind such as ally-within-5ft-of-target).',
     notes:
-      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the vulture’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}.',
+      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the vulture’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
+    basis:
+      'The ally must not be incapacitated, and no gate kind types an ally condition, so that clause stays a quoted gate.',
   },
   {
     recordKey: 'creature:giant-weasel',
@@ -1370,7 +1587,12 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'savingThrow', againstQuotes: ['being frightened'] }],
+      rolls: [
+        {
+          category: 'savingThrow',
+          againstQuotes: ['being frightened'],
+        },
+      ],
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
@@ -1389,14 +1611,14 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           category: 'abilityCheck',
           ability: ['dexterity'],
           skill: ['Stealth'],
+          purposeQuote: 'made to hide in rocky terrain',
         },
       ],
-      window: { kind: 'while', quote: 'made to hide in rocky terrain' },
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
-    basis:
-      'No scope field for a roll’s purpose or circumstance (the check applies only to this task); the nearest slot, a while-window quoting the circumstance, is used (needs a scope field such as a purpose quote).',
+    ambiguity: 'low',
+    notes:
+      'eshyra-o5pb.4.3: purpose typed as purposeQuote instead of a quoted while-window.',
   },
   {
     recordKey: 'creature:gnome-deep-svirfneblin',
@@ -1450,14 +1672,27 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'disadvantage',
       holder: 'target',
       rolls: [
-        { category: 'attack', ability: ['strength'] },
-        { category: 'abilityCheck', ability: ['strength'] },
-        { category: 'savingThrow', ability: ['strength'] },
+        {
+          category: 'attack',
+          ability: ['strength'],
+        },
+        {
+          category: 'abilityCheck',
+          ability: ['strength'],
+        },
+        {
+          category: 'savingThrow',
+          ability: ['strength'],
+        },
       ],
       window: {
         kind: 'duration',
         quote: 'for 1 minute',
-        duration: { kind: 'timed', amount: 1, unit: 'minute' },
+        duration: {
+          kind: 'timed',
+          amount: 1,
+          unit: 'minute',
+        },
       },
     },
     decidedBy: 'claude-sonnet-5-5',
@@ -1477,14 +1712,14 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           category: 'abilityCheck',
           ability: ['dexterity'],
           skill: ['Stealth'],
+          purposeQuote: 'made to hide in rocky terrain',
         },
       ],
-      window: { kind: 'while', quote: 'made to hide in rocky terrain' },
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
-    basis:
-      'No scope field for a roll’s purpose or circumstance (the check applies only to this task); the nearest slot, a while-window quoting the circumstance, is used (needs a scope field such as a purpose quote).',
+    ambiguity: 'low',
+    notes:
+      'eshyra-o5pb.4.3: purpose typed as purposeQuote instead of a quoted while-window.',
   },
   {
     recordKey: 'creature:griffon',
@@ -1542,14 +1777,14 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           category: 'abilityCheck',
           ability: ['dexterity'],
           skill: ['Stealth'],
+          purposeQuote: 'made to hide in rocky terrain',
         },
       ],
-      window: { kind: 'while', quote: 'made to hide in rocky terrain' },
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
-    basis:
-      'No scope field for a roll’s purpose or circumstance (the check applies only to this task); the nearest slot, a while-window quoting the circumstance, is used (needs a scope field such as a purpose quote).',
+    ambiguity: 'low',
+    notes:
+      'eshyra-o5pb.4.3: purpose typed as purposeQuote instead of a quoted while-window.',
   },
   {
     recordKey: 'creature:gynosphinx',
@@ -1559,19 +1794,21 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       'Wisdom (Insight) checks made to ascertain the sphinx’s intentions or sincerity have disadvantage.',
     value: {
       mode: 'disadvantage',
-      holder: 'quoted',
-      holderQuote:
-        'checks made to ascertain the sphinx’s intentions or sincerity',
+      holder: 'checkers-against-holder',
       rolls: [
-        { category: 'abilityCheck', ability: ['wisdom'], skill: ['Insight'] },
+        {
+          category: 'abilityCheck',
+          ability: ['wisdom'],
+          skill: ['Insight'],
+          purposeQuote:
+            'made to ascertain the sphinx’s intentions or sincerity',
+        },
       ],
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
-    basis:
-      'The print never names who rolls (whoever makes the Insight check against the sphinx); no holder value for the checker of a check against the self, so holder is quoted (needs a holder such as checkers-against-holder).',
+    ambiguity: 'low',
     notes:
-      'Replaces heuristic abilityCheckModifier {"mode":"disadvantage","ability":"wisdom","skill":"insight","subject":"checks-against-it","condition":"made to ascertain its intentions or sincerity"}.',
+      'Replaces heuristic abilityCheckModifier {"mode":"disadvantage","ability":"wisdom","skill":"insight","subject":"checks-against-it","condition":"made to ascertain its intentions or sincerity"}. eshyra-o5pb.4.3: holder checkers-against-holder; purpose typed.',
   },
   {
     recordKey: 'creature:hawk',
@@ -1624,19 +1861,29 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'attack' }],
+      rolls: [
+        {
+          category: 'attack',
+        },
+      ],
       target: {
-        kind: 'quoted',
+        kind: 'ally-within-5ft-of-target',
         quote:
-          'a creature if at least one of the hound’s allies is within 5 feet of the creature and the ally isn’t incapacitated',
+          'a creature if at least one of the hound’s allies is within 5 feet of the creature',
       },
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'the ally isn’t incapacitated',
+        },
+      ],
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'high',
-    basis:
-      'No typed attack-target kind for a creature that has an adjacent, un-incapacitated ally of the holder; quoted fallback (needs a target kind such as ally-within-5ft-of-target).',
     notes:
-      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the hound’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}.',
+      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the hound’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
+    basis:
+      'The ally must not be incapacitated, and no gate kind types an ally condition, so that clause stays a quoted gate.',
   },
   {
     recordKey: 'creature:hezrou',
@@ -1710,18 +1957,21 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'attack', attackForm: ['melee'] }],
+      rolls: [
+        {
+          category: 'attack',
+          attackForm: ['melee'],
+        },
+      ],
       target: {
-        kind: 'quoted',
+        kind: 'below-max-hit-points',
         quote: 'any creature that doesn’t have all its hit points',
       },
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
-    basis:
-      'No typed attack-target kind for a creature that is below its maximum hit points; quoted fallback (needs a target kind such as below-max-hit-points).',
+    ambiguity: 'low',
     notes:
-      'Replaces heuristic attackRollModifier {"mode":"advantage","attackType":"melee","constraint":"against any creature that doesn’t have all its hit points"}.',
+      'Replaces heuristic attackRollModifier {"mode":"advantage","attackType":"melee","constraint":"against any creature that doesn’t have all its hit points"}. eshyra-o5pb.4.3: target kind below-max-hit-points.',
   },
   {
     recordKey: 'creature:hydra',
@@ -1745,7 +1995,10 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           ],
         },
       ],
-      window: { kind: 'while', quote: 'While it has more than one head' },
+      window: {
+        kind: 'while',
+        quote: 'While it has more than one head',
+      },
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
@@ -1761,19 +2014,29 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'attack' }],
+      rolls: [
+        {
+          category: 'attack',
+        },
+      ],
       target: {
-        kind: 'quoted',
+        kind: 'ally-within-5ft-of-target',
         quote:
-          'a creature if at least one of the hyena’s allies is within 5 feet of the creature and the ally isn’t incapacitated',
+          'a creature if at least one of the hyena’s allies is within 5 feet of the creature',
       },
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'the ally isn’t incapacitated',
+        },
+      ],
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'high',
-    basis:
-      'No typed attack-target kind for a creature that has an adjacent, un-incapacitated ally of the holder; quoted fallback (needs a target kind such as ally-within-5ft-of-target).',
     notes:
-      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the hyena’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}.',
+      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the hyena’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
+    basis:
+      'The ally must not be incapacitated, and no gate kind types an ally condition, so that clause stays a quoted gate.',
   },
   {
     recordKey: 'creature:ice-devil',
@@ -1868,19 +2131,29 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'attack' }],
+      rolls: [
+        {
+          category: 'attack',
+        },
+      ],
       target: {
-        kind: 'quoted',
+        kind: 'ally-within-5ft-of-target',
         quote:
-          'a creature if at least one of the jackal’s allies is within 5 feet of the creature and the ally isn’t incapacitated',
+          'a creature if at least one of the jackal’s allies is within 5 feet of the creature',
       },
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'the ally isn’t incapacitated',
+        },
+      ],
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'high',
-    basis:
-      'No typed attack-target kind for a creature that has an adjacent, un-incapacitated ally of the holder; quoted fallback (needs a target kind such as ally-within-5ft-of-target).',
     notes:
-      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the jackal’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}.',
+      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the jackal’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
+    basis:
+      'The ally must not be incapacitated, and no gate kind types an ally condition, so that clause stays a quoted gate.',
   },
   {
     recordKey: 'creature:killer-whale',
@@ -1912,7 +2185,12 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'savingThrow', againstQuotes: ['being frightened'] }],
+      rolls: [
+        {
+          category: 'savingThrow',
+          againstQuotes: ['being frightened'],
+        },
+      ],
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
@@ -1927,7 +2205,9 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'disadvantage',
       holder: 'self',
       rolls: [
-        { category: 'attack' },
+        {
+          category: 'attack',
+        },
         {
           category: 'abilityCheck',
           ability: ['wisdom'],
@@ -1935,7 +2215,10 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           reliesOn: ['sight'],
         },
       ],
-      window: { kind: 'while', quote: 'While in sunlight' },
+      window: {
+        kind: 'while',
+        quote: 'While in sunlight',
+      },
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
@@ -1951,19 +2234,29 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'attack' }],
+      rolls: [
+        {
+          category: 'attack',
+        },
+      ],
       target: {
-        kind: 'quoted',
+        kind: 'ally-within-5ft-of-target',
         quote:
-          'a creature if at least one of the kobold’s allies is within 5 feet of the creature and the ally isn’t incapacitated',
+          'a creature if at least one of the kobold’s allies is within 5 feet of the creature',
       },
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'the ally isn’t incapacitated',
+        },
+      ],
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'high',
-    basis:
-      'No typed attack-target kind for a creature that has an adjacent, un-incapacitated ally of the holder; quoted fallback (needs a target kind such as ally-within-5ft-of-target).',
     notes:
-      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the kobold’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}.',
+      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the kobold’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
+    basis:
+      'The ally must not be incapacitated, and no gate kind types an ally condition, so that clause stays a quoted gate.',
   },
   {
     recordKey: 'creature:lamia',
@@ -1975,10 +2268,18 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'disadvantage',
       holder: 'target',
       rolls: [
-        { category: 'abilityCheck' },
-        { category: 'savingThrow', ability: ['wisdom'] },
+        {
+          category: 'abilityCheck',
+        },
+        {
+          category: 'savingThrow',
+          ability: ['wisdom'],
+        },
       ],
-      window: { kind: 'until', quote: 'Until the curse ends' },
+      window: {
+        kind: 'until',
+        quote: 'Until the curse ends',
+      },
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
@@ -2036,19 +2337,29 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'attack' }],
+      rolls: [
+        {
+          category: 'attack',
+        },
+      ],
       target: {
-        kind: 'quoted',
+        kind: 'ally-within-5ft-of-target',
         quote:
-          'a creature if at least one of the lion’s allies is within 5 feet of the creature and the ally isn’t incapacitated',
+          'a creature if at least one of the lion’s allies is within 5 feet of the creature',
       },
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'the ally isn’t incapacitated',
+        },
+      ],
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'high',
-    basis:
-      'No typed attack-target kind for a creature that has an adjacent, un-incapacitated ally of the holder; quoted fallback (needs a target kind such as ally-within-5ft-of-target).',
     notes:
-      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the lion’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}.',
+      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the lion’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
+    basis:
+      'The ally must not be incapacitated, and no gate kind types an ally condition, so that clause stays a quoted gate.',
   },
   {
     recordKey: 'creature:marilith',
@@ -2096,17 +2407,22 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     recordKey: 'creature:mimic',
     path: '/traits/1/mechanics',
     ordinal: 0,
-    sourceText: 'Ability checks made to escape this grapple have disadvantage.',
+    sourceText:
+      'A Huge or smaller creature adhered to the mimic is also grappled by it (escape DC 13). Ability checks made to escape this grapple have disadvantage.',
     value: {
       mode: 'disadvantage',
       holder: 'target',
-      rolls: [{ category: 'abilityCheck' }],
-      window: { kind: 'while', quote: 'made to escape this grapple' },
+      rolls: [
+        {
+          category: 'abilityCheck',
+          purposeQuote: 'made to escape this grapple',
+        },
+      ],
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
-    basis:
-      'The print never names who rolls; the creature grappled by the Adhesive (preceding sentence) is read as the target holder. The escape purpose has no typed scope field, so it is a quoted while-window (needs a scope field such as a purpose quote).',
+    ambiguity: 'low',
+    notes:
+      'eshyra-o5pb.4.3: sourceText widened to the preceding sentence, which names the grappled creature as holder (target); purpose typed.',
   },
   {
     recordKey: 'creature:mimic',
@@ -2117,7 +2433,11 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'attack' }],
+      rolls: [
+        {
+          category: 'attack',
+        },
+      ],
       target: {
         kind: 'grappled-by-self',
         quote: 'any creature grappled by it',
@@ -2227,7 +2547,10 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           skill: ['Stealth'],
         },
       ],
-      window: { kind: 'while', quote: 'while underwater' },
+      window: {
+        kind: 'while',
+        quote: 'while underwater',
+      },
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
@@ -2409,17 +2732,28 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'disadvantage',
       holder: 'target',
-      rolls: [{ category: 'savingThrow' }],
-      window: {
-        kind: 'while',
-        quote:
-          'at the end of each of its turns, with disadvantage if the quasit is within line of sight',
-      },
+      rolls: [
+        {
+          category: 'savingThrow',
+          occurrence: {
+            kind: 'repeat-save',
+            quote: 'repeat the saving throw at the end of each of its turns',
+          },
+        },
+      ],
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'if the quasit is within line of sight',
+        },
+      ],
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'high',
     basis:
-      'Only the repeat saving throw at the end of each of the target’s turns has disadvantage, not the initial save; no typed repeat-save scope, so the repeat moment and the line-of-sight gate are carried together as one quoted while-window (needs a scope for repeat saves and a line-of-sight window).',
+      'Disadvantage applies to repeat saves only (typed as occurrence); "within line of sight" is not the same as perceiving, so no gate kind fits and it stays a quoted gate.',
+    notes:
+      'eshyra-o5pb.4.3: repeat-save occurrence typed; line-of-sight gate kept quoted.',
   },
   {
     recordKey: 'creature:quasit',
@@ -2451,18 +2785,21 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'attack', attackForm: ['melee'] }],
+      rolls: [
+        {
+          category: 'attack',
+          attackForm: ['melee'],
+        },
+      ],
       target: {
-        kind: 'quoted',
+        kind: 'below-max-hit-points',
         quote: 'any creature that doesn’t have all its hit points',
       },
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
-    basis:
-      'No typed attack-target kind for a creature that is below its maximum hit points; quoted fallback (needs a target kind such as below-max-hit-points).',
+    ambiguity: 'low',
     notes:
-      'Replaces heuristic attackRollModifier {"mode":"advantage","attackType":"melee","constraint":"against any creature that doesn’t have all its hit points"}.',
+      'Replaces heuristic attackRollModifier {"mode":"advantage","attackType":"melee","constraint":"against any creature that doesn’t have all its hit points"}. eshyra-o5pb.4.3: target kind below-max-hit-points.',
   },
   {
     recordKey: 'creature:rakshasa',
@@ -2482,10 +2819,10 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'high',
-    basis:
-      '"all other spells and magical effects" is only meaningful against the preceding limited immunity to spells of 6th level or lower; no typed anchor for "other", so the printed phrase is kept as a verbatim quote.',
     notes:
       'Replaces heuristic savingThrowModifier {"mode":"advantage","against":"all other spells and magical effects"}.',
+    basis:
+      '"all other spells" is relative to the preceding sentence on spells of 6th level or lower; no typed field anchors "other", so the printed phrase is kept as a verbatim quote.',
   },
   {
     recordKey: 'creature:rat',
@@ -2517,19 +2854,29 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'attack' }],
+      rolls: [
+        {
+          category: 'attack',
+        },
+      ],
       target: {
-        kind: 'quoted',
+        kind: 'ally-within-5ft-of-target',
         quote:
-          'a creature if at least one of the shark’s allies is within 5 feet of the creature and the ally isn’t incapacitated',
+          'a creature if at least one of the shark’s allies is within 5 feet of the creature',
       },
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'the ally isn’t incapacitated',
+        },
+      ],
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'high',
-    basis:
-      'No typed attack-target kind for a creature that has an adjacent, un-incapacitated ally of the holder; quoted fallback (needs a target kind such as ally-within-5ft-of-target).',
     notes:
-      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the shark’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}.',
+      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the shark’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
+    basis:
+      'The ally must not be incapacitated, and no gate kind types an ally condition, so that clause stays a quoted gate.',
   },
   {
     recordKey: 'creature:roc',
@@ -2562,10 +2909,19 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'disadvantage',
       holder: 'target',
       rolls: [
-        { category: 'abilityCheck', ability: ['strength'] },
-        { category: 'savingThrow', ability: ['strength'] },
+        {
+          category: 'abilityCheck',
+          ability: ['strength'],
+        },
+        {
+          category: 'savingThrow',
+          ability: ['strength'],
+        },
       ],
-      window: { kind: 'until', quote: 'Until the grapple ends' },
+      window: {
+        kind: 'until',
+        quote: 'Until the grapple ends',
+      },
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
@@ -2600,18 +2956,21 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'attack', attackForm: ['melee'] }],
+      rolls: [
+        {
+          category: 'attack',
+          attackForm: ['melee'],
+        },
+      ],
       target: {
-        kind: 'quoted',
+        kind: 'below-max-hit-points',
         quote: 'any creature that doesn’t have all its hit points',
       },
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
-    basis:
-      'No typed attack-target kind for a creature that is below its maximum hit points; quoted fallback (needs a target kind such as below-max-hit-points).',
+    ambiguity: 'low',
     notes:
-      'Replaces heuristic attackRollModifier {"mode":"advantage","attackType":"melee","constraint":"against any creature that doesn’t have all its hit points"}.',
+      'Replaces heuristic attackRollModifier {"mode":"advantage","attackType":"melee","constraint":"against any creature that doesn’t have all its hit points"}. eshyra-o5pb.4.3: target kind below-max-hit-points.',
   },
   {
     recordKey: 'creature:satyr',
@@ -2663,18 +3022,25 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       'Until the start of its next turn, a creature that averts its eyes has disadvantage on attack rolls against the hag.',
     value: {
       mode: 'disadvantage',
-      holder: 'quoted',
-      holderQuote: 'a creature that averts its eyes',
-      rolls: [{ category: 'attack' }],
-      target: { kind: 'quoted', quote: 'the hag' },
-      window: { kind: 'until', quote: 'Until the start of its next turn' },
+      holder: 'attackers-against-holder',
+      rolls: [
+        {
+          category: 'attack',
+        },
+      ],
+      window: {
+        kind: 'until',
+        quote: 'Until the start of its next turn',
+      },
+      activation: {
+        kind: 'elective',
+        quote: 'averts its eyes',
+      },
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
-    basis:
-      'The holder is only a creature that averts its eyes (a subset of the hag’s attackers); no holder value for that subset, so holder is quoted (needs a holder such as attackers-who-averted-eyes).',
+    ambiguity: 'low',
     notes:
-      'Replaces heuristic attackRollModifier {"mode":"disadvantage","constraint":"against the hag"}.',
+      'Replaces heuristic attackRollModifier {"mode":"disadvantage","constraint":"against the hag"}. eshyra-o5pb.4.3: holder attackers-against-holder; elective activation (the creature chooses to avert its eyes).',
   },
   {
     recordKey: 'creature:sea-hag',
@@ -2685,17 +3051,28 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'disadvantage',
       holder: 'target',
-      rolls: [{ category: 'savingThrow' }],
-      window: {
-        kind: 'while',
-        quote:
-          'at the end of each of its turns, with disadvantage if the hag is within line of sight',
-      },
+      rolls: [
+        {
+          category: 'savingThrow',
+          occurrence: {
+            kind: 'repeat-save',
+            quote: 'repeat the saving throw at the end of each of its turns',
+          },
+        },
+      ],
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'if the hag is within line of sight',
+        },
+      ],
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'high',
     basis:
-      'Only the repeat saving throw at the end of each of the target’s turns has disadvantage, not the initial save; no typed repeat-save scope, so the repeat moment and the line-of-sight gate are carried together as one quoted while-window (needs a scope for repeat saves and a line-of-sight window).',
+      'Disadvantage applies to repeat saves only (typed as occurrence); "within line of sight" is not the same as perceiving, so no gate kind fits and it stays a quoted gate.',
+    notes:
+      'eshyra-o5pb.4.3: repeat-save occurrence typed; line-of-sight gate kept quoted.',
   },
   {
     recordKey: 'creature:shadow',
@@ -2707,11 +3084,20 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'disadvantage',
       holder: 'self',
       rolls: [
-        { category: 'attack' },
-        { category: 'abilityCheck' },
-        { category: 'savingThrow' },
+        {
+          category: 'attack',
+        },
+        {
+          category: 'abilityCheck',
+        },
+        {
+          category: 'savingThrow',
+        },
       ],
-      window: { kind: 'while', quote: 'While in sunlight' },
+      window: {
+        kind: 'while',
+        quote: 'While in sunlight',
+      },
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
@@ -2749,7 +3135,9 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'disadvantage',
       holder: 'self',
       rolls: [
-        { category: 'attack' },
+        {
+          category: 'attack',
+        },
         {
           category: 'abilityCheck',
           ability: ['wisdom'],
@@ -2757,7 +3145,10 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           reliesOn: ['sight'],
         },
       ],
-      window: { kind: 'while', quote: 'While in sunlight' },
+      window: {
+        kind: 'while',
+        quote: 'While in sunlight',
+      },
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
@@ -2778,14 +3169,14 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           category: 'abilityCheck',
           ability: ['dexterity'],
           skill: ['Stealth'],
+          purposeQuote: 'made to hide in rocky terrain',
         },
       ],
-      window: { kind: 'while', quote: 'made to hide in rocky terrain' },
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
-    basis:
-      'No scope field for a roll’s purpose or circumstance (the check applies only to this task); the nearest slot, a while-window quoting the circumstance, is used (needs a scope field such as a purpose quote).',
+    ambiguity: 'low',
+    notes:
+      'eshyra-o5pb.4.3: purpose typed as purposeQuote instead of a quoted while-window.',
   },
   {
     recordKey: 'creature:stone-golem',
@@ -2838,18 +3229,21 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'attack', attackForm: ['melee'] }],
+      rolls: [
+        {
+          category: 'attack',
+          attackForm: ['melee'],
+        },
+      ],
       target: {
-        kind: 'quoted',
+        kind: 'below-max-hit-points',
         quote: 'any creature that doesn’t have all its hit points',
       },
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
-    basis:
-      'No typed attack-target kind for a creature that is below its maximum hit points; quoted fallback (needs a target kind such as below-max-hit-points).',
+    ambiguity: 'low',
     notes:
-      'Replaces heuristic attackRollModifier {"mode":"advantage","attackType":"melee","constraint":"against any creature that doesn’t have all its hit points"}.',
+      'Replaces heuristic attackRollModifier {"mode":"advantage","attackType":"melee","constraint":"against any creature that doesn’t have all its hit points"}. eshyra-o5pb.4.3: target kind below-max-hit-points.',
   },
   {
     recordKey: 'creature:swarm-of-rats',
@@ -2881,17 +3275,28 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'disadvantage',
       holder: 'target',
-      rolls: [{ category: 'savingThrow' }],
-      window: {
-        kind: 'while',
-        quote:
-          'at the end of each of its turns, with disadvantage if the tarrasque is within line of sight',
-      },
+      rolls: [
+        {
+          category: 'savingThrow',
+          occurrence: {
+            kind: 'repeat-save',
+            quote: 'repeat the saving throw at the end of each of its turns',
+          },
+        },
+      ],
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'if the tarrasque is within line of sight',
+        },
+      ],
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'high',
     basis:
-      'Only the repeat saving throw at the end of each of the target’s turns has disadvantage, not the initial save; no typed repeat-save scope, so the repeat moment and the line-of-sight gate are carried together as one quoted while-window (needs a scope for repeat saves and a line-of-sight window).',
+      'Disadvantage applies to repeat saves only (typed as occurrence); "within line of sight" is not the same as perceiving, so no gate kind fits and it stays a quoted gate.',
+    notes:
+      'eshyra-o5pb.4.3: repeat-save occurrence typed; line-of-sight gate kept quoted.',
   },
   {
     recordKey: 'creature:tarrasque',
@@ -2923,19 +3328,29 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'attack' }],
+      rolls: [
+        {
+          category: 'attack',
+        },
+      ],
       target: {
-        kind: 'quoted',
+        kind: 'ally-within-5ft-of-target',
         quote:
-          'a creature if at least one of the thug’s allies is within 5 feet of the creature and the ally isn’t incapacitated',
+          'a creature if at least one of the thug’s allies is within 5 feet of the creature',
       },
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'the ally isn’t incapacitated',
+        },
+      ],
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'high',
-    basis:
-      'No typed attack-target kind for a creature that has an adjacent, un-incapacitated ally of the holder; quoted fallback (needs a target kind such as ally-within-5ft-of-target).',
     notes:
-      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the thug’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}.',
+      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the thug’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
+    basis:
+      'The ally must not be incapacitated, and no gate kind types an ally condition, so that clause stays a quoted gate.',
   },
   {
     recordKey: 'creature:tiger',
@@ -2967,19 +3382,29 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'attack' }],
+      rolls: [
+        {
+          category: 'attack',
+        },
+      ],
       target: {
-        kind: 'quoted',
+        kind: 'ally-within-5ft-of-target',
         quote:
-          'a creature if at least one of the warrior’s allies is within 5 feet of the creature and the ally isn’t incapacitated',
+          'a creature if at least one of the warrior’s allies is within 5 feet of the creature',
       },
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'the ally isn’t incapacitated',
+        },
+      ],
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'high',
-    basis:
-      'No typed attack-target kind for a creature that has an adjacent, un-incapacitated ally of the holder; quoted fallback (needs a target kind such as ally-within-5ft-of-target).',
     notes:
-      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the warrior’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}.',
+      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the warrior’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
+    basis:
+      'The ally must not be incapacitated, and no gate kind types an ally condition, so that clause stays a quoted gate.',
   },
   {
     recordKey: 'creature:troll',
@@ -3038,7 +3463,10 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           ability: ['strength', 'dexterity', 'constitution'],
         },
       ],
-      window: { kind: 'while', quote: 'While in mist form' },
+      window: {
+        kind: 'while',
+        quote: 'While in mist form',
+      },
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
@@ -3054,8 +3482,18 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'disadvantage',
       holder: 'self',
-      rolls: [{ category: 'attack' }, { category: 'abilityCheck' }],
-      window: { kind: 'while', quote: 'While in sunlight' },
+      rolls: [
+        {
+          category: 'attack',
+        },
+        {
+          category: 'abilityCheck',
+        },
+      ],
+      window: {
+        kind: 'while',
+        quote: 'While in sunlight',
+      },
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
@@ -3071,8 +3509,18 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'disadvantage',
       holder: 'self',
-      rolls: [{ category: 'attack' }, { category: 'abilityCheck' }],
-      window: { kind: 'while', quote: 'While in sunlight' },
+      rolls: [
+        {
+          category: 'attack',
+        },
+        {
+          category: 'abilityCheck',
+        },
+      ],
+      window: {
+        kind: 'while',
+        quote: 'While in sunlight',
+      },
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
@@ -3130,19 +3578,29 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'attack' }],
+      rolls: [
+        {
+          category: 'attack',
+        },
+      ],
       target: {
-        kind: 'quoted',
+        kind: 'ally-within-5ft-of-target',
         quote:
-          'a creature if at least one of the vulture’s allies is within 5 feet of the creature and the ally isn’t incapacitated',
+          'a creature if at least one of the vulture’s allies is within 5 feet of the creature',
       },
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'the ally isn’t incapacitated',
+        },
+      ],
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'high',
-    basis:
-      'No typed attack-target kind for a creature that has an adjacent, un-incapacitated ally of the holder; quoted fallback (needs a target kind such as ally-within-5ft-of-target).',
     notes:
-      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the vulture’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}.',
+      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the vulture’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
+    basis:
+      'The ally must not be incapacitated, and no gate kind types an ally condition, so that clause stays a quoted gate.',
   },
   {
     recordKey: 'creature:weasel',
@@ -3259,7 +3717,9 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'disadvantage',
       holder: 'self',
       rolls: [
-        { category: 'attack' },
+        {
+          category: 'attack',
+        },
         {
           category: 'abilityCheck',
           ability: ['wisdom'],
@@ -3267,7 +3727,10 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           reliesOn: ['sight'],
         },
       ],
-      window: { kind: 'while', quote: 'While in sunlight' },
+      window: {
+        kind: 'while',
+        quote: 'While in sunlight',
+      },
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
@@ -3304,19 +3767,29 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'attack' }],
+      rolls: [
+        {
+          category: 'attack',
+        },
+      ],
       target: {
-        kind: 'quoted',
+        kind: 'ally-within-5ft-of-target',
         quote:
-          'a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated',
+          'a creature if at least one of the wolf’s allies is within 5 feet of the creature',
       },
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'the ally isn’t incapacitated',
+        },
+      ],
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'high',
-    basis:
-      'No typed attack-target kind for a creature that has an adjacent, un-incapacitated ally of the holder; quoted fallback (needs a target kind such as ally-within-5ft-of-target).',
     notes:
-      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}.',
+      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
+    basis:
+      'The ally must not be incapacitated, and no gate kind types an ally condition, so that clause stays a quoted gate.',
   },
   {
     recordKey: 'creature:winter-wolf',
@@ -3332,14 +3805,14 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           category: 'abilityCheck',
           ability: ['dexterity'],
           skill: ['Stealth'],
+          purposeQuote: 'made to hide in snowy terrain',
         },
       ],
-      window: { kind: 'while', quote: 'made to hide in snowy terrain' },
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
-    basis:
-      'No scope field for a roll’s purpose or circumstance (the check applies only to this task); the nearest slot, a while-window quoting the circumstance, is used (needs a scope field such as a purpose quote).',
+    ambiguity: 'low',
+    notes:
+      'eshyra-o5pb.4.3: purpose typed as purposeQuote instead of a quoted while-window.',
   },
   {
     recordKey: 'creature:wolf',
@@ -3371,19 +3844,29 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     value: {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'attack' }],
+      rolls: [
+        {
+          category: 'attack',
+        },
+      ],
       target: {
-        kind: 'quoted',
+        kind: 'ally-within-5ft-of-target',
         quote:
-          'a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated',
+          'a creature if at least one of the wolf’s allies is within 5 feet of the creature',
       },
+      gates: [
+        {
+          kind: 'quoted',
+          quote: 'the ally isn’t incapacitated',
+        },
+      ],
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'high',
-    basis:
-      'No typed attack-target kind for a creature that has an adjacent, un-incapacitated ally of the holder; quoted fallback (needs a target kind such as ally-within-5ft-of-target).',
     notes:
-      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}.',
+      'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
+    basis:
+      'The ally must not be incapacitated, and no gate kind types an ally condition, so that clause stays a quoted gate.',
   },
   {
     recordKey: 'creature:worg',
@@ -3416,7 +3899,9 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'disadvantage',
       holder: 'self',
       rolls: [
-        { category: 'attack' },
+        {
+          category: 'attack',
+        },
         {
           category: 'abilityCheck',
           ability: ['wisdom'],
@@ -3424,7 +3909,10 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           reliesOn: ['sight'],
         },
       ],
-      window: { kind: 'while', quote: 'While in sunlight' },
+      window: {
+        kind: 'while',
+        quote: 'While in sunlight',
+      },
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
@@ -3445,14 +3933,14 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           category: 'abilityCheck',
           ability: ['dexterity'],
           skill: ['Stealth'],
+          purposeQuote: 'made to hide in rocky terrain',
         },
       ],
-      window: { kind: 'while', quote: 'made to hide in rocky terrain' },
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
-    basis:
-      'No scope field for a roll’s purpose or circumstance (the check applies only to this task); the nearest slot, a while-window quoting the circumstance, is used (needs a scope field such as a purpose quote).',
+    ambiguity: 'low',
+    notes:
+      'eshyra-o5pb.4.3: purpose typed as purposeQuote instead of a quoted while-window.',
   },
   {
     recordKey: 'creature:young-gold-dragon',
@@ -3464,14 +3952,27 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       mode: 'disadvantage',
       holder: 'target',
       rolls: [
-        { category: 'attack', ability: ['strength'] },
-        { category: 'abilityCheck', ability: ['strength'] },
-        { category: 'savingThrow', ability: ['strength'] },
+        {
+          category: 'attack',
+          ability: ['strength'],
+        },
+        {
+          category: 'abilityCheck',
+          ability: ['strength'],
+        },
+        {
+          category: 'savingThrow',
+          ability: ['strength'],
+        },
       ],
       window: {
         kind: 'duration',
         quote: 'for 1 minute',
-        duration: { kind: 'timed', amount: 1, unit: 'minute' },
+        duration: {
+          kind: 'timed',
+          amount: 1,
+          unit: 'minute',
+        },
       },
     },
     decidedBy: 'claude-sonnet-5-5',

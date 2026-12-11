@@ -18678,8 +18678,7 @@
               {
                 "kind": "rollModifier",
                 "mode": "disadvantage",
-                "holder": "quoted",
-                "holderQuote": "checks made to ascertain the sphinx’s intentions or sincerity",
+                "holder": "checkers-against-holder",
                 "rolls": [
                   {
                     "category": "abilityCheck",
@@ -18688,7 +18687,8 @@
                     ],
                     "skill": [
                       "Insight"
-                    ]
+                    ],
+                    "purposeQuote": "made to ascertain the sphinx’s intentions or sincerity"
                   }
                 ]
               }
@@ -19788,7 +19788,7 @@
                   }
                 ],
                 "target": {
-                  "kind": "quoted",
+                  "kind": "has-not-taken-a-turn",
                   "quote": "any creature that hasn’t taken a turn"
                 },
                 "window": {
@@ -20483,9 +20483,15 @@
                   }
                 ],
                 "target": {
-                  "kind": "quoted",
-                  "quote": "a creature if at least one of the baboon’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
-                }
+                  "kind": "ally-within-5ft-of-target",
+                  "quote": "a creature if at least one of the baboon’s allies is within 5 feet of the creature"
+                },
+                "gates": [
+                  {
+                    "kind": "quoted",
+                    "quote": "the ally isn’t incapacitated"
+                  }
+                ]
               }
             ]
           }
@@ -22924,9 +22930,15 @@
                   }
                 ],
                 "target": {
-                  "kind": "quoted",
-                  "quote": "a creature if at least one of the hawk’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
-                }
+                  "kind": "ally-within-5ft-of-target",
+                  "quote": "a creature if at least one of the hawk’s allies is within 5 feet of the creature"
+                },
+                "gates": [
+                  {
+                    "kind": "quoted",
+                    "quote": "the ally isn’t incapacitated"
+                  }
+                ]
               }
             ]
           }
@@ -25595,7 +25607,7 @@
                   }
                 ],
                 "target": {
-                  "kind": "quoted",
+                  "kind": "attached-to-self",
                   "quote": "the target"
                 },
                 "window": {
@@ -27295,7 +27307,7 @@
                   }
                 ],
                 "target": {
-                  "kind": "quoted",
+                  "kind": "attached-to-self",
                   "quote": "the target"
                 },
                 "window": {
@@ -27943,9 +27955,15 @@
                   }
                 ],
                 "target": {
-                  "kind": "quoted",
-                  "quote": "a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
-                }
+                  "kind": "ally-within-5ft-of-target",
+                  "quote": "a creature if at least one of the wolf’s allies is within 5 feet of the creature"
+                },
+                "gates": [
+                  {
+                    "kind": "quoted",
+                    "quote": "the ally isn’t incapacitated"
+                  }
+                ]
               }
             ]
           }
@@ -28429,23 +28447,46 @@
                   {
                     "category": "abilityCheck",
                     "ability": [
-                      "wisdom",
-                      "charisma"
+                      "wisdom"
                     ],
                     "skill": [
-                      "Insight",
-                      "Deception",
-                      "Intimidation",
-                      "Persuasion"
-                    ],
-                    "againstQuotes": [
-                      "the target"
+                      "Insight"
                     ]
                   }
                 ],
                 "window": {
                   "kind": "while",
                   "quote": "While reading the target’s mind"
+                },
+                "target": {
+                  "kind": "record-target",
+                  "quote": "the target"
+                }
+              },
+              {
+                "kind": "rollModifier",
+                "mode": "advantage",
+                "holder": "self",
+                "rolls": [
+                  {
+                    "category": "abilityCheck",
+                    "ability": [
+                      "charisma"
+                    ],
+                    "skill": [
+                      "Deception",
+                      "Intimidation",
+                      "Persuasion"
+                    ]
+                  }
+                ],
+                "window": {
+                  "kind": "while",
+                  "quote": "While reading the target’s mind"
+                },
+                "target": {
+                  "kind": "record-target",
+                  "quote": "the target"
                 }
               }
             ]
@@ -33040,8 +33081,7 @@
               {
                 "kind": "rollModifier",
                 "mode": "disadvantage",
-                "holder": "quoted",
-                "holderQuote": "a creature that does so",
+                "holder": "target",
                 "rolls": [
                   {
                     "category": "savingThrow",
@@ -36159,9 +36199,15 @@
                   }
                 ],
                 "target": {
-                  "kind": "quoted",
-                  "quote": "a creature if at least one of the rat’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
-                }
+                  "kind": "ally-within-5ft-of-target",
+                  "quote": "a creature if at least one of the rat’s allies is within 5 feet of the creature"
+                },
+                "gates": [
+                  {
+                    "kind": "quoted",
+                    "quote": "the ally isn’t incapacitated"
+                  }
+                ]
               }
             ]
           }
@@ -36608,7 +36654,7 @@
                   }
                 ],
                 "target": {
-                  "kind": "quoted",
+                  "kind": "below-max-hit-points",
                   "quote": "any creature that doesn’t have all its hit points"
                 }
               }
@@ -37114,9 +37160,15 @@
                   }
                 ],
                 "target": {
-                  "kind": "quoted",
-                  "quote": "a creature if at least one of the vulture’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
-                }
+                  "kind": "ally-within-5ft-of-target",
+                  "quote": "a creature if at least one of the vulture’s allies is within 5 feet of the creature"
+                },
+                "gates": [
+                  {
+                    "kind": "quoted",
+                    "quote": "the ally isn’t incapacitated"
+                  }
+                ]
               }
             ]
           }
@@ -38440,13 +38492,10 @@
                     ],
                     "skill": [
                       "Stealth"
-                    ]
+                    ],
+                    "purposeQuote": "made to hide in rocky terrain"
                   }
-                ],
-                "window": {
-                  "kind": "while",
-                  "quote": "made to hide in rocky terrain"
-                }
+                ]
               }
             ]
           }
@@ -39791,13 +39840,10 @@
                     ],
                     "skill": [
                       "Stealth"
-                    ]
+                    ],
+                    "purposeQuote": "made to hide in rocky terrain"
                   }
-                ],
-                "window": {
-                  "kind": "while",
-                  "quote": "made to hide in rocky terrain"
-                }
+                ]
               }
             ]
           }
@@ -40156,13 +40202,10 @@
                     ],
                     "skill": [
                       "Stealth"
-                    ]
+                    ],
+                    "purposeQuote": "made to hide in rocky terrain"
                   }
-                ],
-                "window": {
-                  "kind": "while",
-                  "quote": "made to hide in rocky terrain"
-                }
+                ]
               }
             ]
           }
@@ -40654,8 +40697,7 @@
               {
                 "kind": "rollModifier",
                 "mode": "disadvantage",
-                "holder": "quoted",
-                "holderQuote": "checks made to ascertain the sphinx’s intentions or sincerity",
+                "holder": "checkers-against-holder",
                 "rolls": [
                   {
                     "category": "abilityCheck",
@@ -40664,7 +40706,8 @@
                     ],
                     "skill": [
                       "Insight"
-                    ]
+                    ],
+                    "purposeQuote": "made to ascertain the sphinx’s intentions or sincerity"
                   }
                 ]
               }
@@ -41446,9 +41489,15 @@
                   }
                 ],
                 "target": {
-                  "kind": "quoted",
-                  "quote": "a creature if at least one of the hound’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
-                }
+                  "kind": "ally-within-5ft-of-target",
+                  "quote": "a creature if at least one of the hound’s allies is within 5 feet of the creature"
+                },
+                "gates": [
+                  {
+                    "kind": "quoted",
+                    "quote": "the ally isn’t incapacitated"
+                  }
+                ]
               }
             ]
           }
@@ -42580,7 +42629,7 @@
                   }
                 ],
                 "target": {
-                  "kind": "quoted",
+                  "kind": "below-max-hit-points",
                   "quote": "any creature that doesn’t have all its hit points"
                 }
               }
@@ -42920,9 +42969,15 @@
                   }
                 ],
                 "target": {
-                  "kind": "quoted",
-                  "quote": "a creature if at least one of the hyena’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
-                }
+                  "kind": "ally-within-5ft-of-target",
+                  "quote": "a creature if at least one of the hyena’s allies is within 5 feet of the creature"
+                },
+                "gates": [
+                  {
+                    "kind": "quoted",
+                    "quote": "the ally isn’t incapacitated"
+                  }
+                ]
               }
             ]
           }
@@ -44105,9 +44160,15 @@
                   }
                 ],
                 "target": {
-                  "kind": "quoted",
-                  "quote": "a creature if at least one of the jackal’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
-                }
+                  "kind": "ally-within-5ft-of-target",
+                  "quote": "a creature if at least one of the jackal’s allies is within 5 feet of the creature"
+                },
+                "gates": [
+                  {
+                    "kind": "quoted",
+                    "quote": "the ally isn’t incapacitated"
+                  }
+                ]
               }
             ]
           }
@@ -44589,9 +44650,15 @@
                   }
                 ],
                 "target": {
-                  "kind": "quoted",
-                  "quote": "a creature if at least one of the kobold’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
-                }
+                  "kind": "ally-within-5ft-of-target",
+                  "quote": "a creature if at least one of the kobold’s allies is within 5 feet of the creature"
+                },
+                "gates": [
+                  {
+                    "kind": "quoted",
+                    "quote": "the ally isn’t incapacitated"
+                  }
+                ]
               }
             ]
           }
@@ -45822,9 +45889,15 @@
                   }
                 ],
                 "target": {
-                  "kind": "quoted",
-                  "quote": "a creature if at least one of the lion’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
-                }
+                  "kind": "ally-within-5ft-of-target",
+                  "quote": "a creature if at least one of the lion’s allies is within 5 feet of the creature"
+                },
+                "gates": [
+                  {
+                    "kind": "quoted",
+                    "quote": "the ally isn’t incapacitated"
+                  }
+                ]
               }
             ]
           }
@@ -48079,13 +48152,10 @@
                 "holder": "target",
                 "rolls": [
                   {
-                    "category": "abilityCheck"
+                    "category": "abilityCheck",
+                    "purposeQuote": "made to escape this grapple"
                   }
-                ],
-                "window": {
-                  "kind": "while",
-                  "quote": "made to escape this grapple"
-                }
+                ]
               }
             ]
           }
@@ -53580,13 +53650,19 @@
                 "holder": "target",
                 "rolls": [
                   {
-                    "category": "savingThrow"
+                    "category": "savingThrow",
+                    "occurrence": {
+                      "kind": "repeat-save",
+                      "quote": "repeat the saving throw at the end of each of its turns"
+                    }
                   }
                 ],
-                "window": {
-                  "kind": "while",
-                  "quote": "at the end of each of its turns, with disadvantage if the quasit is within line of sight"
-                }
+                "gates": [
+                  {
+                    "kind": "quoted",
+                    "quote": "if the quasit is within line of sight"
+                  }
+                ]
               }
             ]
           }
@@ -53680,7 +53756,7 @@
                   }
                 ],
                 "target": {
-                  "kind": "quoted",
+                  "kind": "below-max-hit-points",
                   "quote": "any creature that doesn’t have all its hit points"
                 }
               }
@@ -54340,9 +54416,15 @@
                   }
                 ],
                 "target": {
-                  "kind": "quoted",
-                  "quote": "a creature if at least one of the shark’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
-                }
+                  "kind": "ally-within-5ft-of-target",
+                  "quote": "a creature if at least one of the shark’s allies is within 5 feet of the creature"
+                },
+                "gates": [
+                  {
+                    "kind": "quoted",
+                    "quote": "the ally isn’t incapacitated"
+                  }
+                ]
               }
             ]
           }
@@ -55671,7 +55753,7 @@
                   }
                 ],
                 "target": {
-                  "kind": "quoted",
+                  "kind": "below-max-hit-points",
                   "quote": "any creature that doesn’t have all its hit points"
                 }
               }
@@ -56589,20 +56671,19 @@
               {
                 "kind": "rollModifier",
                 "mode": "disadvantage",
-                "holder": "quoted",
-                "holderQuote": "a creature that averts its eyes",
+                "holder": "attackers-against-holder",
                 "rolls": [
                   {
                     "category": "attack"
                   }
                 ],
-                "target": {
-                  "kind": "quoted",
-                  "quote": "the hag"
-                },
                 "window": {
                   "kind": "until",
                   "quote": "Until the start of its next turn"
+                },
+                "activation": {
+                  "kind": "elective",
+                  "quote": "averts its eyes"
                 }
               },
               {
@@ -56611,13 +56692,19 @@
                 "holder": "target",
                 "rolls": [
                   {
-                    "category": "savingThrow"
+                    "category": "savingThrow",
+                    "occurrence": {
+                      "kind": "repeat-save",
+                      "quote": "repeat the saving throw at the end of each of its turns"
+                    }
                   }
                 ],
-                "window": {
-                  "kind": "while",
-                  "quote": "at the end of each of its turns, with disadvantage if the hag is within line of sight"
-                }
+                "gates": [
+                  {
+                    "kind": "quoted",
+                    "quote": "if the hag is within line of sight"
+                  }
+                ]
               }
             ]
           }
@@ -59136,13 +59223,10 @@
                     ],
                     "skill": [
                       "Stealth"
-                    ]
+                    ],
+                    "purposeQuote": "made to hide in rocky terrain"
                   }
-                ],
-                "window": {
-                  "kind": "while",
-                  "quote": "made to hide in rocky terrain"
-                }
+                ]
               }
             ]
           }
@@ -60341,7 +60425,7 @@
                   }
                 ],
                 "target": {
-                  "kind": "quoted",
+                  "kind": "below-max-hit-points",
                   "quote": "any creature that doesn’t have all its hit points"
                 }
               }
@@ -60993,13 +61077,19 @@
                 "holder": "target",
                 "rolls": [
                   {
-                    "category": "savingThrow"
+                    "category": "savingThrow",
+                    "occurrence": {
+                      "kind": "repeat-save",
+                      "quote": "repeat the saving throw at the end of each of its turns"
+                    }
                   }
                 ],
-                "window": {
-                  "kind": "while",
-                  "quote": "at the end of each of its turns, with disadvantage if the tarrasque is within line of sight"
-                }
+                "gates": [
+                  {
+                    "kind": "quoted",
+                    "quote": "if the tarrasque is within line of sight"
+                  }
+                ]
               }
             ]
           }
@@ -61173,9 +61263,15 @@
                   }
                 ],
                 "target": {
-                  "kind": "quoted",
-                  "quote": "a creature if at least one of the thug’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
-                }
+                  "kind": "ally-within-5ft-of-target",
+                  "quote": "a creature if at least one of the thug’s allies is within 5 feet of the creature"
+                },
+                "gates": [
+                  {
+                    "kind": "quoted",
+                    "quote": "the ally isn’t incapacitated"
+                  }
+                ]
               }
             ]
           }
@@ -61672,9 +61768,15 @@
                   }
                 ],
                 "target": {
-                  "kind": "quoted",
-                  "quote": "a creature if at least one of the warrior’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
-                }
+                  "kind": "ally-within-5ft-of-target",
+                  "quote": "a creature if at least one of the warrior’s allies is within 5 feet of the creature"
+                },
+                "gates": [
+                  {
+                    "kind": "quoted",
+                    "quote": "the ally isn’t incapacitated"
+                  }
+                ]
               }
             ]
           }
@@ -63811,9 +63913,15 @@
                   }
                 ],
                 "target": {
-                  "kind": "quoted",
-                  "quote": "a creature if at least one of the vulture’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
-                }
+                  "kind": "ally-within-5ft-of-target",
+                  "quote": "a creature if at least one of the vulture’s allies is within 5 feet of the creature"
+                },
+                "gates": [
+                  {
+                    "kind": "quoted",
+                    "quote": "the ally isn’t incapacitated"
+                  }
+                ]
               }
             ]
           }
@@ -66327,9 +66435,15 @@
                   }
                 ],
                 "target": {
-                  "kind": "quoted",
-                  "quote": "a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
-                }
+                  "kind": "ally-within-5ft-of-target",
+                  "quote": "a creature if at least one of the wolf’s allies is within 5 feet of the creature"
+                },
+                "gates": [
+                  {
+                    "kind": "quoted",
+                    "quote": "the ally isn’t incapacitated"
+                  }
+                ]
               }
             ]
           }
@@ -66351,13 +66465,10 @@
                     ],
                     "skill": [
                       "Stealth"
-                    ]
+                    ],
+                    "purposeQuote": "made to hide in snowy terrain"
                   }
-                ],
-                "window": {
-                  "kind": "while",
-                  "quote": "made to hide in snowy terrain"
-                }
+                ]
               }
             ]
           }
@@ -66539,9 +66650,15 @@
                   }
                 ],
                 "target": {
-                  "kind": "quoted",
-                  "quote": "a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated"
-                }
+                  "kind": "ally-within-5ft-of-target",
+                  "quote": "a creature if at least one of the wolf’s allies is within 5 feet of the creature"
+                },
+                "gates": [
+                  {
+                    "kind": "quoted",
+                    "quote": "the ally isn’t incapacitated"
+                  }
+                ]
               }
             ]
           }
@@ -67149,13 +67266,10 @@
                     ],
                     "skill": [
                       "Stealth"
-                    ]
+                    ],
+                    "purposeQuote": "made to hide in rocky terrain"
                   }
-                ],
-                "window": {
-                  "kind": "while",
-                  "quote": "made to hide in rocky terrain"
-                }
+                ]
               }
             ]
           }
