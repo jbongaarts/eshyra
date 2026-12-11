@@ -93474,9 +93474,7 @@
                 "skill": [
                   "Persuasion"
                 ],
-                "againstQuotes": [
-                  "interact with dwarves"
-                ]
+                "purposeQuote": "made to interact with dwarves"
               }
             ],
             "window": {
@@ -93497,9 +93495,15 @@
                 ]
               }
             ],
+            "gates": [
+              {
+                "kind": "quoted",
+                "quote": "If you aren’t a dwarf"
+              }
+            ],
             "window": {
               "kind": "while",
-              "quote": "If you aren’t a dwarf, you gain the following additional benefits while wearing the belt"
+              "quote": "while wearing the belt"
             }
           }
         ]
@@ -93878,10 +93882,16 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "while",
-              "quote": "unless no foe is within 60 feet of you that you can see or hear"
-            },
+            "suspensions": [
+              {
+                "quote": "unless no foe is within 60 feet of you that you can see or hear"
+              }
+            ],
+            "exclusions": [
+              {
+                "quote": "other than this one"
+              }
+            ],
             "binding": {
               "stateId": "m7-berserker-axe-curse"
             }
@@ -94106,9 +94116,7 @@
                 "skill": [
                   "Stealth"
                 ],
-                "againstQuotes": [
-                  "moving silently"
-                ]
+                "purposeQuote": "rely on moving silently"
               }
             ],
             "window": {
@@ -94449,8 +94457,15 @@
             "id": "c2-residual-speed-opportunity-attacks",
             "kind": "rollModifier",
             "mode": "disadvantage",
-            "holder": "quoted",
-            "holderQuote": "any creature that makes an opportunity attack against you",
+            "holder": "attackers-against-holder",
+            "holderQualifier": {
+              "attackClass": "opportunity",
+              "quote": "any creature that makes an opportunity attack against you"
+            },
+            "activation": {
+              "kind": "elective",
+              "quote": "you can use a bonus action and click the boots’ heels together"
+            },
             "rolls": [
               {
                 "category": "attack"
@@ -94458,7 +94473,7 @@
             ],
             "window": {
               "kind": "while",
-              "quote": "If you do, the boots double your walking speed"
+              "quote": "While you wear these boots"
             }
           }
         ]
@@ -95983,8 +95998,18 @@
             "id": "c2-residual-invocation-zone",
             "kind": "rollModifier",
             "mode": "advantage",
-            "holder": "quoted",
-            "holderQuote": "Any creature within that light whose alignment matches that of the candle",
+            "holder": "creatures-in-area",
+            "area": {
+              "shape": "radius",
+              "feet": 30,
+              "quote": "the candle sheds dim light in a 30-foot radius"
+            },
+            "gates": [
+              {
+                "kind": "quoted",
+                "quote": "whose alignment matches that of the candle"
+              }
+            ],
             "rolls": [
               {
                 "category": "attack"
@@ -97435,6 +97460,14 @@
                 "category": "attack"
               }
             ],
+            "suspensions": [
+              {
+                "quote": "If you take damage, the property ceases to function until the start of your next turn"
+              },
+              {
+                "quote": "This property is suppressed while you are incapacitated, restrained, or otherwise unable to move"
+              }
+            ],
             "window": {
               "kind": "while",
               "quote": "While you wear this cloak"
@@ -97541,8 +97574,13 @@
             "id": "c2-residual-elvenkind-perception",
             "kind": "rollModifier",
             "mode": "disadvantage",
-            "holder": "quoted",
-            "holderQuote": "made to see you",
+            "holder": "checkers-against-holder",
+            "holderQualifier": {
+              "perceives": [
+                "sight"
+              ],
+              "quote": "made to see you"
+            },
             "rolls": [
               {
                 "category": "abilityCheck",
@@ -97576,9 +97614,7 @@
                 "skill": [
                   "Stealth"
                 ],
-                "againstQuotes": [
-                  "made to hide"
-                ]
+                "purposeQuote": "made to hide"
               }
             ],
             "window": {
@@ -104372,9 +104408,14 @@
                 "reliesOn": [
                   "sight"
                 ],
-                "againstQuotes": [
-                  "while searching an area or studying an object within that range"
-                ]
+                "purposeQuote": "while searching an area or studying an object"
+              }
+            ],
+            "gates": [
+              {
+                "kind": "within-distance",
+                "feet": 1,
+                "quote": "within that range"
               }
             ],
             "window": {
@@ -110250,6 +110291,17 @@
             "kind": "rollModifier",
             "mode": "advantage",
             "holder": "self",
+            "area": {
+              "shape": "radius",
+              "feet": 10,
+              "quote": "in a 10-foot radius around you",
+              "upgrades": [
+                {
+                  "feet": 30,
+                  "quote": "If you have 17 or more levels in the paladin class, the radius of the aura increases to 30 feet"
+                }
+              ]
+            },
             "rolls": [
               {
                 "category": "savingThrow",
@@ -110260,7 +110312,7 @@
             ],
             "window": {
               "kind": "while",
-              "quote": "While you hold the drawn sword, it creates an aura in a 10-foot radius around you"
+              "quote": "While you hold the drawn sword"
             }
           },
           {
@@ -110268,6 +110320,17 @@
             "kind": "rollModifier",
             "mode": "advantage",
             "holder": "allies-of-self",
+            "area": {
+              "shape": "radius",
+              "feet": 10,
+              "quote": "in a 10-foot radius around you",
+              "upgrades": [
+                {
+                  "feet": 30,
+                  "quote": "If you have 17 or more levels in the paladin class, the radius of the aura increases to 30 feet"
+                }
+              ]
+            },
             "rolls": [
               {
                 "category": "savingThrow",
@@ -110278,7 +110341,7 @@
             ],
             "window": {
               "kind": "while",
-              "quote": "While you hold the drawn sword, it creates an aura in a 10-foot radius around you"
+              "quote": "While you hold the drawn sword"
             }
           }
         ]
@@ -113032,10 +113095,12 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "while",
-              "quote": "If the target has been trapped by the flask before"
-            }
+            "gates": [
+              {
+                "kind": "quoted",
+                "quote": "If the target has been trapped by the flask before"
+              }
+            ]
           }
         ]
       },
@@ -115647,10 +115712,12 @@
                 ]
               }
             ],
-            "window": {
-              "kind": "while",
-              "quote": "if the creature knows the mirror’s nature"
-            }
+            "gates": [
+              {
+                "kind": "quoted",
+                "quote": "if the creature knows the mirror’s nature"
+              }
+            ]
           }
         ]
       },
@@ -116794,16 +116861,13 @@
                 "category": "attack",
                 "attackForm": [
                   "ranged"
-                ]
+                ],
+                "purposeQuote": "with this weapon"
               }
             ],
             "target": {
               "kind": "quoted",
               "quote": "your sworn enemy"
-            },
-            "window": {
-              "kind": "while",
-              "quote": "When you make a ranged attack roll with this weapon against your sworn enemy"
             }
           },
           {
@@ -116819,9 +116883,14 @@
                 ]
               }
             ],
+            "exclusions": [
+              {
+                "quote": "all other weapons"
+              }
+            ],
             "window": {
               "kind": "while",
-              "quote": "While your sworn enemy lives, you have disadvantage on attack rolls with all other weapons"
+              "quote": "While your sworn enemy lives"
             }
           }
         ]
@@ -120487,9 +120556,7 @@
                 "skill": [
                   "Athletics"
                 ],
-                "againstQuotes": [
-                  "you make to climb"
-                ]
+                "purposeQuote": "you make to climb"
               }
             ],
             "window": {
@@ -120516,9 +120583,7 @@
                 "skill": [
                   "Athletics"
                 ],
-                "againstQuotes": [
-                  "you make to climb"
-                ]
+                "purposeQuote": "you make to climb"
               }
             ],
             "window": {
@@ -124317,8 +124382,13 @@
             "id": "c2-residual-elemental-command-defense",
             "kind": "rollModifier",
             "mode": "disadvantage",
-            "holder": "quoted",
-            "holderQuote": "elementals from the linked plane",
+            "holder": "attackers-against-holder",
+            "holderQualifier": {
+              "creatureTypes": [
+                "elemental"
+              ],
+              "quote": "elementals from the linked plane"
+            },
             "rolls": [
               {
                 "category": "attack"
@@ -130372,8 +130442,17 @@
             "id": "vwcl-scintillating-colors-attackers-disadvantage",
             "kind": "rollModifier",
             "mode": "disadvantage",
-            "holder": "quoted",
-            "holderQuote": "Creatures that can see you",
+            "holder": "attackers-against-holder",
+            "holderQualifier": {
+              "perceives": [
+                "sight"
+              ],
+              "quote": "Creatures that can see you"
+            },
+            "activation": {
+              "kind": "resource",
+              "quote": "you can use an action and expend 1 charge"
+            },
             "rolls": [
               {
                 "category": "attack"
@@ -133354,13 +133433,12 @@
             "id": "vwcl-rope-of-climbing-climb-advantage",
             "kind": "rollModifier",
             "mode": "advantage",
-            "holder": "target",
+            "holder": "quoted",
+            "holderQuote": "checks made to climb it",
             "rolls": [
               {
                 "category": "abilityCheck",
-                "againstQuotes": [
-                  "made to climb it"
-                ]
+                "purposeQuote": "made to climb it"
               }
             ],
             "window": {
@@ -147150,11 +147228,13 @@
             "rolls": [
               {
                 "category": "savingThrow",
-                "againstQuotes": [
-                  "to avoid being paralyzed or restrained"
-                ]
+                "purposeQuote": "to avoid being paralyzed or restrained"
               }
             ],
+            "activation": {
+              "kind": "reaction",
+              "quote": "you can use your reaction to expend 1 charge"
+            },
             "window": {
               "kind": "while",
               "quote": "While holding the wand"
@@ -147168,11 +147248,13 @@
             "rolls": [
               {
                 "category": "abilityCheck",
-                "againstQuotes": [
-                  "to escape a grapple"
-                ]
+                "purposeQuote": "to escape a grapple"
               }
             ],
+            "activation": {
+              "kind": "resource",
+              "quote": "you can expend 1 charge"
+            },
             "window": {
               "kind": "while",
               "quote": "While holding the wand"
