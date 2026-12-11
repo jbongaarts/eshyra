@@ -211,7 +211,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       ],
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
+    ambiguity: 'low',
     notes:
       'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the baboon’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
     basis:
@@ -412,7 +412,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       ],
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
+    ambiguity: 'low',
     notes:
       'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the hawk’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
     basis:
@@ -793,7 +793,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       ],
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
+    ambiguity: 'low',
     notes:
       'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
     basis:
@@ -1451,7 +1451,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       ],
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
+    ambiguity: 'low',
     notes:
       'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the rat’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
     basis:
@@ -1530,7 +1530,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       ],
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
+    ambiguity: 'low',
     notes:
       'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the vulture’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
     basis:
@@ -1879,7 +1879,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       ],
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
+    ambiguity: 'low',
     notes:
       'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the hound’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
     basis:
@@ -2032,7 +2032,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       ],
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
+    ambiguity: 'low',
     notes:
       'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the hyena’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
     basis:
@@ -2149,7 +2149,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       ],
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
+    ambiguity: 'low',
     notes:
       'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the jackal’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
     basis:
@@ -2252,7 +2252,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       ],
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
+    ambiguity: 'low',
     notes:
       'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the kobold’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
     basis:
@@ -2355,7 +2355,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       ],
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
+    ambiguity: 'low',
     notes:
       'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the lion’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
     basis:
@@ -2872,7 +2872,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       ],
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
+    ambiguity: 'low',
     notes:
       'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the shark’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
     basis:
@@ -3346,7 +3346,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       ],
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
+    ambiguity: 'low',
     notes:
       'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the thug’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
     basis:
@@ -3400,7 +3400,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       ],
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
+    ambiguity: 'low',
     notes:
       'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the warrior’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
     basis:
@@ -3596,7 +3596,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       ],
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
+    ambiguity: 'low',
     notes:
       'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the vulture’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
     basis:
@@ -3785,7 +3785,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       ],
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
+    ambiguity: 'low',
     notes:
       'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
     basis:
@@ -3862,7 +3862,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       ],
     },
     decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'high',
+    ambiguity: 'low',
     notes:
       'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against a creature if at least one of the wolf’s allies is within 5 feet of the creature and the ally isn’t incapacitated"}. eshyra-o5pb.4.3: ally adjacency typed via target kind; incapacitated clause kept as quoted gate.',
     basis:

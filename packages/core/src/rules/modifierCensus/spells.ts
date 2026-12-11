@@ -1158,46 +1158,29 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     'low',
     {},
   ),
-  row(
-    'spell:wish',
-    0,
-    'You undo a single recent event by forcing a reroll of any roll made within the last round (including your last turn). Reality reshapes itself to accommodate the new result. For example, a wish spell could undo an opponent’s successful save, a foe’s critical hit, or a friend’s failed save. You can force the reroll to be made with advantage or disadvantage, and you can choose whether to use the reroll or the original roll.',
-    {
-      mode: 'advantage',
-      holder: 'quoted',
-      holderQuote: 'any roll made within the last round',
-      rolls: [
-        { category: 'attack' },
-        { category: 'abilityCheck' },
-        { category: 'savingThrow' },
-      ],
-    },
-    'high',
-    {
-      basis:
-        'the caster CHOOSES advantage or disadvantage; the importer census check does not yet recognise mode "chosen" as a modifier entry (modifierCensusCheck.ts isModifierEffect), so two single-mode entries are kept and neither applies unless chosen; the holder and "any roll" have no enum',
-      notes: `${OMITTED} (Sol O85); advantage half`,
-    },
-  ),
-  row(
-    'spell:wish',
-    1,
-    'You undo a single recent event by forcing a reroll of any roll made within the last round (including your last turn). Reality reshapes itself to accommodate the new result. For example, a wish spell could undo an opponent’s successful save, a foe’s critical hit, or a friend’s failed save. You can force the reroll to be made with advantage or disadvantage, and you can choose whether to use the reroll or the original roll.',
-    {
-      mode: 'disadvantage',
-      holder: 'quoted',
-      holderQuote: 'any roll made within the last round',
-      rolls: [
-        { category: 'attack' },
-        { category: 'abilityCheck' },
-        { category: 'savingThrow' },
-      ],
-    },
-    'high',
-    {
-      basis:
-        'the caster CHOOSES advantage or disadvantage; the importer census check does not yet recognise mode "chosen" as a modifier entry (modifierCensusCheck.ts isModifierEffect), so two single-mode entries are kept and neither applies unless chosen; the holder and "any roll" have no enum',
-      notes: `${OMITTED} (Sol O85); disadvantage half`,
-    },
-  ),
+  {
+    ...row(
+      'spell:wish',
+      0,
+      'You undo a single recent event by forcing a reroll of any roll made within the last round (including your last turn). Reality reshapes itself to accommodate the new result. For example, a wish spell could undo an opponent’s successful save, a foe’s critical hit, or a friend’s failed save. You can force the reroll to be made with advantage or disadvantage, and you can choose whether to use the reroll or the original roll.',
+      {
+        mode: 'chosen',
+        modeQuote: 'with advantage or disadvantage',
+        holder: 'quoted',
+        holderQuote: 'any roll made within the last round',
+        rolls: [
+          { category: 'attack' },
+          { category: 'abilityCheck' },
+          { category: 'savingThrow' },
+        ],
+      },
+      'high',
+      {
+        basis:
+          'The caster chooses advantage or disadvantage (typed as mode "chosen"). Still high: the print names the rerolled roll ("any roll made within the last round"), not who makes it, so the holder stays quoted; the three d20 categories are read from "any roll".',
+        notes: `${OMITTED} (Sol O85); collapsed from two single-mode entries once the census check recognised mode "chosen" (eshyra-o5pb.4, user-approved 2026-12-11)`,
+      },
+    ),
+    decidedBy: 'claude-opus-5-5',
+  },
 ];

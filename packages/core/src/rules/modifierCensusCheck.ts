@@ -264,7 +264,10 @@ function isModifierEffect(effect: unknown): boolean {
   if (typeof effect !== 'object' || effect === null) return false;
   const { kind, mode } = effect as Record<string, unknown>;
   return (
-    kind === 'advantage' || mode === 'advantage' || mode === 'disadvantage'
+    kind === 'advantage' ||
+    mode === 'advantage' ||
+    mode === 'disadvantage' ||
+    mode === 'chosen'
   );
 }
 

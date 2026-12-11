@@ -189045,24 +189045,8 @@
         "effects": [
           {
             "kind": "rollModifier",
-            "mode": "advantage",
-            "holder": "quoted",
-            "holderQuote": "any roll made within the last round",
-            "rolls": [
-              {
-                "category": "attack"
-              },
-              {
-                "category": "abilityCheck"
-              },
-              {
-                "category": "savingThrow"
-              }
-            ]
-          },
-          {
-            "kind": "rollModifier",
-            "mode": "disadvantage",
+            "mode": "chosen",
+            "modeQuote": "with advantage or disadvantage",
             "holder": "quoted",
             "holderQuote": "any roll made within the last round",
             "rolls": [
