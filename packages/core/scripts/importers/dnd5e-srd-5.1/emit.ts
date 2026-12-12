@@ -26,7 +26,10 @@ import {
   type FieldProvenanceDeclaration,
   type FieldProvenanceManifest,
 } from '../../../src/rules/fieldProvenance.js';
-import { applyModifierCensus } from '../../../src/rules/modifierCensusCheck.js';
+import {
+  applyModifierCensus,
+  modifierInputCounts,
+} from '../../../src/rules/modifierCensusCheck.js';
 import {
   PACK_FIELD_PROVENANCE_FILE,
   PACK_RECORD_RELATIONSHIPS_FILE,
@@ -2264,6 +2267,17 @@ export function buildPackWithFieldProvenance(input: BuildPackInput): BuiltPack {
   const completeModifierCensus =
     input.requireCompleteModifierCensus === true ||
     input.sourceHash === FOUNDATION1_SOURCE_HASH;
+  // Tooling hook for regenerating the committed census key manifest: record
+  // how many entries the independent emitters wrote at each census owner
+  // before the census replaces them (eshyra-o5pb.4.10, R3). Reads nothing back
+  // and changes no build output.
+  const inputCountsOut = process.env.ESHYRA_MODIFIER_INPUT_COUNTS_OUT;
+  if (inputCountsOut !== undefined && inputCountsOut !== '') {
+    writeFileSync(
+      inputCountsOut,
+      `${JSON.stringify(modifierInputCounts(records), null, 2)}\n`,
+    );
+  }
   records = [
     ...applyModifierCensus(records, undefined, {
       requireCompleteCensus: completeModifierCensus,

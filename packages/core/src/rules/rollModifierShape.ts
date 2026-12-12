@@ -36,6 +36,14 @@
  * 16. `target.reverseQuote` (A20).
  * 17. occurrence kind `reroll` (A21).
  *
+ * Round eshyra-o5pb.4.10 (Sol final review R1, R5) added:
+ * 18. mode `suppress` + `suppresses` + `suppressQuote` (the print forbids
+ *     advantage and/or disadvantage, e.g. Elusive).
+ * 19. `binding.choiceRef` ({ recordKey, optionId }): an option owned by
+ *     another record (inherited options).
+ * 20. `endsWhen[]` (early termination), `selectionQuote` (holder chosen at a
+ *     printed moment) and `instanceQuote` (beneficiary and target bound to
+ *     the same use). All three are walked by `rollModifierQuotes`.
  * Adding a value: if the print needs a value outside an enum, add it to the
  * enum here with a one-line doc comment. Never widen `quoted` to avoid that.
  */
@@ -48,8 +56,31 @@ export const ROLL_MODIFIER_MODES = [
   'disadvantage',
   /** The caster chooses advantage or disadvantage at use; needs `modeQuote`. */
   'chosen',
+  /**
+   * The print FORBIDS advantage and/or disadvantage on the scoped rolls
+   * ("No attack roll has advantage against you"); needs `suppresses` and
+   * `suppressQuote`.
+   */
+  'suppress',
 ] as const;
 export type RollModifierMode = (typeof ROLL_MODIFIER_MODES)[number];
+
+/** What a `suppress` modifier forbids. */
+export const ROLL_MODIFIER_SUPPRESSIBLE = [
+  'advantage',
+  'disadvantage',
+] as const;
+export type RollModifierSuppressible =
+  (typeof ROLL_MODIFIER_SUPPRESSIBLE)[number];
+
+/** How a printed early termination ends the modifier. */
+export const ROLL_MODIFIER_END_KINDS = [
+  /** The affected creature succeeds on a (repeat) saving throw. */
+  'on-successful-save',
+  /** Honest fallback: the print's own words, in `quote`. */
+  'quoted',
+] as const;
+export type RollModifierEndKind = (typeof ROLL_MODIFIER_END_KINDS)[number];
 
 /** Who makes the modified rolls. */
 export const ROLL_MODIFIER_HOLDERS = [
@@ -302,6 +333,15 @@ export interface RollModifierWindow {
 export interface RollModifierBinding {
   /** Option id of a choice already typed on the record. */
   readonly choiceOptionId?: string;
+  /**
+   * An option owned by ANOTHER record (an inherited option, e.g. Champion's
+   * Additional Fighting Style naming the Fighter's fighting-style:protection).
+   * Exclusive with `choiceOptionId` and `optionQuote`.
+   */
+  readonly choiceRef?: {
+    readonly recordKey: string;
+    readonly optionId: string;
+  };
   /** Id of a state already typed on the record. */
   readonly stateId?: string;
   /** Verbatim option name when no typed choice exists; not with choiceOptionId. */
@@ -315,6 +355,10 @@ export interface RollModifierValue {
   readonly mode: RollModifierMode;
   /** Required for, and only valid on, mode `chosen`. */
   readonly modeQuote?: string;
+  /** Required for, and only valid on, mode `suppress`: what is forbidden. */
+  readonly suppresses?: readonly RollModifierSuppressible[];
+  /** Required for, and only valid on, mode `suppress`: the prohibition. */
+  readonly suppressQuote?: string;
   readonly holder: RollModifierHolder;
   /** Required for, and only valid on, holder `quoted`. */
   readonly holderQuote?: string;
@@ -333,6 +377,15 @@ export interface RollModifierValue {
   readonly target?: RollModifierTarget;
   readonly window?: RollModifierWindow;
   readonly binding?: RollModifierBinding;
+  /** Printed early terminations ("... ends if the creature succeeds"). */
+  readonly endsWhen?: readonly {
+    readonly kind: RollModifierEndKind;
+    readonly quote: string;
+  }[];
+  /** Verbatim print of a holder selected at a printed moment (at casting). */
+  readonly selectionQuote?: string;
+  /** Verbatim print binding beneficiary and target to the same use. */
+  readonly instanceQuote?: string;
 }
 
 /** Every verbatim-quote field in the value, in a stable order. */
@@ -344,6 +397,12 @@ export function rollModifierQuotes(
     if (quote !== undefined) out.push({ field, quote });
   };
   add('modeQuote', value.modeQuote);
+  add('suppressQuote', value.suppressQuote);
+  add('selectionQuote', value.selectionQuote);
+  add('instanceQuote', value.instanceQuote);
+  value.endsWhen?.forEach((e, i) => {
+    add(`endsWhen[${i}].quote`, e.quote);
+  });
   add('holderQuote', value.holderQuote);
   add('holderQualifier.quote', value.holderQualifier?.quote);
   add('area.quote', value.area?.quote);
@@ -392,4 +451,6 @@ deepFreeze(ROLL_MODIFIER_ATTACK_CLASSES);
 deepFreeze(ROLL_MODIFIER_OCCURRENCE_KINDS);
 deepFreeze(ROLL_MODIFIER_GATE_KINDS);
 deepFreeze(ROLL_MODIFIER_ACTIVATION_KINDS);
+deepFreeze(ROLL_MODIFIER_SUPPRESSIBLE);
+deepFreeze(ROLL_MODIFIER_END_KINDS);
 deepFreeze(rollModifierQuotes);

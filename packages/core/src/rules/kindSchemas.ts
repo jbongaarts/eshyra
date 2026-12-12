@@ -23,11 +23,13 @@ import {
   ROLL_MODIFIER_ATTACK_FORMS,
   ROLL_MODIFIER_CATEGORIES,
   ROLL_MODIFIER_CREATURE_TYPES,
+  ROLL_MODIFIER_END_KINDS,
   ROLL_MODIFIER_GATE_KINDS,
   ROLL_MODIFIER_HOLDERS,
   ROLL_MODIFIER_MODES,
   ROLL_MODIFIER_OCCURRENCE_KINDS,
   ROLL_MODIFIER_SENSES,
+  ROLL_MODIFIER_SUPPRESSIBLE,
   ROLL_MODIFIER_TARGET_KINDS,
   ROLL_MODIFIER_WINDOW_KINDS,
 } from './rollModifierShape.js';
@@ -2343,6 +2345,23 @@ function validateRollModifierHolderExtras(
 }
 
 /**
+ * The modifier window's duration is a closed shape per duration kind: the
+ * shared typed-duration rules plus a closed key set, so no unquoted free text
+ * can ride along on a nested object (eshyra-o5pb.4.10, R5).
+ */
+function validateModifierDuration(duration: Obj, path: string): void {
+  const kind = duration.kind;
+  const allowed =
+    kind === 'timed'
+      ? ['kind', 'amount', 'unit', 'upTo', 'concentration']
+      : kind === 'until-dispelled'
+        ? ['kind', 'orTriggered']
+        : ['kind'];
+  requireOnlyKeys(duration, allowed, path);
+  validateTypedDuration(duration, path);
+}
+
+/**
  * Validate the typed advantage/disadvantage roll-modifier payload
  * (eshyra-e36b). `value` is the effect (a leading `kind: 'rollModifier'` is
  * allowed) or a census row value. Every field is closed-vocabulary or a
@@ -2358,6 +2377,11 @@ export function validateRollModifierValue(value: Obj, path: string): void {
       'mode',
       'holder',
       'modeQuote',
+      'suppresses',
+      'suppressQuote',
+      'endsWhen',
+      'selectionQuote',
+      'instanceQuote',
       'holderQuote',
       'holderQualifier',
       'area',
@@ -2387,6 +2411,48 @@ export function validateRollModifierValue(value: Obj, path: string): void {
     throw new RulesPackError(
       `${path}.modeQuote is only valid on mode "chosen"`,
     );
+  }
+  if (mode === 'suppress') {
+    reqTrimmedStr(value, 'suppressQuote', path);
+    optClosedStrArray(value, 'suppresses', path, [
+      ...ROLL_MODIFIER_SUPPRESSIBLE,
+    ]);
+    if (value.suppresses === undefined) {
+      throw new RulesPackError(
+        `${path}.suppresses is required on mode "suppress"`,
+      );
+    }
+  } else if (
+    value.suppresses !== undefined ||
+    value.suppressQuote !== undefined
+  ) {
+    throw new RulesPackError(
+      `${path}.suppresses and suppressQuote are only valid on mode "suppress"`,
+    );
+  }
+  if (value.selectionQuote !== undefined)
+    reqTrimmedStr(value, 'selectionQuote', path);
+  if (value.instanceQuote !== undefined)
+    reqTrimmedStr(value, 'instanceQuote', path);
+  const endsWhen = value.endsWhen;
+  if (endsWhen !== undefined) {
+    if (!Array.isArray(endsWhen) || endsWhen.length === 0) {
+      throw new RulesPackError(`${path}.endsWhen must be a non-empty array`);
+    }
+    endsWhen.forEach((entry, i) => {
+      const ePath = `${path}.endsWhen[${i}]`;
+      if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
+        throw new RulesPackError(`${ePath} must be an object`);
+      }
+      requireOnlyKeys(entry as Obj, ['kind', 'quote'], ePath);
+      reqEnum(
+        entry as Obj,
+        'kind',
+        ePath,
+        new Set<string>(ROLL_MODIFIER_END_KINDS),
+      );
+      reqTrimmedStr(entry as Obj, 'quote', ePath);
+    });
   }
   const holder = reqEnum(
     value,
@@ -2561,7 +2627,7 @@ export function validateRollModifierValue(value: Obj, path: string): void {
           `${windowPath}.duration is required on window kind "duration"`,
         );
       }
-      validateTypedDuration(duration, `${windowPath}.duration`);
+      validateModifierDuration(duration, `${windowPath}.duration`);
     } else if (duration !== undefined) {
       throw new RulesPackError(
         `${windowPath}.duration is only valid on window kind "duration"`,
@@ -2573,17 +2639,33 @@ export function validateRollModifierValue(value: Obj, path: string): void {
     const bindingPath = `${path}.binding`;
     requireOnlyKeys(
       binding,
-      ['choiceOptionId', 'stateId', 'optionQuote'],
+      ['choiceOptionId', 'choiceRef', 'stateId', 'optionQuote'],
       bindingPath,
     );
     if (
       binding.choiceOptionId === undefined &&
+      binding.choiceRef === undefined &&
       binding.stateId === undefined &&
       binding.optionQuote === undefined
     ) {
       throw new RulesPackError(
         `${bindingPath} must name a choiceOptionId, a stateId or an optionQuote`,
       );
+    }
+    const choiceRef = optObjectField(binding, 'choiceRef', bindingPath);
+    if (choiceRef !== undefined) {
+      const refPath = `${bindingPath}.choiceRef`;
+      requireOnlyKeys(choiceRef, ['recordKey', 'optionId'], refPath);
+      reqTrimmedStr(choiceRef, 'recordKey', refPath);
+      reqTrimmedStr(choiceRef, 'optionId', refPath);
+      if (
+        binding.choiceOptionId !== undefined ||
+        binding.optionQuote !== undefined
+      ) {
+        throw new RulesPackError(
+          `${bindingPath}.choiceRef is exclusive with choiceOptionId and optionQuote`,
+        );
+      }
     }
     if (binding.optionQuote !== undefined) {
       if (binding.choiceOptionId !== undefined) {

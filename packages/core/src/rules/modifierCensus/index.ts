@@ -6,9 +6,20 @@ import {
 import { CREATURE_MODIFIER_CENSUS } from './creatures.js';
 import { FEATURE_MODIFIER_CENSUS } from './features.js';
 import { ITEM_MODIFIER_CENSUS } from './items.js';
+import { MODIFIER_CENSUS_MANIFEST } from './manifest.js';
 import { SPELL_MODIFIER_CENSUS } from './spells.js';
 import type { ModifierCensusRow } from './types.js';
 
+export type { ModifierCensusManifestEntry } from './manifest.js';
+export { MODIFIER_CENSUS_MANIFEST } from './manifest.js';
+export type {
+  PendingNestedModifier,
+  PendingUnresolvedBinding,
+} from './pendingStage2.js';
+export {
+  PENDING_STAGE2_NESTED_MODIFIERS,
+  PENDING_STAGE2_UNRESOLVED_BINDINGS,
+} from './pendingStage2.js';
 export type { ModifierCensusRow } from './types.js';
 
 export function modifierCensusRowId(
@@ -57,5 +68,6 @@ deepFreeze(SPELL_MODIFIER_CENSUS);
 deepFreeze(ITEM_MODIFIER_CENSUS);
 deepFreeze(FEATURE_MODIFIER_CENSUS);
 deepFreeze(MODIFIER_CENSUS);
+deepFreeze(MODIFIER_CENSUS_MANIFEST);
 deepFreeze(modifierCensusRowId);
 deepFreeze(compareModifierCensusRows);

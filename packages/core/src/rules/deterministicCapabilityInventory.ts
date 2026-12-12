@@ -3049,6 +3049,8 @@ const NOT_A_DETERMINISTIC_COMMITMENT: Readonly<Record<string, string>> = {
   [core('rules/modifierCensus/features.ts')]: PACK_DATA,
   [core('rules/modifierCensus/index.ts')]: PACK_DATA,
   [core('rules/modifierCensus/items.ts')]: PACK_DATA,
+  [core('rules/modifierCensus/manifest.ts')]: PACK_DATA,
+  [core('rules/modifierCensus/pendingStage2.ts')]: PACK_DATA,
   [core('rules/modifierCensus/spells.ts')]: PACK_DATA,
   [core('rules/modifierCensus/types.ts')]: PACK_DATA,
   [core('rules/modifierCensusCheck.ts')]: PACK_DATA,

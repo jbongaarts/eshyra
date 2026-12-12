@@ -195,6 +195,8 @@ export function carriedProse(
   const str = (value: unknown): string | undefined =>
     typeof value === 'string' ? value : undefined;
   if (nested) return str(owner.text) ?? '';
+  // A rule record carries its prose in `text`, not `description`.
+  if (recordKind === 'rule') return str(owner.text) ?? '';
   const description = str(owner.description) ?? '';
   if (recordKind === 'spell') {
     const higherLevels = str(owner.higherLevels);
@@ -209,6 +211,28 @@ export function carriedProse(
     return reconstructFeatureText(description, sections);
   }
   return description;
+}
+
+/**
+ * The value at a JSON pointer relative to `data` (`''` is `data` itself), or
+ * `undefined` when any segment is absent. Array segments must be canonical
+ * indices. Never invokes a getter and never walks the prototype chain.
+ */
+export function valueAtPointer(data: unknown, pointer: string): unknown {
+  let node: unknown = data;
+  if (pointer === '') return node;
+  if (!pointer.startsWith('/')) return undefined;
+  for (const raw of pointer.slice(1).split('/')) {
+    const segment = raw.replaceAll('~1', '/').replaceAll('~0', '~');
+    if (Array.isArray(node)) {
+      if (!/^(?:0|[1-9]\d*)$/.test(segment)) return undefined;
+      node = node[Number(segment)];
+    } else if (typeof node === 'object' && node !== null) {
+      if (!Object.hasOwn(node, segment)) return undefined;
+      node = (node as Record<string, unknown>)[segment];
+    } else return undefined;
+  }
+  return node;
 }
 
 /** Binds an owning object to the prose a census quotes. */
@@ -372,6 +396,7 @@ deepFreeze(stripFeatureOptionText);
 deepFreeze(sphereRecordText);
 deepFreeze(ownerProse);
 deepFreeze(carriedProse);
+deepFreeze(valueAtPointer);
 deepFreeze(pointerSegment);
 deepFreeze(compareStrings);
 deepFreeze(mechanicsSites);

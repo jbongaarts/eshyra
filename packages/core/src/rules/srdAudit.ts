@@ -46,6 +46,7 @@ import {
   type ModifierCensusIndex,
   modifierCensusIndex,
   modifierCensusRecordsMissingFrom,
+  pendingNestedRecordsMissingFrom,
 } from './modifierCensusCheck.js';
 import type { RulesPack, RulesRecord } from './types.js';
 
@@ -1606,10 +1607,12 @@ function checkModifierCensusParity(
   census: ModifierCensusIndex,
   requireComplete: boolean,
   requireEveryModifierCovered: boolean,
+  recordLookup: (key: string) => RulesRecord | undefined,
 ): SrdAuditFinding[] {
   return checkRecordAgainstModifierCensus(record, census, {
     requireCompleteCensus: requireComplete,
     requireEveryModifierCovered,
+    recordLookup,
   }).map((problem) => ({
     category: 'modifier-census',
     key: record.key,
@@ -1657,6 +1660,9 @@ export function auditSrdStructure(
     options.requireCompleteModifierCensus ??
     options.modifierCensus === undefined;
   const findings: SrdAuditFinding[] = [];
+  const recordsByKey = new Map(pack.records.map((r) => [r.key, r]));
+  const lookup = (key: string): RulesRecord | undefined =>
+    recordsByKey.get(key);
   for (const record of pack.records) {
     findings.push(...checkClassProficiencyBleed(record));
     findings.push(...checkFeatureSetupLabelBleed(record));
@@ -1674,8 +1680,23 @@ export function auditSrdStructure(
         modifierCensus,
         requireCompleteModifiers,
         options.requireEveryModifierCovered ?? requireCompleteModifiers,
+        lookup,
       ),
     );
+  }
+  if (
+    options.modifierCensus === undefined &&
+    (options.requireEveryModifierCovered ?? requireCompleteModifiers)
+  ) {
+    for (const key of pendingNestedRecordsMissingFrom(pack.records)) {
+      findings.push({
+        category: 'modifier-census',
+        key,
+        kind: 'modifier-census',
+        name: key,
+        detail: `${key} is listed as a nested modifier pending stage 2 but the pack has no such record`,
+      });
+    }
   }
   if (requireCompleteModifiers) {
     for (const key of modifierCensusRecordsMissingFrom(

@@ -1041,6 +1041,10 @@ derived(
 // rule — general rules text (parseRules.ts)
 // ---------------------------------------------------------------------------
 prose('rule', '/text', 'the rule body, quoted verbatim.');
+// The modifier census (eshyra-o5pb.4.10, R1) may address a rule's `text` and
+// create `/mechanics/effects` on the rule record; that subtree is the same
+// whole-subtree compiler projection every other kind declares.
+mechanicsSubtree('rule', '/mechanics', 'rule.mechanics');
 derived(
   'rule',
   '/tableRefs',
@@ -1263,6 +1267,9 @@ composedDerived(
   ['table:travel-pace'],
   "column labels 'Distance per Minute'/'Distance per Hour'/'Distance per Day' composed by parseTables.ts from the spanning header 'Distance Traveled per . . .' and the subheaders 'Minute'/'Hour'/'Day' (SRD p. 84). The array is derived as a whole, so the printed 'Pace' and 'Effect' labels in it are not claimed as verbatim here. Truthful and attributable, NOT verbatim source prose.",
 );
+// The modifier census (eshyra-o5pb.4.10, R1) may bind a row to one table cell
+// (`proseAt: /rows/N/C`) and create `/mechanics/effects` on the table record.
+mechanicsSubtree('table', '/mechanics', 'table.mechanics');
 prose(
   'table',
   '/legend',
