@@ -73,8 +73,10 @@ import {
  * published config reference (developers.openai.com/codex/config-reference) and
  * `@openai/codex-sdk@0.141.0` types. Streamable HTTP is a first-class MCP
  * transport in this Codex release; no experimental transport flag is needed.
- * Confirm `project_doc_max_bytes` and the MCP approval settings with the manual
- * smoke test in `docs/codex-adapter.md` when upgrading Codex.
+ * When upgrading Codex, follow the live-validation caveats in
+ * `docs/codex-adapter.md`: the manual smoke test exercises tool approval; the
+ * `project_doc_max_bytes` and `required` keys are confirmed against the
+ * release's config reference.
  */
 
 /** Debug label reported for the Codex MCP tool channel (never fenced text). */
@@ -245,7 +247,7 @@ export class CodexSdkMcpModelClient implements ModelClient {
   readonly #debug: CodexSdkMcpDebugOptions | undefined;
 
   /**
-   * @param model Codex model id (e.g. `gpt-6.1-sol`).
+   * @param model Codex model id (e.g. `gpt-6.2-sol`).
    * @param debug Optional opt-in session debug wiring (off by default).
    */
   constructor(model: string, debug?: CodexSdkMcpDebugOptions) {

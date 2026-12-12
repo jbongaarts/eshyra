@@ -85,19 +85,23 @@ is built from the published config reference
 (`developers.openai.com/codex/config-reference`) and
 `@openai/codex-sdk@0.141.0` types. Streamable HTTP is a first-class MCP
 transport and needs no experimental feature flag. The settings most likely to
-drift across Codex releases and requiring confirmation with the manual smoke
-test are:
+drift across Codex releases are:
 
 - `project_doc_max_bytes = 0` — the AGENTS.md suppression key;
 - `required = true` — fail the turn if the Eshyra MCP server cannot initialize;
 - `default_tools_approval_mode = "approve"` — pre-approve deterministic Eshyra
   tools because gameplay uses non-interactive `approvalPolicy = "never"`.
 
+The manual smoke test below exercises only the last one at runtime: an executed
+`roll` under `approvalPolicy = "never"` shows tool approval still works. It
+cannot detect a release that ignores `project_doc_max_bytes` (the run happens in
+an empty directory either way), and a successful run never exercises the
+`required = true` failure path. When upgrading Codex, confirm those two keys
+against the release's config reference and changelog.
+
 ### Manual smoke test
 
-Run once Codex subscription usage is available (the epic is queued behind Codex
-weekly-limit availability). From a checkout with the `codex`/`full` edition
-dependencies installed:
+From a checkout with the `codex`/`full` edition dependencies installed:
 
 ```bash
 # 1. Authenticate the Codex subscription (writes the login under CODEX_HOME).
@@ -107,20 +111,24 @@ codex login
 #    these, but prove the environment first).
 unset OPENAI_API_KEY CODEX_API_KEY
 
-# 3. Drive one gameplay turn that REQUIRES a d20 roll, with debug logging on, so
-#    you can confirm Codex invoked the eshyra MCP `roll` tool.
-ESHYRA_DEBUG=1 \
-ESHYRA_PROFILE_PREMIUM_DM_PROVIDER=openai \
-ESHYRA_PROFILE_PREMIUM_DM_MODEL=gpt-6.1-sol \
-  eshyra play
+# 3. Drive one gameplay turn that REQUIRES a d20 roll, with structural session
+#    debug logging on (docs/session-debug-logging.md), so you can confirm Codex
+#    invoked the eshyra MCP `roll` tool. ESHYRA_AUTH_MODE forces the
+#    Codex-subscription provider; leave ESHYRA_MODEL unset so the OpenAI
+#    default primary-DM model (gpt-6.2-sol) applies.
+unset ESHYRA_MODEL
+ESHYRA_DEBUG_SESSION=1 ESHYRA_AUTH_MODE=codex-sub eshyra play
 ```
 
-Confirm in the debug log that the model call shows `toolProtocolMode:
-"codex-mcp"` (not `fenced-text`), that `mcp__eshyra__roll` appears in
-`forwardedToolNames`, and that an executed `roll` tool call is recorded for the
-turn. Confirm no `AGENTS.md` content appears in the prompt context and that a
-forced auth failure (e.g. logging out) is reported without any API-key retry.
+Confirm in the structural debug log that the model call shows
+`toolProtocolMode: "codex-mcp"` (not `fenced-text`), that `mcp__eshyra__roll`
+appears in `forwardedToolNames`, and that an executed `roll` tool call is
+recorded for the turn. Then confirm that a forced auth failure (e.g. logging
+out) is reported without any API-key retry.
 
-> CLI/config provider selection for `openai` is wired in a follow-up bead — see
-> `eshyra-jl8n`'s follow-ups. Until then, instantiate `CodexSdkMcpModelClient`
-> directly (as the unit tests do) to exercise the adapter.
+The structural log records metadata only, so it cannot show which instructions
+Codex loaded inside its harness. Project-instruction suppression is evidenced
+instead at the harness boundary: each turn runs Codex in a fresh, empty
+temporary working directory (no project `AGENTS.md` in reach) with
+`project_doc_max_bytes = 0`, which `codexSdkMcpClient.test.ts` asserts is passed
+to the SDK.
