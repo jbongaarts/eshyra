@@ -473,6 +473,20 @@ function findSourceBuiltSqlite(modulesDir) {
   return found;
 }
 
+/**
+ * Reset between install attempts: a fresh prefix, and no cached prebuilds.
+ * prebuild-install keeps a downloaded archive in `<npm cache>/_prebuilds`
+ * BEFORE unpacking it, keeps it when unpacking fails, and reuses it without a
+ * new request, and npm's --prefer-online does not bypass that cache. A single
+ * corrupt download would otherwise make every retry compile from source
+ * (eshyra-4cq0.1 S3).
+ */
+function resetInstallForRetry(appPrefix, cache) {
+  rmSync(appPrefix, { recursive: true, force: true });
+  mkdirSync(appPrefix, { recursive: true });
+  rmSync(join(cache, '_prebuilds'), { recursive: true, force: true });
+}
+
 /** Recursively find the first file whose path ends with `suffix`. */
 function findFile(dir, suffix) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -778,10 +792,9 @@ async function main() {
       }
       console.warn(
         `! attempt ${attempt}: better-sqlite3 fell back to a source build ` +
-          `(${detail}); reinstalling into a fresh prefix…`,
+          `(${detail}); reinstalling with a fresh prefix and no cached prebuilds…`,
       );
-      rmSync(appPrefix, { recursive: true, force: true });
-      mkdirSync(appPrefix, { recursive: true });
+      resetInstallForRetry(appPrefix, cache);
     }
 
     console.log('• assembling staging tree…');
@@ -930,6 +943,7 @@ export {
   removeBinShimsFor,
   renderPosixLauncher,
   renderWindowsLauncher,
+  resetInstallForRetry,
   resolveEdition,
   resolveVersion,
   VERSION_SENTINEL,

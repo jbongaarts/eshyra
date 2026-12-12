@@ -1,9 +1,16 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   findSourceBuiltSqlite,
+  resetInstallForRetry,
   // @ts-expect-error - .mjs tooling script without type declarations
 } from '../../../scripts/release/build-release-artifact.mjs';
 
@@ -60,5 +67,26 @@ describe('findSourceBuiltSqlite', () => {
         ]),
       },
     ]);
+  });
+});
+
+describe('resetInstallForRetry', () => {
+  // A corrupt download is cached by prebuild-install before it is unpacked and
+  // reused without a new request, so a retry that kept it would compile from
+  // source again however healthy the next response would have been.
+  it('empties the install prefix and evicts cached prebuilds, keeping the rest of the npm cache', () => {
+    const prefix = join(modules, 'app');
+    const cache = join(modules, 'npm-cache');
+    mkdirSync(join(prefix, 'lib', 'node_modules'), { recursive: true });
+    mkdirSync(join(cache, '_prebuilds'), { recursive: true });
+    mkdirSync(join(cache, '_cacache'), { recursive: true });
+    writeFileSync(join(cache, '_prebuilds', 'corrupt.tar.gz'), 'x');
+
+    resetInstallForRetry(prefix, cache);
+
+    expect(existsSync(join(prefix, 'lib'))).toBe(false);
+    expect(existsSync(prefix)).toBe(true);
+    expect(existsSync(join(cache, '_prebuilds'))).toBe(false);
+    expect(existsSync(join(cache, '_cacache'))).toBe(true);
   });
 });
