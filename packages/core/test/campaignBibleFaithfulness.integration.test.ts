@@ -26,7 +26,7 @@ import { resolveLiveModelAuth } from './support/liveModelAuth.js';
  * `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN` (API key wins when both are
  * set) and is part of the documented set of always-skipped tests when no
  * provider credential is supplied (see `AGENTS.md`). The default model is
- * Opus 4.8; `ESHYRA_MODEL` overrides it.
+ * Opus 5.5; `ESHYRA_MODEL` overrides it.
  */
 
 const liveAuth = resolveLiveModelAuth();

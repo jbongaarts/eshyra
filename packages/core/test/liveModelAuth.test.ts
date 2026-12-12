@@ -55,11 +55,11 @@ describe('resolveLiveModelAuth', () => {
     expect(result.auth.env.ANTHROPIC_API_KEY === API_KEY).toBe(true);
   });
 
-  it('defaults the model to Opus 4.8 and honors ESHYRA_MODEL override', () => {
+  it('defaults the model to Opus 5.5 and honors ESHYRA_MODEL override', () => {
     const def = resolveLiveModelAuth({ ANTHROPIC_API_KEY: API_KEY });
     if (!def.available) throw new Error('expected available auth');
     expect(def.model).toBe(DEFAULT_LIVE_MODEL);
-    expect(DEFAULT_LIVE_MODEL).toBe('claude-opus-4-8');
+    expect(DEFAULT_LIVE_MODEL).toBe('claude-opus-5-5');
 
     const overridden = resolveLiveModelAuth({
       ANTHROPIC_API_KEY: API_KEY,

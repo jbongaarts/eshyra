@@ -57,8 +57,8 @@ export type AdapterFamily = 'agent-harness' | 'api-native';
  * floor, not a hard pin — override with `ESHYRA_MODEL`.
  */
 const DEFAULT_DM_MODEL: Record<ProviderVendor, string> = {
-  anthropic: 'claude-opus-4-8',
-  openai: 'gpt-6.1-sol',
+  anthropic: 'claude-opus-5-5',
+  openai: 'gpt-6.2-sol',
 };
 
 /**
@@ -70,7 +70,7 @@ const DEFAULT_DM_MODEL: Record<ProviderVendor, string> = {
  * available on the subscription).
  */
 const DEFAULT_AUDIT_MODEL_BY_VENDOR: Record<ProviderVendor, string> = {
-  anthropic: 'claude-haiku-4-5-20251001',
+  anthropic: 'claude-haiku-5-5',
   openai: 'gpt-6-luna',
 };
 
