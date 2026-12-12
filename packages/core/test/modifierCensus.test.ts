@@ -10,8 +10,6 @@ import { FEATURE_MODIFIER_CENSUS } from '../src/rules/modifierCensus/features.js
 import {
   MODIFIER_CENSUS,
   MODIFIER_CENSUS_MANIFEST,
-  PENDING_STAGE2_NESTED_MODIFIERS,
-  PENDING_STAGE2_UNRESOLVED_BINDINGS,
 } from '../src/rules/modifierCensus/index.js';
 import { ITEM_MODIFIER_CENSUS } from '../src/rules/modifierCensus/items.js';
 import { SPELL_MODIFIER_CENSUS } from '../src/rules/modifierCensus/spells.js';
@@ -1032,31 +1030,6 @@ describe('R1(c) and R4: bindings resolve against the owning record', () => {
       }),
     ).toEqual([]);
   });
-
-  it('keeps the committed unresolved-binding list exact and fails on a stale entry', () => {
-    expect(PENDING_STAGE2_UNRESOLVED_BINDINGS).toEqual([
-      { recordKey: 'action:help', path: '/mechanics', ordinal: 0 },
-      { recordKey: 'action:help', path: '/mechanics', ordinal: 1 },
-    ]);
-    const r = bound({ choiceOptionId: 'opt-a' });
-    const choices = [{ id: 'c', options: [{ id: 'opt-a' }] }];
-    const stale = [
-      { recordKey: 'feature:champion:extra', path: '/mechanics', ordinal: 0 },
-    ];
-    expect(() =>
-      applyModifierCensus([champion(choices)], [r], {
-        ...strict,
-        pendingBindings: stale,
-      }),
-    ).toThrow(
-      /listed as an unresolved binding pending stage 2 but its binding resolves/,
-    );
-    // A listed entry that really is unresolved is tolerated.
-    applyModifierCensus([champion(undefined)], [r], {
-      ...strict,
-      pendingBindings: stale,
-    });
-  });
 });
 
 describe('R2: the strict check scans every mechanics tree recursively', () => {
@@ -1071,16 +1044,13 @@ describe('R2: the strict check scans every mechanics tree recursively', () => {
   const strictAll = {
     requireCompleteCensus: true,
     requireEveryModifierCovered: true,
-    pendingNested: [],
   } as const;
-  const problems = (
-    record: RulesRecord,
-    pendingNested = strictAll.pendingNested,
-  ) =>
-    checkRecordAgainstModifierCensus(record, new ModifierCensusIndex([]), {
-      ...strictAll,
-      pendingNested,
-    });
+  const problems = (record: RulesRecord) =>
+    checkRecordAgainstModifierCensus(
+      record,
+      new ModifierCensusIndex([]),
+      strictAll,
+    );
 
   it.each([
     [
@@ -1146,35 +1116,6 @@ describe('R2: the strict check scans every mechanics tree recursively', () => {
     ).toEqual([]);
   });
 
-  it('allowlists exactly the named entries and fails on a stale entry', () => {
-    const record = nested([], {
-      levels: [{ effects: [{ kind: 'a', mode: 'disadvantage' }] }],
-    });
-    const entry = {
-      recordKey: 'condition:test',
-      path: '/mechanics/levels/0/effects/0',
-    };
-    expect(problems(record, [entry])).toEqual([]);
-    expect(
-      problems(record, [
-        { ...entry, path: '/mechanics/levels/1/effects/0' },
-      ]).map((p) => p.code),
-    ).toEqual(['effect-without-row', 'pending-entry-stale']);
-    // Once the representation is gone the entry fails as stale.
-    expect(problems(nested([]), [entry]).map((p) => p.code)).toEqual([
-      'pending-entry-stale',
-    ]);
-    // A record the import never emits fails the whole import.
-    expect(() =>
-      applyModifierCensus([nested([])], [], {
-        ...strictAll,
-        pendingNested: [{ recordKey: 'condition:gone', path: '/mechanics/x' }],
-      }),
-    ).toThrow(
-      /listed as a nested modifier pending stage 2 but the record was not emitted/,
-    );
-  });
-
   it('does not double-count a census-owned entry, but flags a nested one beside it', () => {
     const owned = applyModifierCensus(
       [creature()],
@@ -1204,66 +1145,17 @@ describe('R2: the strict check scans every mechanics tree recursively', () => {
     ).toEqual(['/traits/0/mechanics/effects/1/tradeoff']);
   });
 
-  it('pins the exact legacy nested representations the committed pack still carries', () => {
-    expect(PENDING_STAGE2_NESTED_MODIFIERS).toEqual([
-      {
-        recordKey: 'condition:exhaustion',
-        path: '/mechanics/levels/0/effects/0',
-      },
-      {
-        recordKey: 'condition:exhaustion',
-        path: '/mechanics/levels/2/effects/0',
-      },
-      {
-        recordKey: 'condition:exhaustion',
-        path: '/mechanics/levels/2/effects/1',
-      },
-      {
-        recordKey: 'creature:berserker',
-        path: '/traits/0/mechanics/effects/0/benefit',
-      },
-      {
-        recordKey: 'creature:berserker',
-        path: '/traits/0/mechanics/effects/0/tradeoff',
-      },
-      {
-        recordKey: 'creature:minotaur',
-        path: '/traits/2/mechanics/effects/0/benefit',
-      },
-      {
-        recordKey: 'creature:minotaur',
-        path: '/traits/2/mechanics/effects/0/tradeoff',
-      },
-      {
-        recordKey: 'magic-item:horn-of-blasting',
-        path: '/mechanics/effects/0/glassOrCrystalSaveMode',
-      },
-      {
-        recordKey: 'magic-item:staff-of-withering',
-        path: '/mechanics/effects/0/failedSaveEffect',
-      },
-    ]);
-  });
-
-  it('with the allowlist removed, the committed pack fails on exactly those entries', () => {
+  it('the committed pack carries no modifier representation outside the census (no allowlist)', () => {
     const pack = loadRulesPackFromDirectory(PACK_DIR);
-    const found = auditSrdStructure(pack, {
-      modifierCensus: new ModifierCensusIndex(MODIFIER_CENSUS),
-      requireCompleteModifierCensus: true,
-    }).filter((f) => f.category === 'modifier-census');
-    // The default allowlist still applies in the audit; the finding set is empty.
-    expect(found).toEqual([]);
     const index = new ModifierCensusIndex(MODIFIER_CENSUS);
     const flagged = pack.records.flatMap((record) =>
       checkRecordAgainstModifierCensus(record, index, {
         requireCompleteCensus: true,
         requireEveryModifierCovered: true,
-        pendingNested: [],
-        pendingBindings: PENDING_STAGE2_UNRESOLVED_BINDINGS,
         recordLookup: (k) => pack.records.find((r) => r.key === k),
       }).map((p) => ({ recordKey: record.key, path: p.path })),
     );
-    expect(flagged).toEqual(PENDING_STAGE2_NESTED_MODIFIERS);
+    expect(flagged).toEqual([]);
   });
 });
 
@@ -1279,8 +1171,6 @@ describe('R3: membership and row-loss evidence', () => {
   const strict = {
     requireCompleteCensus: true,
     requireEveryModifierCovered: true,
-    pendingBindings: PENDING_STAGE2_UNRESOLVED_BINDINGS,
-    pendingNested: [],
   } as const;
 
   it('the committed manifest records the two Help rows and their emitter input count', () => {

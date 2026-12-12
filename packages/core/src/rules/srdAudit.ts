@@ -46,7 +46,6 @@ import {
   type ModifierCensusIndex,
   modifierCensusIndex,
   modifierCensusRecordsMissingFrom,
-  pendingNestedRecordsMissingFrom,
 } from './modifierCensusCheck.js';
 import type { RulesPack, RulesRecord } from './types.js';
 
@@ -1683,20 +1682,6 @@ export function auditSrdStructure(
         lookup,
       ),
     );
-  }
-  if (
-    options.modifierCensus === undefined &&
-    (options.requireEveryModifierCovered ?? requireCompleteModifiers)
-  ) {
-    for (const key of pendingNestedRecordsMissingFrom(pack.records)) {
-      findings.push({
-        category: 'modifier-census',
-        key,
-        kind: 'modifier-census',
-        name: key,
-        detail: `${key} is listed as a nested modifier pending stage 2 but the pack has no such record`,
-      });
-    }
   }
   if (requireCompleteModifiers) {
     for (const key of modifierCensusRecordsMissingFrom(

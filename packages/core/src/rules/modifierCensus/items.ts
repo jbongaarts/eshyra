@@ -9,10 +9,11 @@ const SOL = 'gpt-6.2-sol';
  * printed sentence in the record's `description`; `notes` records the old
  * heuristic value a row replaces. Kept sorted by (recordKey, path, ordinal).
  *
- * Equipment records carry no `mechanics.effects` modifiers: their advantage and
- * disadvantage prints (antitoxin, crowbar, magnifying glass, ram, lance, the
- * armor stealth column) are typed by `useProfile` / armor data and are not
- * roll-modifier effect entries.
+ * Equipment records' own prints (antitoxin, crowbar, magnifying glass, ram,
+ * lance) are decided in `equipment.ts`. The nested owners the strict check
+ * used to allowlist (the Horn of Blasting and Staff of Withering triggered
+ * effect payloads, at `/mechanics/effects/0`) are decided here
+ * (eshyra-o5pb.4.11, Sol final review R2).
  */
 export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   {
@@ -520,6 +521,29 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       'Re-decided on the extended schema (eshyra-o5pb.4.5): typed aura area as on the self row; "all creatures friendly to you in the aura" is the allies-of-self holder; ambiguity high -> low. Added entry: the old pack folded the allies into the self entry’s condition string.',
   },
   {
+    recordKey: 'magic-item:horn-of-blasting',
+    path: '/mechanics/effects/0',
+    ordinal: 0,
+    sourceText:
+      'Creatures and objects made of glass or crystal have disadvantage on the saving throw and take 10d6 thunder damage instead of 5d6.',
+    value: {
+      mode: 'disadvantage',
+      holder: 'quoted',
+      holderQuote: 'Creatures and objects made of glass or crystal',
+      rolls: [
+        {
+          category: 'savingThrow',
+          ability: ['constitution'],
+          againstQuotes: ['the saving throw'],
+        },
+      ],
+    },
+    decidedBy: 'claude-sonnet-5-5',
+    ambiguity: 'low',
+    notes:
+      'migrated from the legacy triggeredEffect.glassOrCrystalSaveMode string nested in the blow-horn payload (Sol R2); the payload keeps its own damage dice, so the glass-or-crystal 10d6 stays with the owning procedure. "The saving throw" is the horn blast\'s DC 15 Constitution save of the preceding printed sentence.',
+  },
+  {
     recordKey: 'magic-item:iron-flask',
     path: '/mechanics',
     ordinal: 0,
@@ -709,40 +733,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
     notes:
-      'Re-decided on the extended schema (eshyra-o5pb.4.5): "you make to climb" moved from againstQuotes to purposeQuote; ambiguity high -> low. The record carries two entries for this one printed advantage (see ordinal 1). Old: condition "checks to climb during one-hour duration".',
-  },
-  {
-    recordKey: 'magic-item:potion-of-climbing',
-    path: '/mechanics',
-    ordinal: 1,
-    sourceText:
-      'When you drink this potion, you gain a climbing speed equal to your walking speed for 1 hour. During this time, you have advantage on Strength (Athletics) checks you make to climb.',
-    value: {
-      id: 'climb-advantage',
-      mode: 'advantage',
-      holder: 'self',
-      rolls: [
-        {
-          category: 'abilityCheck',
-          ability: ['strength'],
-          skill: ['Athletics'],
-          purposeQuote: 'you make to climb',
-        },
-      ],
-      window: {
-        kind: 'duration',
-        quote: 'for 1 hour',
-        duration: {
-          kind: 'timed',
-          amount: 1,
-          unit: 'hour',
-        },
-      },
-    },
-    decidedBy: 'claude-sonnet-5-5',
-    ambiguity: 'low',
-    notes:
-      'Re-decided on the extended schema (eshyra-o5pb.4.5): purposeQuote as on ordinal 0. Duplicate of the ordinal-0 advantage; the pack emits both (Sol counts both) and the drink operation references this one by id, so both are typed identically. Old: kind checkBonus {ability strength, skill athletics, mode advantage, scope "checks to climb", duration 1 hour}.',
+      'Re-decided on the extended schema (eshyra-o5pb.4.5): "you make to climb" moved from againstQuotes to purposeQuote. One source-backed grant, one effect id (eshyra-o5pb.4.11, Sol R9): the former second entry (climb-advantage) was a duplicate of the same printed advantage; the drink operation now applies this effect, and its F8 readiness clause is the one derived from this id. Old: condition "checks to climb during one-hour duration".',
   },
   {
     recordKey: 'magic-item:ring-of-elemental-command',
@@ -1068,6 +1059,43 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
     notes: 'Old: condition "against spells"; holding gate absent (Sol W54).',
+  },
+  {
+    recordKey: 'magic-item:staff-of-withering',
+    path: '/mechanics/effects/0',
+    ordinal: 0,
+    sourceText:
+      'In addition, the target must succeed on a DC 15 Constitution saving throw or have disadvantage for 1 hour on any ability check or saving throw that uses Strength or Constitution.',
+    value: {
+      mode: 'disadvantage',
+      holder: 'target',
+      rolls: [
+        {
+          category: 'abilityCheck',
+          ability: ['strength', 'constitution'],
+        },
+        {
+          category: 'savingThrow',
+          ability: ['strength', 'constitution'],
+        },
+      ],
+      gates: [
+        {
+          kind: 'on-failed-save',
+          quote:
+            'must succeed on a DC 15 Constitution saving throw or have disadvantage',
+        },
+      ],
+      window: {
+        kind: 'duration',
+        quote: 'for 1 hour',
+        duration: { kind: 'timed', amount: 1, unit: 'hour' },
+      },
+    },
+    decidedBy: 'claude-sonnet-5-5',
+    ambiguity: 'low',
+    notes:
+      'migrated from the legacy triggeredEffect.failedSaveEffect sentence nested in the withering-strike payload (Sol R2); the payload keeps its trigger, extra damage, save and duration',
   },
   {
     recordKey: 'magic-item:wand-of-binding',

@@ -22,7 +22,6 @@ import * as featureModifierCensus from '../src/rules/modifierCensus/features.js'
 import * as modifierCensus from '../src/rules/modifierCensus/index.js';
 import * as itemModifierCensus from '../src/rules/modifierCensus/items.js';
 import * as modifierCensusManifest from '../src/rules/modifierCensus/manifest.js';
-import * as modifierCensusPending from '../src/rules/modifierCensus/pendingStage2.js';
 import * as spellModifierCensus from '../src/rules/modifierCensus/spells.js';
 import * as modifierCensusCheck from '../src/rules/modifierCensusCheck.js';
 import * as rollModifierShape from '../src/rules/rollModifierShape.js';
@@ -38,7 +37,6 @@ const MODULES = {
   itemModifierCensus,
   featureModifierCensus,
   modifierCensusManifest,
-  modifierCensusPending,
   modifierCensusCheck,
   rollModifierShape,
 };

@@ -58,16 +58,6 @@ describe('corrected creature accepted-prose entries (eshyra-o9bd.18.7.9)', () =>
     const recklessAttack = {
       kind: 'recklessAttack',
       activation: { timing: 'start-of-turn', optional: true },
-      benefit: {
-        rolls: 'all-melee-weapon-attack-rolls',
-        mode: 'advantage',
-        duration: 'current-turn',
-      },
-      tradeoff: {
-        rolls: 'all-attack-rolls-against-self',
-        mode: 'advantage',
-        duration: 'until-start-of-next-turn',
-      },
     };
     expect(
       creatureEntry('creature:berserker', 'traits', 'Reckless').mechanics

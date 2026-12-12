@@ -18,7 +18,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     path: '/actions/7/mechanics',
     ordinal: 0,
     sourceText:
-      'Each creature in that area must succeed on a DC 21 Strength saving throw or have disadvantage on Strength-based attack rolls, Strength checks, and Strength saving throws for 1 minute.',
+      'Each creature in that area must succeed on a DC 21 Strength saving throw or have disadvantage on Strength-based attack rolls, Strength checks, and Strength saving throws for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.',
     value: {
       mode: 'disadvantage',
       holder: 'target',
@@ -36,6 +36,13 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           ability: ['strength'],
         },
       ],
+      gates: [
+        {
+          kind: 'on-failed-save',
+          quote:
+            'must succeed on a DC 21 Strength saving throw or have disadvantage',
+        },
+      ],
       window: {
         kind: 'duration',
         quote: 'for 1 minute',
@@ -45,16 +52,25 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           unit: 'minute',
         },
       },
+      endsWhen: [
+        {
+          kind: 'on-successful-save',
+          quote:
+            'A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success',
+        },
+      ],
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
+    notes:
+      'Sol R7: the failed-save gate and the successful repeat-save termination of the one-minute penalty were outside the value; a creature that succeeds on the initial save or ends the effect early no longer reads as penalized.',
   },
   {
     recordKey: 'creature:ancient-gold-dragon',
     path: '/actions/7/mechanics',
     ordinal: 0,
     sourceText:
-      'Each creature in that area must succeed on a DC 24 Strength saving throw or have disadvantage on Strength-based attack rolls, Strength checks, and Strength saving throws for 1 minute.',
+      'Each creature in that area must succeed on a DC 24 Strength saving throw or have disadvantage on Strength-based attack rolls, Strength checks, and Strength saving throws for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.',
     value: {
       mode: 'disadvantage',
       holder: 'target',
@@ -72,6 +88,13 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           ability: ['strength'],
         },
       ],
+      gates: [
+        {
+          kind: 'on-failed-save',
+          quote:
+            'must succeed on a DC 24 Strength saving throw or have disadvantage',
+        },
+      ],
       window: {
         kind: 'duration',
         quote: 'for 1 minute',
@@ -81,9 +104,18 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           unit: 'minute',
         },
       },
+      endsWhen: [
+        {
+          kind: 'on-successful-save',
+          quote:
+            'A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success',
+        },
+      ],
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
+    notes:
+      'Sol R7: the failed-save gate and the successful repeat-save termination of the one-minute penalty were outside the value; a creature that succeeds on the initial save or ends the effect early no longer reads as penalized.',
   },
   {
     recordKey: 'creature:androsphinx',
@@ -323,6 +355,60 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     ambiguity: 'low',
     notes:
       'Replaces heuristic savingThrowModifier {"mode":"advantage","against":"spells and other magical effects"}.',
+  },
+  {
+    recordKey: 'creature:berserker',
+    path: '/traits/0/mechanics',
+    ordinal: 0,
+    sourceText:
+      'At the start of its turn, the berserker can gain advantage on all melee weapon attack rolls during that turn, but attack rolls against it have advantage until the start of its next turn.',
+    value: {
+      mode: 'advantage',
+      holder: 'self',
+      rolls: [
+        {
+          category: 'attack',
+          attackForm: ['melee', 'weapon'],
+        },
+      ],
+      activation: {
+        kind: 'elective',
+        quote: 'At the start of its turn, the berserker can gain advantage',
+      },
+      window: {
+        kind: 'duration',
+        quote: 'during that turn',
+        duration: { kind: 'special' },
+      },
+    },
+    decidedBy: 'claude-sonnet-5-5',
+    ambiguity: 'low',
+    notes:
+      'migrated from the legacy recklessAttack.benefit nested payload (Sol R2); the elective start-of-turn procedure stays on the recklessAttack effect, which no longer carries the grant',
+  },
+  {
+    recordKey: 'creature:berserker',
+    path: '/traits/0/mechanics',
+    ordinal: 1,
+    sourceText:
+      'At the start of its turn, the berserker can gain advantage on all melee weapon attack rolls during that turn, but attack rolls against it have advantage until the start of its next turn.',
+    value: {
+      mode: 'advantage',
+      holder: 'attackers-against-holder',
+      rolls: [{ category: 'attack' }],
+      activation: {
+        kind: 'elective',
+        quote: 'At the start of its turn, the berserker can gain advantage',
+      },
+      window: {
+        kind: 'until',
+        quote: 'until the start of its next turn',
+      },
+    },
+    decidedBy: 'claude-sonnet-5-5',
+    ambiguity: 'low',
+    notes:
+      'migrated from the legacy recklessAttack.tradeoff nested payload (Sol R2); it applies only when the creature elected the grant at the start of its turn',
   },
   {
     recordKey: 'creature:black-bear',
@@ -1182,6 +1268,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           category: 'abilityCheck',
         },
       ],
+      gates: [{ kind: 'quoted', quote: 'If the golem takes fire damage' }],
       window: {
         kind: 'until',
         quote: 'until the end of its next turn',
@@ -1190,7 +1277,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
     notes:
-      'Replaces heuristic attackRollModifier {"mode":"disadvantage","constraint":"and ability checks until the end of its next turn"}.',
+      'Replaces heuristic attackRollModifier {"mode":"disadvantage","constraint":"and ability checks until the end of its next turn"}. Sol R7: the fire-damage trigger is now a quoted gate, so an ordinary turn without fire damage carries no penalty.',
   },
   {
     recordKey: 'creature:flesh-golem',
@@ -1671,7 +1758,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     path: '/actions/3/mechanics',
     ordinal: 0,
     sourceText:
-      'Each creature in that area must succeed on a DC 13 Strength saving throw or have disadvantage on Strength-based attack rolls, Strength checks, and Strength saving throws for 1 minute.',
+      'Each creature in that area must succeed on a DC 13 Strength saving throw or have disadvantage on Strength-based attack rolls, Strength checks, and Strength saving throws for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.',
     value: {
       mode: 'disadvantage',
       holder: 'target',
@@ -1689,6 +1776,13 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           ability: ['strength'],
         },
       ],
+      gates: [
+        {
+          kind: 'on-failed-save',
+          quote:
+            'must succeed on a DC 13 Strength saving throw or have disadvantage',
+        },
+      ],
       window: {
         kind: 'duration',
         quote: 'for 1 minute',
@@ -1698,9 +1792,18 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           unit: 'minute',
         },
       },
+      endsWhen: [
+        {
+          kind: 'on-successful-save',
+          quote:
+            'A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success',
+        },
+      ],
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
+    notes:
+      'Sol R7: the failed-save gate and the successful repeat-save termination of the one-minute penalty were outside the value; a creature that succeeds on the initial save or ends the effect early no longer reads as penalized.',
   },
   {
     recordKey: 'creature:grick',
@@ -2451,6 +2554,60 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     ambiguity: 'low',
     notes:
       'Replaces heuristic attackRollModifier {"mode":"advantage","constraint":"against any creature grappled by it"}.',
+  },
+  {
+    recordKey: 'creature:minotaur',
+    path: '/traits/2/mechanics',
+    ordinal: 0,
+    sourceText:
+      'At the start of its turn, the minotaur can gain advantage on all melee weapon attack rolls it makes during that turn, but attack rolls against it have advantage until the start of its next turn.',
+    value: {
+      mode: 'advantage',
+      holder: 'self',
+      rolls: [
+        {
+          category: 'attack',
+          attackForm: ['melee', 'weapon'],
+        },
+      ],
+      activation: {
+        kind: 'elective',
+        quote: 'At the start of its turn, the minotaur can gain advantage',
+      },
+      window: {
+        kind: 'duration',
+        quote: 'during that turn',
+        duration: { kind: 'special' },
+      },
+    },
+    decidedBy: 'claude-sonnet-5-5',
+    ambiguity: 'low',
+    notes:
+      'migrated from the legacy recklessAttack.benefit nested payload (Sol R2); the elective start-of-turn procedure stays on the recklessAttack effect, which no longer carries the grant',
+  },
+  {
+    recordKey: 'creature:minotaur',
+    path: '/traits/2/mechanics',
+    ordinal: 1,
+    sourceText:
+      'At the start of its turn, the minotaur can gain advantage on all melee weapon attack rolls it makes during that turn, but attack rolls against it have advantage until the start of its next turn.',
+    value: {
+      mode: 'advantage',
+      holder: 'attackers-against-holder',
+      rolls: [{ category: 'attack' }],
+      activation: {
+        kind: 'elective',
+        quote: 'At the start of its turn, the minotaur can gain advantage',
+      },
+      window: {
+        kind: 'until',
+        quote: 'until the start of its next turn',
+      },
+    },
+    decidedBy: 'claude-sonnet-5-5',
+    ambiguity: 'low',
+    notes:
+      'migrated from the legacy recklessAttack.tradeoff nested payload (Sol R2); it applies only when the creature elected the grant at the start of its turn',
   },
   {
     recordKey: 'creature:mule',
@@ -3954,7 +4111,7 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     path: '/actions/5/mechanics',
     ordinal: 0,
     sourceText:
-      'Each creature in that area must succeed on a DC 17 Strength saving throw or have disadvantage on Strength-based attack rolls, Strength checks, and Strength saving throws for 1 minute.',
+      'Each creature in that area must succeed on a DC 17 Strength saving throw or have disadvantage on Strength-based attack rolls, Strength checks, and Strength saving throws for 1 minute. A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.',
     value: {
       mode: 'disadvantage',
       holder: 'target',
@@ -3972,6 +4129,13 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           ability: ['strength'],
         },
       ],
+      gates: [
+        {
+          kind: 'on-failed-save',
+          quote:
+            'must succeed on a DC 17 Strength saving throw or have disadvantage',
+        },
+      ],
       window: {
         kind: 'duration',
         quote: 'for 1 minute',
@@ -3981,8 +4145,17 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           unit: 'minute',
         },
       },
+      endsWhen: [
+        {
+          kind: 'on-successful-save',
+          quote:
+            'A creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success',
+        },
+      ],
     },
     decidedBy: 'claude-sonnet-5-5',
     ambiguity: 'low',
+    notes:
+      'Sol R7: the failed-save gate and the successful repeat-save termination of the one-minute penalty were outside the value; a creature that succeeds on the initial save or ends the effect early no longer reads as penalized.',
   },
 ];

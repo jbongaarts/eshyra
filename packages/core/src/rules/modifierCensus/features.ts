@@ -8,18 +8,11 @@ import type { ModifierCensusRow } from './types.js';
  * sentence; none copies the heuristic's value. Kept sorted by
  * (recordKey, path, ordinal).
  *
- * Deliberate omissions, each reported on eshyra-vwcl.4:
- * - `rule:*` and `table:*` printed modifiers: those records carry the prose in
- *   `data.text` / `data.rows` and have no owning `mechanics` object, so the
- *   census machinery (owning-prose binding, `/mechanics` pointers) cannot
- *   address them.
- * - `condition:exhaustion` levels: the entries sit under
- *   `/mechanics/levels/N`, which is not a `/mechanics` pointer.
- * - `feature:champion:additional-fighting-style` Protection: the printed
- *   sentence lives only in an option's `text`, and option-level mechanics
- *   accept proficiency effects only.
- * - `feature:ranger:feral-senses` and `feature:rogue:elusive`: they suppress
- *   disadvantage / advantage rather than grant it; `mode` has no such value.
+ * Rule, table and equipment modifiers are decided in `rules.ts`, `tables.ts`
+ * and `equipment.ts`. The nested owners the strict check used to allowlist
+ * (Exhaustion's `/mechanics/levels/N`) and the suppression and inherited-option
+ * cases (Feral Senses, Elusive, Champion's second Protection) are decided here
+ * (eshyra-o5pb.4.11, Sol final review R1, R2).
  */
 
 const DECIDER = 'claude-sonnet-5-5';
@@ -82,12 +75,16 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         kind: 'until',
         quote: 'before the start of your next turn',
       },
-      binding: { choiceOptionId: 'aid-task' },
+      binding: {
+        optionQuote:
+          'When you take the Help action, the creature you aid gains advantage on the next ability check',
+      },
+      instanceQuote: 'the creature you aid gains advantage',
     },
     decidedBy: DECIDER,
     ambiguity: 'low',
     notes:
-      'was abilityCheckModifier subject helped-creature, timing next-ability-check-before-start-of-your-next-turn, constraint check-must-perform-the-task-you-helped-with, choice help:use/aid-task',
+      'was abilityCheckModifier subject helped-creature, timing next-ability-check-before-start-of-your-next-turn, constraint check-must-perform-the-task-you-helped-with. The Help record types no choice, so the former choiceOptionId aid-task resolved to nothing (Sol R4/R6); the variant is now named by its own printed words (binding.optionQuote) and the beneficiary is bound to this Help use by instanceQuote.',
   },
   {
     recordKey: 'action:help',
@@ -104,7 +101,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           occurrence: { kind: 'first', quote: 'the first attack roll' },
         },
       ],
-      target: { kind: 'any' },
+      target: { kind: 'record-target', quote: 'the target' },
       gates: [
         {
           kind: 'within-distance',
@@ -113,12 +110,16 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         },
       ],
       window: { kind: 'until', quote: 'before your next turn' },
-      binding: { choiceOptionId: 'aid-attack' },
+      binding: {
+        optionQuote:
+          'Alternatively, you can aid a friendly creature in attacking a creature within 5 feet of you',
+      },
+      instanceQuote: 'If your ally attacks the target before your next turn',
     },
     decidedBy: DECIDER,
     ambiguity: 'low',
     notes:
-      'was attackRollModifier subject helped-friendly-creature, timing before-your-next-turn, appliesTo first-attack-roll-against-target, targetConstraint target-creature-within-5-feet-of-you, choice help:use/aid-attack',
+      'was attackRollModifier subject helped-friendly-creature, timing before-your-next-turn, appliesTo first-attack-roll-against-target, targetConstraint target-creature-within-5-feet-of-you. Sol R6: target.kind was any, so an ally attacking a different enemy within 5 feet of the helper read as helped. The nominated enemy is "the target" of this Help use (record-target) and instanceQuote binds the aided ally and that one enemy to the same use; the former choiceOptionId aid-attack resolved to nothing and is replaced by the printed words (binding.optionQuote).',
   },
 
   // ---- ancestry traits ---------------------------------------------------
@@ -327,6 +328,54 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       'Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.7 A1): KEEP. The printed charmer makes any ability check for social interaction with the charmed creature; the holder and purpose quotes identify both roles, so no doubt remains.',
     notes:
       'was abilityCheckModifier subject charmer, target conditioned, context social-interaction',
+  },
+  {
+    recordKey: 'condition:exhaustion',
+    path: '/mechanics/levels/0',
+    proseAt: '/levels/0/effect',
+    ordinal: 0,
+    sourceText: 'Disadvantage on ability checks',
+    value: {
+      mode: 'disadvantage',
+      holder: 'self',
+      rolls: [{ category: 'abilityCheck' }],
+    },
+    decidedBy: DECIDER,
+    ambiguity: 'low',
+    notes:
+      'migrated from the legacy abilityCheckModifier nested at mechanics.levels[0] (Sol R2). The level row is the printed source; the level applies to the creature at that level and every higher one by mechanics.levelApplication (current-and-lower), which the owning procedure keeps.',
+  },
+  {
+    recordKey: 'condition:exhaustion',
+    path: '/mechanics/levels/2',
+    proseAt: '/levels/2/effect',
+    ordinal: 0,
+    sourceText: 'Disadvantage on attack rolls and saving throws',
+    value: {
+      mode: 'disadvantage',
+      holder: 'self',
+      rolls: [{ category: 'attack' }],
+    },
+    decidedBy: DECIDER,
+    ambiguity: 'low',
+    notes:
+      'migrated from the legacy attackRollModifier nested at mechanics.levels[2] (Sol R2); the saving-throw half of the same printed row is ordinal 1',
+  },
+  {
+    recordKey: 'condition:exhaustion',
+    path: '/mechanics/levels/2',
+    proseAt: '/levels/2/effect',
+    ordinal: 1,
+    sourceText: 'Disadvantage on attack rolls and saving throws',
+    value: {
+      mode: 'disadvantage',
+      holder: 'self',
+      rolls: [{ category: 'savingThrow' }],
+    },
+    decidedBy: DECIDER,
+    ambiguity: 'low',
+    notes:
+      'migrated from the legacy savingThrowModifier nested at mechanics.levels[2] (Sol R2)',
   },
   {
     recordKey: 'condition:frightened',
@@ -707,7 +756,8 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       ],
       activation: {
         kind: 'elective',
-        quote: 'you can decide to attack recklessly',
+        quote:
+          'When you make your first attack on your turn, you can decide to attack recklessly',
       },
       window: {
         kind: 'duration',
@@ -718,7 +768,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     decidedBy: DECIDER,
     ambiguity: 'low',
     notes:
-      'was attackRollModifier attackType melee with free-text constraint "using Strength during this turn" (Sol W31: dropped weapon and activation)',
+      'was attackRollModifier attackType melee with free-text constraint "using Strength during this turn" (Sol W31: dropped weapon and activation). Sol R7: the activation quote now carries the printed limit "When you make your first attack on your turn", so electing after an earlier attack this turn is outside the value.',
   },
   {
     recordKey: 'feature:barbarian:reckless-attack',
@@ -732,24 +782,31 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       rolls: [{ category: 'attack' }],
       activation: {
         kind: 'elective',
-        quote: 'you can decide to attack recklessly',
+        quote:
+          'When you make your first attack on your turn, you can decide to attack recklessly',
       },
       window: { kind: 'until', quote: 'until your next turn' },
     },
     decidedBy: DECIDER,
     ambiguity: 'low',
     notes:
-      'was attackRollModifier subject attackers-against-you (Sol W32: dropped the activation and expiry)',
+      'was attackRollModifier subject attackers-against-you (Sol W32: dropped the activation and expiry). Sol R7: same first-attack activation limit as ordinal 0.',
   },
   {
     recordKey: 'feature:bard:countercharm',
     path: '/mechanics',
     ordinal: 0,
     sourceText:
-      'As an action, you can start a performance that lasts until the end of your next turn. During that time, you and any friendly creatures within 30 feet of you have advantage on saving throws against being frightened or charmed. A creature must be able to hear you to gain this benefit.',
+      'As an action, you can start a performance that lasts until the end of your next turn. During that time, you and any friendly creatures within 30 feet of you have advantage on saving throws against being frightened or charmed. A creature must be able to hear you to gain this benefit. The performance ends early if you are incapacitated or silenced or if you voluntarily end it (no action required).',
     value: {
       mode: 'advantage',
       holder: 'self',
+      gates: [
+        {
+          kind: 'can-perceive',
+          quote: 'A creature must be able to hear you to gain this benefit',
+        },
+      ],
       rolls: [
         {
           category: 'savingThrow',
@@ -757,18 +814,25 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         },
       ],
       window: { kind: 'until', quote: 'until the end of your next turn' },
+      endsWhen: [
+        {
+          kind: 'quoted',
+          quote:
+            'The performance ends early if you are incapacitated or silenced or if you voluntarily end it (no action required)',
+        },
+      ],
     },
     decidedBy: DECIDER,
     ambiguity: 'low',
     notes:
-      'was savingThrowModifier against "being frightened or charmed" (Sol W33: dropped the allies and the performance window)',
+      'was savingThrowModifier against "being frightened or charmed" (Sol W33: dropped the allies and the performance window). Sol R7: the hearability requirement ("A creature must be able to hear you") and the early end of the performance now ride on this row as well as the ally row.',
   },
   {
     recordKey: 'feature:bard:countercharm',
     path: '/mechanics',
     ordinal: 1,
     sourceText:
-      'As an action, you can start a performance that lasts until the end of your next turn. During that time, you and any friendly creatures within 30 feet of you have advantage on saving throws against being frightened or charmed. A creature must be able to hear you to gain this benefit.',
+      'As an action, you can start a performance that lasts until the end of your next turn. During that time, you and any friendly creatures within 30 feet of you have advantage on saving throws against being frightened or charmed. A creature must be able to hear you to gain this benefit. The performance ends early if you are incapacitated or silenced or if you voluntarily end it (no action required).',
     value: {
       mode: 'advantage',
       holder: 'allies-of-self',
@@ -786,10 +850,53 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         },
       ],
       window: { kind: 'until', quote: 'until the end of your next turn' },
+      endsWhen: [
+        {
+          kind: 'quoted',
+          quote:
+            'The performance ends early if you are incapacitated or silenced or if you voluntarily end it (no action required)',
+        },
+      ],
     },
     decidedBy: DECIDER,
     ambiguity: 'low',
-    notes: 'added (Sol W33): the friendly-creature half of the printed clause',
+    notes:
+      'added (Sol W33): the friendly-creature half of the printed clause. Sol R7: carries the early end of the performance as well.',
+  },
+  {
+    recordKey: 'feature:champion:additional-fighting-style',
+    path: '/mechanics',
+    proseAt: '/choices/0/options/4/text',
+    ordinal: 0,
+    sourceText:
+      'When a creature you can see attacks a target other than you that is within 5 feet of you, you can use your reaction to impose disadvantage on the attack roll. You must be wielding a shield.',
+    value: {
+      mode: 'disadvantage',
+      holder: 'attackers-against-target',
+      rolls: [{ category: 'attack' }],
+      target: {
+        kind: 'quoted',
+        quote: 'a target other than you that is within 5 feet of you',
+      },
+      gates: [
+        { kind: 'can-perceive', quote: 'a creature you can see' },
+        { kind: 'within-distance', feet: 5, quote: 'within 5 feet of you' },
+        { kind: 'quoted', quote: 'You must be wielding a shield' },
+      ],
+      activation: { kind: 'reaction', quote: 'you can use your reaction' },
+      binding: {
+        choiceRef: {
+          recordKey: 'feature:fighter:fighting-style',
+          optionId: 'fighting-style:protection',
+        },
+      },
+    },
+    decidedBy: DECIDER,
+    ambiguity: 'low',
+    basis:
+      'Same reading as the Paladin row, which Sol adjudicated (eshyra-o5pb.4.7 A7): the attack roll belongs to the protected target, distance and other-than-self describe that target, the shield belongs to the reacting fighter and the visibility gate describes the attacker.',
+    notes:
+      'omitted (Sol O36, R1): the Champion record types its own copy of the Fighter option but no modifier. The row quotes the option text at choices[0].options[4] (proseAt) and binds by choiceRef to the Fighter option the Champion inherits ("a second option from the Fighter Fighting Style class feature"); the Fighter keeps its own staged procedure and gets no row.',
   },
   {
     recordKey: 'feature:circle-of-the-land:lands-stride',
@@ -949,6 +1056,28 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     notes: 'omitted (Sol O40): the Intelligence half of the printed clause',
   },
   {
+    recordKey: 'feature:ranger:feral-senses',
+    path: '/mechanics',
+    ordinal: 0,
+    sourceText:
+      'When you attack a creature you can’t see, your inability to see it doesn’t impose disadvantage on your attack rolls against it.',
+    value: {
+      mode: 'suppress',
+      suppresses: ['disadvantage'],
+      suppressQuote:
+        'your inability to see it doesn’t impose disadvantage on your attack rolls against it',
+      holder: 'self',
+      rolls: [{ category: 'attack' }],
+      target: { kind: 'quoted', quote: 'a creature you can’t see' },
+    },
+    decidedBy: DECIDER,
+    ambiguity: 'high',
+    basis:
+      'The print forbids only the disadvantage that comes from the inability to see the target; whether a suppress entry removes disadvantage the attack has from independent causes (heavy armor, range) is not typed, and the value follows the print by naming the one cause in suppressQuote.',
+    notes:
+      'omitted (Sol O41, R1): the pack carried only blinded, deafened and invisible mention links. Disadvantage from independent causes can still apply.',
+  },
+  {
     recordKey: 'feature:ranger:lands-stride',
     path: '/mechanics',
     ordinal: 0,
@@ -969,6 +1098,25 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     decidedBy: DECIDER,
     ambiguity: 'low',
     notes: 'was savingThrowModifier against the same plants phrase',
+  },
+  {
+    recordKey: 'feature:rogue:elusive',
+    path: '/mechanics',
+    ordinal: 0,
+    sourceText:
+      'No attack roll has advantage against you while you aren’t incapacitated.',
+    value: {
+      mode: 'suppress',
+      suppresses: ['advantage'],
+      suppressQuote: 'No attack roll has advantage against you',
+      holder: 'attackers-against-holder',
+      rolls: [{ category: 'attack' }],
+      window: { kind: 'while', quote: 'while you aren’t incapacitated' },
+    },
+    decidedBy: DECIDER,
+    ambiguity: 'low',
+    notes:
+      'omitted (Sol O42, R1): the pack carried only an incapacitated exclusion link',
   },
   {
     recordKey: 'feature:sorcerer:metamagic',

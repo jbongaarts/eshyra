@@ -29,10 +29,6 @@ import {
   type ModifierCensusManifestEntry,
   type ModifierCensusRow,
   modifierCensusRowId,
-  PENDING_STAGE2_NESTED_MODIFIERS,
-  PENDING_STAGE2_UNRESOLVED_BINDINGS,
-  type PendingNestedModifier,
-  type PendingUnresolvedBinding,
 } from './modifierCensus/index.js';
 import {
   type RollModifierValue,
@@ -237,7 +233,6 @@ export type ModifierCensusProblemCode =
   | 'effect-mismatch'
   | 'effect-without-row'
   | 'binding-unresolved'
-  | 'pending-entry-stale'
   | 'manifest-mismatch';
 
 export interface ModifierCensusProblem {
@@ -268,10 +263,6 @@ export interface ModifierCensusCheckOptions {
    * `choiceRef` cannot resolve (a problem under `requireCompleteCensus`).
    */
   readonly recordLookup?: (key: string) => RulesRecord | undefined;
-  /** Legacy nested representations tolerated until stage 2. Default: the committed list. */
-  readonly pendingNested?: readonly PendingNestedModifier[];
-  /** Bindings tolerated unresolved until stage 2. Default: the committed list. */
-  readonly pendingBindings?: readonly PendingUnresolvedBinding[];
   /**
    * Committed key manifest to prove the rows (and the emitters' input counts)
    * against. Defaults to the committed manifest when the committed census is
@@ -558,9 +549,8 @@ function unresolvedBindings(
  * sourceText is not verbatim in the row's prose is a problem; a strict row's
  * bindings must resolve; with `requireEveryModifierCovered`, so must the
  * ENTIRE `mechanics` tree of the record be free of any advantage/disadvantage
- * representation no row accounts for (except the named stage-2 allowlist,
- * which itself must contain no stale entry). The same function judges a
- * committed pack (audit) and an importer build (after the rows were applied).
+ * representation no row accounts for. The same function judges a committed
+ * pack (audit) and an importer build (after the rows were applied).
  */
 export function checkRecordAgainstModifierCensus(
   record: RulesRecord,
@@ -612,35 +602,17 @@ export function checkRecordAgainstModifierCensus(
         });
       }
       if (options.requireCompleteCensus === true) {
-        const pendingBindings =
-          options.pendingBindings ?? PENDING_STAGE2_UNRESOLVED_BINDINGS;
-        const pending = pendingBindings.some(
-          (p) =>
-            p.recordKey === record.key &&
-            p.path === path &&
-            p.ordinal === row.ordinal,
-        );
-        const unresolved = unresolvedBindings(
+        for (const detail of unresolvedBindings(
           row,
           record.data,
           resolved,
           options.recordLookup,
-        );
-        if (!pending) {
-          for (const detail of unresolved) {
-            problems.push({
-              code: 'binding-unresolved',
-              path,
-              ordinal: row.ordinal,
-              detail: `${where} ${detail}`,
-            });
-          }
-        } else if (unresolved.length === 0) {
+        )) {
           problems.push({
-            code: 'pending-entry-stale',
+            code: 'binding-unresolved',
             path,
             ordinal: row.ordinal,
-            detail: `${where} is listed as an unresolved binding pending stage 2 but its binding resolves`,
+            detail: `${where} ${detail}`,
           });
         }
       }
@@ -660,10 +632,6 @@ export function checkRecordAgainstModifierCensus(
     const ownedEffects = new Set(
       index.pathsFor(record.key).map((path) => `${path}/effects`),
     );
-    const pending = (options.pendingNested ?? PENDING_STAGE2_NESTED_MODIFIERS)
-      .filter((entry) => entry.recordKey === record.key)
-      .map((entry) => entry.path);
-    const seenPending = new Set<string>();
     for (const site of mechanicsSites(
       record.data,
       record.kind,
@@ -681,25 +649,11 @@ export function checkRecordAgainstModifierCensus(
         site.path,
         owned,
       )) {
-        if (pending.includes(pointer)) {
-          seenPending.add(pointer);
-          continue;
-        }
         problems.push({
           code: 'effect-without-row',
           path: pointer,
           ordinal: 0,
           detail: `${pointer} is an emitted modifier representation but the modifier census has no row for it`,
-        });
-      }
-    }
-    for (const pointer of pending) {
-      if (!seenPending.has(pointer)) {
-        problems.push({
-          code: 'pending-entry-stale',
-          path: pointer,
-          ordinal: 0,
-          detail: `${pointer} is listed as a nested modifier pending stage 2 but the record no longer carries it`,
         });
       }
     }
@@ -716,19 +670,6 @@ export function modifierCensusRecordsMissingFrom(
   index: ModifierCensusIndex,
 ): readonly string[] {
   return censusKeysMissingFrom(records, index.recordKeys());
-}
-
-/**
- * Record keys the nested-modifier allowlist names that are absent from
- * `records`: a stale allowlist entry the per-record check cannot see.
- */
-export function pendingNestedRecordsMissingFrom(
-  records: readonly Pick<RulesRecord, 'key'>[],
-  pending: readonly PendingNestedModifier[] = PENDING_STAGE2_NESTED_MODIFIERS,
-): readonly string[] {
-  return censusKeysMissingFrom(records, [
-    ...new Set(pending.map((entry) => entry.recordKey)),
-  ]);
 }
 
 /**
@@ -870,19 +811,6 @@ export function applyModifierCensus(
       problems.push(`${key}: census rows exist but the record was not emitted`);
     }
   }
-  if (
-    options.requireEveryModifierCovered === true &&
-    (committed || options.pendingNested !== undefined)
-  ) {
-    for (const key of pendingNestedRecordsMissingFrom(
-      records,
-      options.pendingNested,
-    )) {
-      problems.push(
-        `${key}: listed as a nested modifier pending stage 2 but the record was not emitted`,
-      );
-    }
-  }
   if (problems.length > 0) {
     throw new Error(
       `modifier census disagrees with the importer output (${problems.length}):\n${problems.join('\n')}`,
@@ -925,7 +853,6 @@ deepFreeze(ModifierCensusIndex);
 deepFreeze(modifierCensusIndex);
 deepFreeze(checkRecordAgainstModifierCensus);
 deepFreeze(modifierCensusRecordsMissingFrom);
-deepFreeze(pendingNestedRecordsMissingFrom);
 deepFreeze(assertModifierCensusMatchesManifest);
 deepFreeze(applyModifierCensus);
 deepFreeze(modifierInputCounts);

@@ -3695,7 +3695,13 @@ function parseC9ResidualEffect(
   return undefined;
 }
 
-/** The two reviewed SRD Reckless traits share one exact, fail-closed grammar. */
+/**
+ * The two reviewed SRD Reckless traits share one exact, fail-closed grammar.
+ * The elective start-of-turn procedure is the grammar's; the two advantage
+ * grants it names (the creature's own melee attacks, and the attacks against
+ * it) are decided by the modifier census (eshyra-o5pb.4.11, ADR 0021 section
+ * 4), never emitted here.
+ */
 function parseReckless(name: string, text: string): Mechanics | undefined {
   if (name !== 'Reckless') return undefined;
   const isBerserker =
@@ -3708,16 +3714,6 @@ function parseReckless(name: string, text: string): Mechanics | undefined {
   return {
     kind: 'recklessAttack',
     activation: { timing: 'start-of-turn', optional: true },
-    benefit: {
-      rolls: 'all-melee-weapon-attack-rolls',
-      mode: 'advantage',
-      duration: 'current-turn',
-    },
-    tradeoff: {
-      rolls: 'all-attack-rolls-against-self',
-      mode: 'advantage',
-      duration: 'until-start-of-next-turn',
-    },
   };
 }
 

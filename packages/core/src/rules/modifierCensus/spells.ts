@@ -55,33 +55,51 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   row(
     'spell:arcane-hand',
     0,
-    'Make a check with the hand’s Strength contested by the Strength (Athletics) check of the target. If the target is Medium or smaller, you have advantage on the check.',
+    'Forceful Hand. The hand attempts to push a creature within 5 feet of it in a direction you choose. Make a check with the hand’s Strength contested by the Strength (Athletics) check of the target. If the target is Medium or smaller, you have advantage on the check.',
     {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'abilityCheck', ability: ['strength'] }],
+      rolls: [
+        {
+          category: 'abilityCheck',
+          ability: ['strength'],
+          purposeQuote:
+            'push a creature within 5 feet of it in a direction you choose',
+          instrumentQuote: 'the hand’s Strength',
+          againstQuotes: [
+            'contested by the Strength (Athletics) check of the target',
+          ],
+        },
+      ],
       gates: [{ kind: 'quoted', quote: 'If the target is Medium or smaller' }],
     },
     'low',
     {
       notes:
-        'Forceful Hand contested check; the size condition is a quoted gate (no size gate kind)',
+        'Forceful Hand: the push is a check with the hand’s Strength contested by the target’s Strength (Athletics) check (Sol R8). The size condition is a quoted gate (no size gate kind).',
     },
   ),
   row(
     'spell:arcane-hand',
     1,
-    'You use the hand’s Strength score to resolve the grapple. If the target is Medium or smaller, you have advantage on the check.',
+    'Grasping Hand. The hand attempts to grapple a Huge or smaller creature within 5 feet of it. You use the hand’s Strength score to resolve the grapple. If the target is Medium or smaller, you have advantage on the check.',
     {
       mode: 'advantage',
       holder: 'self',
-      rolls: [{ category: 'abilityCheck', ability: ['strength'] }],
+      rolls: [
+        {
+          category: 'abilityCheck',
+          ability: ['strength'],
+          purposeQuote: 'resolve the grapple',
+          instrumentQuote: 'the hand’s Strength',
+        },
+      ],
       gates: [{ kind: 'quoted', quote: 'If the target is Medium or smaller' }],
     },
     'low',
     {
       notes:
-        'Grasping Hand grapple check; the size condition is a quoted gate (no size gate kind)',
+        'Grasping Hand: the grapple check uses the hand’s Strength score and is not the contested push of Forceful Hand (Sol R8). The size condition is a quoted gate (no size gate kind).',
     },
   ),
   row(
@@ -385,11 +403,18 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   row(
     'spell:dominate-beast',
     0,
-    'If you or creatures that are friendly to you are fighting it, it has advantage on the saving throw.',
+    'It must succeed on a Wisdom saving throw or be charmed by you for the duration. If you or creatures that are friendly to you are fighting it, it has advantage on the saving throw.',
     {
       mode: 'advantage',
       holder: 'target',
-      rolls: [{ category: 'savingThrow', ability: ['wisdom'] }],
+      rolls: [
+        {
+          category: 'savingThrow',
+          ability: ['wisdom'],
+          purposeQuote:
+            'succeed on a Wisdom saving throw or be charmed by you for the duration',
+        },
+      ],
       gates: [
         {
           kind: 'quoted',
@@ -397,17 +422,29 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         },
       ],
     },
-    'low',
-    { notes: 'applies to the initial Wisdom save' },
+    'high',
+    {
+      basis:
+        'The advantage clause names "the saving throw" of the preceding sentence (the initial save to resist the charm). The later "new Wisdom saving throw" each time the target takes damage is a separate printed sentence that prints no advantage, so the row is scoped to the initial save by purposeQuote; whether the fighting clause also governs the damage-triggered save is not printed.',
+      notes:
+        'Sol R8: the row now separates the initial save (this row) from the damage-triggered new save while the caster is still fighting the target',
+    },
   ),
   row(
     'spell:dominate-monster',
     0,
-    'If you or creatures that are friendly to you are fighting it, it has advantage on the saving throw.',
+    'It must succeed on a Wisdom saving throw or be charmed by you for the duration. If you or creatures that are friendly to you are fighting it, it has advantage on the saving throw.',
     {
       mode: 'advantage',
       holder: 'target',
-      rolls: [{ category: 'savingThrow', ability: ['wisdom'] }],
+      rolls: [
+        {
+          category: 'savingThrow',
+          ability: ['wisdom'],
+          purposeQuote:
+            'succeed on a Wisdom saving throw or be charmed by you for the duration',
+        },
+      ],
       gates: [
         {
           kind: 'quoted',
@@ -415,17 +452,29 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         },
       ],
     },
-    'low',
-    { notes: 'applies to the initial Wisdom save' },
+    'high',
+    {
+      basis:
+        'The advantage clause names "the saving throw" of the preceding sentence (the initial save to resist the charm). The later "new Wisdom saving throw" each time the target takes damage is a separate printed sentence that prints no advantage, so the row is scoped to the initial save by purposeQuote; whether the fighting clause also governs the damage-triggered save is not printed.',
+      notes:
+        'Sol R8: the row now separates the initial save (this row) from the damage-triggered new save while the caster is still fighting the target',
+    },
   ),
   row(
     'spell:dominate-person',
     0,
-    'If you or creatures that are friendly to you are fighting it, it has advantage on the saving throw.',
+    'It must succeed on a Wisdom saving throw or be charmed by you for the duration. If you or creatures that are friendly to you are fighting it, it has advantage on the saving throw.',
     {
       mode: 'advantage',
       holder: 'target',
-      rolls: [{ category: 'savingThrow', ability: ['wisdom'] }],
+      rolls: [
+        {
+          category: 'savingThrow',
+          ability: ['wisdom'],
+          purposeQuote:
+            'succeed on a Wisdom saving throw or be charmed by you for the duration',
+        },
+      ],
       gates: [
         {
           kind: 'quoted',
@@ -433,8 +482,13 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         },
       ],
     },
-    'low',
-    { notes: 'applies to the initial Wisdom save' },
+    'high',
+    {
+      basis:
+        'The advantage clause names "the saving throw" of the preceding sentence (the initial save to resist the charm). The later "new Wisdom saving throw" each time the target takes damage is a separate printed sentence that prints no advantage, so the row is scoped to the initial save by purposeQuote; whether the fighting clause also governs the damage-triggered save is not printed.',
+      notes:
+        'Sol R8: the row now separates the initial save (this row) from the damage-triggered new save while the caster is still fighting the target',
+    },
   ),
   row(
     'spell:dream',
@@ -656,10 +710,13 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     {
       mode: 'advantage',
       holder: 'attackers-against-target',
-      rolls: [{ category: 'attack', reliesOn: ['sight'] }],
+      rolls: [{ category: 'attack' }],
+      gates: [{ kind: 'can-perceive', quote: 'if the attacker can see it' }],
     },
     'low',
-    { notes: `${OMITTED} (Sol O74)` },
+    {
+      notes: `${OMITTED} (Sol O74); Sol R8: the printed gate is that THIS attacker can see THIS affected creature or object, not a sight-dependent attack scope`,
+    },
   ),
   row(
     'spell:foresight',
@@ -748,10 +805,12 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   row(
     'spell:heat-metal',
     0,
-    'If it doesn’t drop the object, it has disadvantage on attack rolls and ability checks until the start of your next turn.',
+    'If a creature is holding or wearing the object and takes the damage from it, the creature must succeed on a Constitution saving throw or drop the object if it can. If it doesn’t drop the object, it has disadvantage on attack rolls and ability checks until the start of your next turn.',
     {
       mode: 'disadvantage',
-      holder: 'target',
+      holder: 'quoted',
+      holderQuote:
+        'a creature is holding or wearing the object and takes the damage from it',
       rolls: [{ category: 'attack' }, { category: 'abilityCheck' }],
       gates: [{ kind: 'quoted', quote: 'If it doesn’t drop the object' }],
       window: { kind: 'until', quote: 'until the start of your next turn' },
@@ -759,7 +818,7 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     'low',
     {
       notes:
-        'the holder is the creature holding or wearing the object, not the object',
+        'Sol R8: the spell targets an object; the holder is the creature holding or wearing it that takes the damage and does not drop it (quoted holder, not target)',
     },
   ),
   row(
@@ -809,28 +868,46 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   row(
     'spell:holy-aura',
     0,
-    'Creatures of your choice in that radius when you cast this spell shed dim light in a 5-foot radius and have advantage on all saving throws, and other creatures have disadvantage on attack rolls against them until the spell ends.',
+    'Divine light washes out from you and coalesces in a soft radiance in a 30-foot radius around you. Creatures of your choice in that radius when you cast this spell shed dim light in a 5-foot radius and have advantage on all saving throws, and other creatures have disadvantage on attack rolls against them until the spell ends.',
     {
       mode: 'advantage',
-      holder: 'target',
+      holder: 'creatures-in-area',
+      area: {
+        shape: 'radius',
+        feet: 30,
+        quote: 'in a 30-foot radius around you',
+      },
+      selectionQuote:
+        'Creatures of your choice in that radius when you cast this spell',
       rolls: [{ category: 'savingThrow' }],
       window: { kind: 'until', quote: 'until the spell ends' },
     },
     'low',
-    { notes: `${OMITTED} (Sol O76)` },
+    {
+      notes: `${OMITTED} (Sol O76); Sol R8: the holders are the creatures the caster chooses within 30 feet at casting (selectionQuote), so a creature entering later is not a protected holder`,
+    },
   ),
   row(
     'spell:holy-aura',
     1,
-    'Creatures of your choice in that radius when you cast this spell shed dim light in a 5-foot radius and have advantage on all saving throws, and other creatures have disadvantage on attack rolls against them until the spell ends.',
+    'Divine light washes out from you and coalesces in a soft radiance in a 30-foot radius around you. Creatures of your choice in that radius when you cast this spell shed dim light in a 5-foot radius and have advantage on all saving throws, and other creatures have disadvantage on attack rolls against them until the spell ends.',
     {
       mode: 'disadvantage',
       holder: 'attackers-against-target',
+      area: {
+        shape: 'radius',
+        feet: 30,
+        quote: 'in a 30-foot radius around you',
+      },
+      selectionQuote:
+        'Creatures of your choice in that radius when you cast this spell',
       rolls: [{ category: 'attack' }],
       window: { kind: 'until', quote: 'until the spell ends' },
     },
     'low',
-    { notes: `${OMITTED} (Sol O77)` },
+    {
+      notes: `${OMITTED} (Sol O77); Sol R8: the attacked targets are the creatures chosen at casting within 30 feet (selectionQuote)`,
+    },
   ),
   row(
     'spell:hunters-mark',
@@ -922,12 +999,15 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           ability: ['wisdom'],
           skill: ['Perception'],
           reliesOn: ['hearing'],
+          purposeQuote: 'to hear sounds outside it',
         },
       ],
       window: { kind: 'while', quote: 'While merged with the stone' },
     },
     'low',
-    { notes: `${OMITTED} (Sol O79)` },
+    {
+      notes: `${OMITTED} (Sol O79); Sol R8: only checks to hear sounds outside the stone are penalized`,
+    },
   ),
   row(
     'spell:modify-memory',
@@ -960,7 +1040,7 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   row(
     'spell:protection-from-evil-and-good',
     0,
-    'If the target is already charmed, frightened, or possessed by such a creature, the target has advantage on any new saving throw against the relevant effect.',
+    'Until the spell ends, one willing creature you touch is protected against certain types of creatures: aberrations, celestials, elementals, fey, fiends, and undead. The protection grants several benefits. Creatures of those types have disadvantage on attack rolls against the target. The target also can’t be charmed, frightened, or possessed by them. If the target is already charmed, frightened, or possessed by such a creature, the target has advantage on any new saving throw against the relevant effect.',
     {
       mode: 'advantage',
       holder: 'target',
@@ -972,6 +1052,7 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
             'frightened',
             'possessed by such a creature',
           ],
+          purposeQuote: 'new saving throw against the relevant effect',
         },
       ],
       gates: [
@@ -983,7 +1064,10 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       ],
     },
     'low',
-    {},
+    {
+      notes:
+        'Sol R8: the advantage is on a NEW save against that same pre-existing charm, fright or possession (purposeQuote), so an unrelated ongoing charm save is not eligible; the creature-type antecedent of "such a creature" is now inside sourceText',
+    },
   ),
   row(
     'spell:protection-from-evil-and-good',

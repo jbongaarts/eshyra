@@ -101,19 +101,9 @@ describe('mechanics effect payload contracts', () => {
   const recklessAttack = () => ({
     kind: 'recklessAttack',
     activation: { timing: 'start-of-turn', optional: true },
-    benefit: {
-      rolls: 'all-melee-weapon-attack-rolls',
-      mode: 'advantage',
-      duration: 'current-turn',
-    },
-    tradeoff: {
-      rolls: 'all-attack-rolls-against-self',
-      mode: 'advantage',
-      duration: 'until-start-of-next-turn',
-    },
   });
 
-  it('accepts only the closed Reckless two-sided bargain contract', () => {
+  it('accepts only the closed Reckless elective-activation procedure', () => {
     expect(() => validate(recklessAttack())).not.toThrow();
 
     const invalid = [
@@ -124,27 +114,19 @@ describe('mechanics effect payload contracts', () => {
         },
       ],
       [
-        'missing benefit',
-        (effect: Record<string, unknown>) => {
-          effect.benefit = undefined;
-        },
-      ],
-      [
-        'missing tradeoff',
-        (effect: Record<string, unknown>) => {
-          effect.tradeoff = undefined;
-        },
-      ],
-      [
         'extra top-level field',
         (effect: Record<string, unknown>) => {
           effect.extra = true;
         },
       ],
       [
-        'extra nested field',
+        'a nested advantage grant (the census decides those)',
         (effect: Record<string, unknown>) => {
-          (effect.benefit as Record<string, unknown>).extra = true;
+          effect.benefit = {
+            rolls: 'all-melee-weapon-attack-rolls',
+            mode: 'advantage',
+            duration: 'current-turn',
+          };
         },
       ],
       [
@@ -163,53 +145,6 @@ describe('mechanics effect payload contracts', () => {
         'false optional',
         (effect: Record<string, unknown>) => {
           (effect.activation as Record<string, unknown>).optional = false;
-        },
-      ],
-      [
-        'wrong benefit rolls',
-        (effect: Record<string, unknown>) => {
-          (effect.benefit as Record<string, unknown>).rolls =
-            'all-attack-rolls';
-        },
-      ],
-      [
-        'wrong benefit mode',
-        (effect: Record<string, unknown>) => {
-          (effect.benefit as Record<string, unknown>).mode = 'disadvantage';
-        },
-      ],
-      [
-        'wrong benefit duration',
-        (effect: Record<string, unknown>) => {
-          (effect.benefit as Record<string, unknown>).duration =
-            'until-start-of-next-turn';
-        },
-      ],
-      [
-        'narrow tradeoff rolls',
-        (effect: Record<string, unknown>) => {
-          (effect.tradeoff as Record<string, unknown>).rolls =
-            'melee-attack-rolls-against-self';
-        },
-      ],
-      [
-        'wrong tradeoff subject',
-        (effect: Record<string, unknown>) => {
-          (effect.tradeoff as Record<string, unknown>).rolls =
-            'all-attack-rolls-against-other';
-        },
-      ],
-      [
-        'wrong tradeoff mode',
-        (effect: Record<string, unknown>) => {
-          (effect.tradeoff as Record<string, unknown>).mode = 'disadvantage';
-        },
-      ],
-      [
-        'wrong tradeoff duration',
-        (effect: Record<string, unknown>) => {
-          (effect.tradeoff as Record<string, unknown>).duration =
-            'end-of-next-turn';
         },
       ],
     ] as const;
