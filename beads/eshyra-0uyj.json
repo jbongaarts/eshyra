@@ -1,0 +1,48 @@
+{
+  "_type": "issue",
+  "id": "eshyra-0uyj",
+  "title": "measureRun.test.ts whole-tree memory floor (600 MB) fails under machine load",
+  "description": "packages/core/test/measureRun.test.ts 'reports whole-tree memory, including detached and orphaned descendants' asserts sampled peak RSS > 600 MB. Under concurrent load (parallel agent verifies) it measured 586 MB and 497 MB on 2026-11-07, then passed in isolation and on rerun. The assertion depends on sampling timing and load, not on the measured program's behavior. Make the probe deterministic (assert that the detached and orphaned descendants are counted, not an absolute RSS floor) per AGENTS.md proportionate proof machinery.",
+  "notes": "PR https://github.com/jbongaarts/eshyra/pull/752; Sol review eshyra-0uyj.1.\nRound 2 repair b874bf5d (Sol eshyra-0uyj.2 S3-S6). Sol re-review eshyra-0uyj.3 running. If it surfaces a further round of the same depth, ask the user before another repair loop.\nSol eshyra-0uyj.3: S2/S4 closed; S3/S5/S6 MATERIAL (paused-root phase overrun + pre-existing measure-run hang on stalled ps; SIGSTOP between spawn and registration; trace path swapped to FIFO mid-run). Third round: asked the user whether to merge with follow-ups or repair again.",
+  "status": "in_progress",
+  "priority": 2,
+  "issue_type": "bug",
+  "assignee": "Joseph Bongaarts",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-11-08T01:44:53Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-12T00:04:12Z",
+  "started_at": "2026-12-06T04:41:15Z",
+  "labels": [
+    "tooling"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-0uyj",
+      "depends_on_id": "eshyra-0uyj.2",
+      "type": "blocks",
+      "created_at": "2026-12-11T17:28:12Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    },
+    {
+      "issue_id": "eshyra-0uyj",
+      "depends_on_id": "eshyra-0uyj.3",
+      "type": "blocks",
+      "created_at": "2026-12-11T17:39:42Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    },
+    {
+      "issue_id": "eshyra-0uyj",
+      "depends_on_id": "eshyra-0uyj.1",
+      "type": "blocks",
+      "created_at": "2026-12-05T23:07:55Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 3,
+  "dependent_count": 0,
+  "comment_count": 0
+}

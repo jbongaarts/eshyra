@@ -1,0 +1,32 @@
+{
+  "_type": "issue",
+  "id": "eshyra-irmv.2",
+  "title": "Review: Sol re-review of PR #751 (eshyra-irmv)",
+  "description": "Read-only Sol re-review of PR #751 at b1a0b4b68d2edd5bde07af6032b60935862d9ab7, after the repair of eshyra-irmv.1 S4 (and the S2 comment note).",
+  "notes": "S1. Re-reviewed PR #751 (eshyra-irmv) at b1a0b4b68d2edd5bde07af6032b60935862d9ab7 against origin/main and the bb55eeb4 repair base. The PR changes only packetMessage.test.ts. The Beads projection predates all three review and owner records, so live Beads supplied scope, dependencies, and the prior finding. All 26 exact-head cases passed in default order, in 26 separate Vitest -t invocations verified to select one case each, and at shuffle seeds 1, 47, 751, and 11212. Projection-limit provenance, campaign-rule consumption, and packet intervention also passed 37/37 across three files. GitHub confirmed the exact head and both build-test jobs were in progress at the final check.\n\nS2. The memo comment now accurately describes the top-level readonly typing and mutable nested route evidence, with a read-only convention for callers. Each miss uses its own in-memory database and fixed inputs, and the database closes before the result reaches the caller. Explicit budget and execution options bypass the cache. The direct trace cases still exercise the real harness independently. E10 still renders the same empty trace twice and the same real P4 trace twice, establishing renderer stability for those traces. An instrumented shuffled copy passed all 26 with recursively frozen shared results. Each of the six cached defaults had zero overflow and was strictly equal to an independent fresh render.\n\nS3. The full diff preserves the original probes, options, and assertions. E1 retains the exact P3 dragon and P4 Fireball prose snippets, escape exclusions, and UTF-8 byte counts for both. E2 uses those same probes and candidate spans, preserving the dragon's success-branch and area disclosure checks and Fireball's typed-area check. E6 retains P10's Fireball house-rule fields and P7's with-active-ruling execution with all three Cube of Force ruling assertions. E7 retains both P9 budget inputs (maxCandidates: 1 and maxPacketBytes: 400) with the overflow existence, heading, candidate key, reason, and route assertions for each. E9 retains P3/P4/P8/P9/P12 and all model-use and coverage exclusions. The source-backed evidence and the campaign and overflow disclosure contracts remain covered.\n\nS4. Closed the cumulative-deadline finding. E1, E2 (projection limits), E6, and E7 now register one case per input. The full-file sibling search included render, renderWithCandidates, direct run, and the standalone Stillness of Mind harness call. With the memo cleared before each shuffled case in an instrumented copy, all 26 passed and each invoked discovery exactly once. With memoization enabled, 14 invoked discovery once and 12 used cache hits. Vitest's 5 s deadline is unchanged. With four CPU-bound peers pinned to the same logical CPU, the prior combined E1 timed out at 7.11 s. The repaired full file passed 26/26 in the repeated default-order run and the seed-751 shuffle, with maxima of 2.94 s and 3.24 s. The first repaired default-order stress trial did time out in the first cold P3 case at 6.00 s. That execution carried one discovery call, and two isolated four-peer repetitions passed at 3.20 s and 3.24 s versus 3.56 s for the prior head's equivalent cold P3 input. A separate phase probe measured about 0.58–0.60 CPU seconds in P3 discovery stages and 1–2 ms wall time rendering with and without contention. The outlier shows that concentrated contention can still exhaust one cold run's deadline. The split removes the reproduced additive failure while retaining the semantic evidence, and the review found no regression or new defect.\n\nVERDICT: NO MATERIAL FINDINGS",
+  "status": "closed",
+  "priority": 1,
+  "issue_type": "task",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-06T04:04:51Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-06T04:11:05Z",
+  "closed_at": "2026-12-06T04:11:05Z",
+  "close_reason": "Closed",
+  "labels": [
+    "tooling"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-irmv.2",
+      "depends_on_id": "eshyra-irmv",
+      "type": "parent-child",
+      "created_at": "2026-12-05T22:04:51Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 1,
+  "comment_count": 0
+}

@@ -1,0 +1,16 @@
+{
+  "_type": "issue",
+  "id": "eshyra-ryfb",
+  "title": "Codex adapter: check whether global CODEX_HOME AGENTS.md reaches gameplay prompts",
+  "description": "project_doc_max_bytes=0 and the empty temp workdir suppress PROJECT AGENTS.md for CodexSdkMcpModelClient, but Codex also loads user-global instructions from $CODEX_HOME/AGENTS.md, which that setting does not cover. Determine whether a codex-sub gameplay turn picks up the user's global Codex instructions and, if so, isolate them (e.g. per-turn CODEX_HOME overlay or an SDK option). Noticed while fixing docs/codex-adapter.md smoke recipe in PR #747 (eshyra-5s6h).",
+  "status": "open",
+  "priority": 3,
+  "issue_type": "task",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-11T23:46:56Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-11T23:46:56Z",
+  "dependency_count": 0,
+  "dependent_count": 0,
+  "comment_count": 0
+}

@@ -1,0 +1,33 @@
+{
+  "_type": "issue",
+  "id": "eshyra-rv4f.7",
+  "title": "Dispatch: census checker repair after Sol eshyra-rv4f.6 S4/S5/S7 (attempt 4)",
+  "description": "Repair PR #748 per Sol re-review eshyra-rv4f.6 (bd show eshyra-rv4f.6 in full; S4, S5 and S7 are material, with probes). S4: make the quote binding survive producer input identities and later prose transformations. The robust design: at the moment a producer derives a conditions array, it records the exact prose it read (or a stable reference to it) in a side map handed to the census application, so the checker validates against the producer's ACTUAL input, not a reconstruction from final data. That covers duplicate option ids, the post-derivation table splice (emit.ts ~2140, Scrying) and a dropped optional Sphere 'versions' field. Add generalized admitted/excluded-span tests through producer to resolution to audit for each, including Sol's three probes. S5: make the stale-row test exercise the vendored digest with validateCrossReferences OMITTED, and require the failure and no output; it must fail if the digest branch is removed. S7: the canonical census and its index must expose no writable aliases. Deep-freeze the exported array and rows (and nested values); the index stores and returns frozen data. Add a test that mutating an exposed value either throws or cannot change a genuine import. Pack byte-identical. Base: branch eshyra-rv4f (PR head 8fee77b7). Worktree .worktrees/eshyra-rv4f.7 on branch eshyra-rv4f.7; dependencies installed. Implementer: Claude Sonnet 5.5 subagent. npm run verify:worktree must pass BEFORE committing; commit on eshyra-rv4f.7 only; no push or PR; do not close eshyra-rv4f. No thaw note.",
+  "notes": "Commit 3db82291 on eshyra-rv4f.7. verify:worktree passed (404 files, 7675 tests, 3 skipped); verify:dnd5e-srd-pack exact match, pack byte-identical.\nS4 mechanism: new ConditionProseWitness side map (conditionRelationCensusCheck.ts). Producers record the exact prose they read at derivation: spellExtractionsToRecords (description+higherLevels), buildFeatureData (reconstructFeatureText), scopeOptionFeatureMechanics (the option-stripped body from its ACTUAL input, before choices are rewritten), trapExtractionsToRecords (root text / Sphere pre-version slice). buildPack snapshots every remaining site (nested entries, other kinds) via witnessConditionProse on producer output before stripEmbeddedTableProse, never overriding explicit records, and passes the witness to applyConditionRelationCensus; a site with no witnessed prose fails closed (prose-not-witnessed). The committed-pack audit has no producer and keeps reconstructing. Probes: duplicate option ids (quote only in stripped 2nd option) now rejected quote-not-verbatim (control: reconstruction wrongly admits); post-derivation description rewrite forming the quote (Scrying-style splice) rejected; Sphere with versions dropped rejects the version-span quote (control: reconstruction admits). Tests: conditionRelationCensus.test.ts 'quotes bind to the producer-recorded prose (S4)' (4 tests, real producers to resolution).\nS5: conditionCensusImport.test.ts stale-row test now omits validateCrossReferences (and any census flag), so only the vendored digest triggers strictness. Proof: with the digest branches removed from index.ts and emit.ts the test FAILS ('promise resolved instead of rejecting'); restored it passes.\nS7: CONDITION_RELATION_CENSUS deep-frozen at module load; ConditionCensusIndex keeps deep-frozen structuredClone copies in # private fields, returns frozen rows/arrays, and is itself frozen. Tests 'canonical authority exposes no writable aliases (S7)': mutation of array/rows/index results throws TypeError; after attempts a genuine resolution and the pack audit are unchanged; index copies caller rows.",
+  "status": "closed",
+  "priority": 1,
+  "issue_type": "task",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-01T04:18:18Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-01T04:27:41Z",
+  "closed_at": "2026-12-01T04:27:41Z",
+  "close_reason": "Closed",
+  "labels": [
+    "importer",
+    "srd"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-rv4f.7",
+      "depends_on_id": "eshyra-rv4f",
+      "type": "parent-child",
+      "created_at": "2026-11-30T22:18:17Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 1,
+  "comment_count": 0
+}

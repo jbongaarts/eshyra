@@ -1,0 +1,29 @@
+{
+  "_type": "issue",
+  "id": "eshyra-5s6h.4",
+  "title": "Sol confirmation of PR #747 upgrade-claim repair",
+  "description": "Bounded docs-only confirmation at 6cdd3d89.",
+  "notes": "Bounded docs-only confirmation of PR #747 at 6cdd3d89950449027c562899d88cc3c1821a9abc, following eshyra-5s6h.3. Evidence is from source inspection.\n\nS1 CONFIRMED. The smoke recipe checks effective non-interactive tool approval. Under approvalPolicy = 'never', a recorded roll requires the Eshyra MCP handler to have received the call. The model-call record exposes the protocol and forwarded name, and the same turn's candidate disposition records the executed call (docs/codex-adapter.md:95-96,114-127; packages/core/src/model/codexSdkMcpClient.ts:359-371,389-420,478-491; packages/core/src/model/codexMcpHttpServer.ts:104-121; packages/core/src/orchestrator/turnLoop.ts:275-293; packages/core/src/orchestrator/orchestrator.ts:418-456,1208-1216; packages/cli/src/sessionDebug.ts:98-103,142-144). The recipe also exercises reported auth failure with explicit codex-sub and API keys unset. Provider selection and child environment handling support that check (packages/core/src/config.ts:253-269; packages/cli/src/index.ts:241-253; packages/core/src/model/codexEnv.ts:48-52,65-84; packages/core/src/model/codexSdkMcpClient.ts:437-440).\n\nS2 CONFIRMED. The S3 residual is closed. A fresh temporary working directory makes the successful roll insensitive to project_doc_max_bytes, and a successfully initialized server leaves the required = true failure path unexercised. The docs assign both keys to the release config reference and changelog. The JSDoc points to that guidance and identifies the release config reference. The mocked SDK constructor assertion establishes the values the adapter passes (docs/codex-adapter.md:95-100,129-134; packages/core/src/model/codexSdkMcpClient.ts:72-79,266-288,389-420; packages/core/test/codexSdkMcpClient.test.ts:159-184).\n\nS3 CONFIRMED. The commit changes only the upgrade guidance and its JSDoc, with no new material inaccuracy. git show --format= --check 6cdd3d89 passed. The live smoke was not run. User-global CODEX_HOME/AGENTS.md remains outside this confirmation in eshyra-ryfb.\n\nVERDICT: NO MATERIAL FINDINGS",
+  "status": "closed",
+  "priority": 2,
+  "issue_type": "task",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-11T23:56:54Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-11T23:57:54Z",
+  "closed_at": "2026-12-11T23:57:54Z",
+  "close_reason": "Closed",
+  "dependencies": [
+    {
+      "issue_id": "eshyra-5s6h.4",
+      "depends_on_id": "eshyra-5s6h",
+      "type": "parent-child",
+      "created_at": "2026-12-11T17:56:53Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 0,
+  "comment_count": 0
+}

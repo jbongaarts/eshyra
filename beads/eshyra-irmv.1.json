@@ -1,0 +1,32 @@
+{
+  "_type": "issue",
+  "id": "eshyra-irmv.1",
+  "title": "Review: Sol review of PR #751 (eshyra-irmv)",
+  "description": "Read-only Sol review of PR #751 (owning bead eshyra-irmv) at head bb55eeb47f11cd33bed0caf338c76d273a23e39d: test-only fix of the packetMessage.test.ts 5s-timeout flake (five-probe case split into it.each; default-option render() memoized across the file). Record findings with bd notes ending in VERDICT: NO MATERIAL FINDINGS | MATERIAL FINDINGS (<n>).",
+  "notes": "S1. Reviewed PR #751 at bb55eeb47f11cd33bed0caf338c76d273a23e39d against origin/main. The Beads projection predates both records, so the live beads supplied scope and dependencies. The original E9 did five full, sequential discovery runs. Instrumenting a temporary copy gave P3/P4/P8/P9/P12 respectively 358/402/401/354/364 ms, with renderer time at most 3.1 ms per probe and roughly 300–347 ms in discovery stages. Neighboring warmed runs had the same cost. The base E9 took 1.92 s without injected contention, and the three original CI failures took 5.92/6.05/6.15 s, in line with five neighboring single-run cases at roughly 1.1–1.4 s each. With Vitest and three CPU-bound processes pinned to one logical CPU, exact base E9 failed at 7.68 s and both exact-head default-order and shuffled runs passed all 22. This reproduces accumulation under load and gives no evidence of an E9-specific or newly hidden slowdown. Historical jobs https://github.com/jbongaarts/eshyra/actions/runs/46548517854/job/142305487762 https://github.com/jbongaarts/eshyra/actions/runs/46576170887/job/142399102782 https://github.com/jbongaarts/eshyra/actions/runs/46583063792/job/142422159382\n\nS2. The module-local map is sound for current callers. Each miss builds its own in-memory DB with fixed fixture and session inputs and closes it before the caller receives the materialized result. Cases consume default results by reading primitive fields. The only overflow consumer supplies explicit budgets, which always bypass the map, as do explicit execution IDs and the direct trace consumers. The new comment overstates the readonly guarantee because route evidence has a mutable Record type and the renderer shallow-copies the overflow array. This is immaterial to current consumers. A temporary instrumented shuffled copy passed all 22 with cached results recursively frozen and each hit strictly compared with a fresh default render. All six cached defaults had zero overflow. Every exact-head case passed a separate Vitest -t invocation with exactly one selected case, and all 22 passed in shuffle seeds 1, 47, 751 and 11212. Inspection found no dependence on case ordering or earlier DB state. E10 bypasses the cache and performs two actual renderer calls on each of the empty and real traces. It still proves equality of the empty result and stability of real text for the same trace. It uses one discovery run for that real trace and does not establish independent discovery-run determinism.\n\nS3. The original loop and it.each contain the same five probe IDs and byte-identical assertion bodies. Each probe retains the null modelUsageClaim check, the coverage/completeness/readiness and numeric coverage exclusion, and the exclusion of language claiming the model used/relied on/consulted the material. This preserves the permanent evidence for design sections 7.3 and 13.2, and leaves the file's source-fidelity assertions intact. Neither the diagnostic timing nor freeze instrumentation needs permanent test coverage.\n\nS4. One material finding under the standard profile. The cumulative 5 s timeout survives in sibling cases on this exact head. With Vitest and four CPU-bound peers pinned to one logical CPU, the full file timed out in E1 (dragon and Fireball source prose, 6.21 s) and E6 (house rule and ruling, 5.69 s), while all five E9 rows and every other case passed. E7 (both P9 budgets) took 4.83 s. E1, E2 (projection limits with a cold cache), E6 and E7 can each charge two independent full discoveries to one deadline. Under stronger simultaneous stress, cold filtered runs also reproduced the timeout in E2 and E7, and eventually even a single cold E9 P3 failed. Both exact-head CI runs passed all 22 and their slowest cases took 2.81 and 2.84 s. The full-file synthetic run isolates a residual additive failure in the in-file siblings under contention that still allows every single-discovery case to pass. The PR owner should preserve each existing probe, source-backed assertion and budget assertion while giving the independent work separate deadlines, or provide a measured and justified timing budget for the remaining combined cases. The proportionate permanent evidence is the existing semantic assertions retained for each input. The contention reproducer is diagnostic. Exact-head jobs https://github.com/jbongaarts/eshyra/actions/runs/47604936300/job/145941295846 https://github.com/jbongaarts/eshyra/actions/runs/47604932608/job/145941284823\n\nVERDICT: MATERIAL FINDINGS (1)",
+  "status": "closed",
+  "priority": 1,
+  "issue_type": "task",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-06T03:48:41Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-06T03:56:25Z",
+  "closed_at": "2026-12-06T03:56:25Z",
+  "close_reason": "Closed",
+  "labels": [
+    "tooling"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-irmv.1",
+      "depends_on_id": "eshyra-irmv",
+      "type": "parent-child",
+      "created_at": "2026-12-05T21:48:41Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 1,
+  "comment_count": 0
+}

@@ -1,0 +1,34 @@
+{
+  "_type": "issue",
+  "id": "eshyra-o5pb.4.3",
+  "title": "Modifier census re-decision: creatures rows on the extended schema",
+  "description": "Re-decide the creatures group (packages/core/src/rules/modifierCensus/creatures.ts) on the schema extended in eshyra-o5pb.4.2 (99deeb62). Scope: every row that is ambiguity high, or uses holder 'quoted' / target 'quoted', or carries a gate, purpose, one-roll limit, repeat-save limit, option name, suspension, exclusion, activation or area inside window.quote / againstQuotes / holderQuote. Move each such fact to its typed field (verbatim quotes). Each re-decided row: decidedBy = the deciding model id, ambiguity re-assessed (high only if genuine ambiguity remains, with a basis naming it). Rows outside the scope stay unchanged. Pack regenerated; verify:worktree passes.",
+  "status": "closed",
+  "priority": 1,
+  "issue_type": "task",
+  "assignee": "Joseph Bongaarts",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-06T05:05:41Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-11T23:31:55Z",
+  "started_at": "2026-12-06T05:05:43Z",
+  "closed_at": "2026-12-11T23:31:55Z",
+  "close_reason": "Re-decided rows committed and merged into eshyra-o5pb.4 (67ffa092)",
+  "labels": [
+    "importer",
+    "srd"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-o5pb.4.3",
+      "depends_on_id": "eshyra-o5pb.4",
+      "type": "parent-child",
+      "created_at": "2026-12-05T23:05:40Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 0,
+  "comment_count": 0
+}

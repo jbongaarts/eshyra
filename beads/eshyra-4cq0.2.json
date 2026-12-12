@@ -1,0 +1,29 @@
+{
+  "_type": "issue",
+  "id": "eshyra-4cq0.2",
+  "title": "Review: Sol re-review of PR #756 (eshyra-4cq0)",
+  "description": "Read-only Sol re-review of PR #756 at 3d4d5bb4866b8fd00d8b4f8bc68a17a233e088a7 after the repair of eshyra-4cq0.1 S3 (prebuild cache poisoning).",
+  "notes": "S1 — Standard re-review of PR #756 at 3d4d5bb4866b8fd00d8b4f8bc68a17a233e088a7. Reviewed the repair and full origin/main...HEAD diff. Merge fb00e1fe carries no delta to the release path. The historical macOS job 106389477314 built an archive and then rejected nested better-sqlite3/build/Release/test_extension.node. The 12.11.1 registry tarball declares prebuild-install || node-gyp rebuild --release and binding.gyp includes test_extension. The failed historical download's exact error remains unknown. https://github.com/jbongaarts/eshyra/actions/runs/35616808007/job/106389477314\n\nS2 — Source-build detection still covers the supported release layouts. The four official 12.11.1 Node ABI 137 archives (linux-x64, linux-arm64, darwin-arm64, win32-x64) each contain exactly build/Release/better_sqlite3.node. The registry tarball has neither a build tree nor a vendored prebuild. Stock node-gyp writes build/config.gypi in addition to platform-specific outputs, and the Linux probe produced test_extension.node. Detection walks nested copies in the same POSIX or Windows prefix layout used for staging and runs before pruning. https://github.com/WiseLibs/better-sqlite3/releases/tag/v12.11.1\n\nS3 — Prior material finding closed. In a /tmp copy of the exact head on Linux x64 (Node 24.22.1, npm 11.19.1), request 1 served a transport-complete 16-byte HTTP 200. The failed archive appeared in the release scratch npm-cache/_prebuilds, and the install compiled from source. Request 2 fetched the same URL and received the intact 1,089,588-byte upstream archive. The build made exactly two requests and logged one fallback. Its only packaged .node matched the official prebuild byte for byte (SHA-256 45cb92a176fb758533db6d9a343acdfc73e4de27ac4c20a0cb2a6fb5be3e84f2). Release validation ran on bundled Node and passed the SQLite query smoke. The scratch directory was removed. Log: /tmp/eshyra-4cq0-rereview.g5OuY3Sr/recovery.log.\n\nS4 — Retry state and failure behavior. The production npm install passes --cache <scratch>/npm-cache, npm exports that value as npm_config_cache for its lifecycle scripts, and prebuild-install 7.1.3 reads that variable and appends _prebuilds. The probe observed the corrupt archive in that exact directory while the separate inherited cache had no _prebuilds. At request 2 the failed prefix marker and _prebuilds were absent and the _cacache content marker survived. resetInstallForRetry recursively removes the prefix and _prebuilds, recreates the prefix, and leaves the other cache paths alone. A second Linux run served a truncated 200, a 503, then an intact wrong-architecture archive. All three attempts fetched the same URL, the final error named the source builds and stray native files, and the process failed before staging with no output or release scratch left. Log: /tmp/eshyra-4cq0-rereview.g5OuY3Sr/exhaustion.log. Nonzero npm installs still propagate the command failure. Non-material diagnostics note: surfacing the original prebuild error and ABI/platform could shorten triage.\n\nS5 — Permanent evidence and release policy. The new unit test is proportionate to the filesystem invariant. It fails if the stale prefix or cached archive survives, the prefix is left absent, or npm's package cache is removed. The one-off real builds cover npm/downloader wiring and retry control flow. All 90 tests in six focused release/runtime files passed. ADR 0008 and ADR 0016's prebuilt-first policy, the validator's whole-artifact .node allowlist, and bundled SQLite smoke remain in effect. All 16 exact-head Release matrix builds and both installer smokes passed. The clean-environment smoke and CI workflow were still running at the last check. https://github.com/jbongaarts/eshyra/actions/runs/48902772481 https://github.com/jbongaarts/eshyra/actions/runs/48902772415 The owning bead's consecutive clean post-merge macOS/Windows Release observation remains pending.\n\nVERDICT: NO MATERIAL FINDINGS",
+  "status": "closed",
+  "priority": 2,
+  "issue_type": "task",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-12T00:03:46Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-12T00:09:33Z",
+  "closed_at": "2026-12-12T00:09:33Z",
+  "close_reason": "Closed",
+  "dependencies": [
+    {
+      "issue_id": "eshyra-4cq0.2",
+      "depends_on_id": "eshyra-4cq0",
+      "type": "parent-child",
+      "created_at": "2026-12-11T18:03:45Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 1,
+  "comment_count": 0
+}

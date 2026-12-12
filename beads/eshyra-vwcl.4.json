@@ -1,0 +1,30 @@
+{
+  "_type": "issue",
+  "id": "eshyra-vwcl.4",
+  "title": "Modifier census rows: features (LLM decision pass)",
+  "description": "Decide EVERY advantage/disadvantage roll-modifier row for records of kind: feature, feat, ancestry, background, class, subclass, rule, hazard, table, condition and every other kind not covered by the other three groups, into packages/core/src/rules/modifierCensus/features.ts ONLY. Spec: the CAPTAIN SCHEMA DESIGN on eshyra-e36b, the COMMON CENSUS CONTRACT on eshyra-o5pb.4, ADR 0021 (PR #749; bd memory prose-intent-is-model-or-reviewed-table). POPULATION for this group: (a) every advantage/disadvantage entry the pack emits today on these records (kinds attackRollModifier, abilityCheckModifier, savingThrowModifier, advantage, and rollModifier entries carrying mode); (b) every omitted (O) item and every wrong (W) item in Sol's audit bd show eshyra-o5pb.1 that falls in this group; (c) any further printed advantage/disadvantage you find reading these records' owning prose. EACH ROW is YOUR explicit decision from the printed sentence: decidedBy 'claude-sonnet-5-5', ambiguity 'low' or 'high' (high with a basis wherever the print admits more than one reasonable reading, or where you disagree with Sol's audit). Out of scope: flat numeric bonuses (legacy rollModifier entries with amount/attackBonus); leave them untouched. Regenerate the pack (npm run import:dnd5e-srd -- --out packages/core/data/rules-packs/rules__dnd5e-srd-5.1); verify:dnd5e-srd-pack must be exact. Do NOT delete heuristics or switch requireEveryModifierCovered on: the integrator does that after all four groups land. Base: branch eshyra-o5pb.4 (a7a87e63). Worktree .worktrees/eshyra-vwcl.4 on branch eshyra-vwcl.4. Implementer and decider: Claude Sonnet 5.5 subagent. npm run verify:worktree must pass BEFORE committing; commit on eshyra-vwcl.4 only; no push or PR.",
+  "status": "open",
+  "priority": 1,
+  "issue_type": "task",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-01T03:43:11Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-01T03:43:15Z",
+  "labels": [
+    "importer",
+    "srd"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-vwcl.4",
+      "depends_on_id": "eshyra-vwcl",
+      "type": "parent-child",
+      "created_at": "2026-11-30T21:43:11Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 1,
+  "comment_count": 0
+}

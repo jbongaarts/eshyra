@@ -1,0 +1,41 @@
+{
+  "_type": "issue",
+  "id": "eshyra-o5pb.4.11",
+  "title": "PR #757 repair stage 2: census rows + tests for Sol final review R1, R2, R6-R10",
+  "description": "On top of stage 1 (eshyra-o5pb.4.10). Rows (each an explicit decision of the deciding model; quotes verbatim; ambiguity honest):\nR1: decide census rows for the 28 enumerated omissions (O36, O41-O42, O49-O68, O86-O90 in the notes of eshyra-o5pb.1) and the discovered equipment cases (lance close-range disadvantage, antitoxin poison-save advantage, plus any sibling equipment/rule/table modifier the stage-1 recursive scan reports), using the stage-1 owner shapes, suppress mode and choiceRef binding (Elusive, long-term madness 46-55, Champion inherited Protection).\nR2: migrate every nested legacy representation stage 1 reported (Exhaustion mechanics.levels entries, parseReckless benefit/tradeoff for Berserker and Minotaur, Horn of Blasting glassOrCrystalSaveMode, Staff of Withering failedSaveEffect, and any others) into census rows at their nested owners while preserving the owning procedures; delete the legacy emission.\nR6 Help: bind beneficiary and nominated enemy to the same Help use (instanceQuote). R7: Reckless Attack first-attack activation limit; Countercharm both rows: hearability and early termination; gold dragon Weakening Breath (all four rows): failed-save gate and successful-repeat-save termination; Flesh Golem Aversion of Fire: fire-damage trigger gate. R8: Heat Metal holder (the creature holding/wearing the object that takes the damage and does not drop it); Faerie Fire can-see gate; Holy Aura selection at casting (both grants); Arcane Hand two rows distinguished (push contest vs grapple, the hand's Strength); three Dominate rows: initial save vs damage-triggered save while fighting; Meld into Stone 'sounds outside it'; Protection from Evil and Good: new save against the same pre-existing effect, creature-type antecedent in sourceText. R9: Potion of Climbing: one row, one effect id, repoint drink operation and readiness clause.\nR10 tests: restore the exact source-backed claims Sol lists (Guiding Bolt next-attack occurrence and endpoint; the real-spell holder cohort: three Dominate spells, Blur, Hunter's Mark, Shocking Grasp, Haste, Resurrection, Vicious Mockery; Holy Aura exact holder; Holy Avenger friendly-creatures fragment; Wand of Binding reaction and one-charge) as typed assertions that reject those mutations.\nGate: regenerate pack + inventory; npm run verify:worktree passes.",
+  "notes": "Base: eshyra-o5pb.4.10 b0aa1f79. Stage 1 left two named allowlists stage 2 must EMPTY: PENDING_STAGE2_NESTED_MODIFIERS (9 entries: exhaustion levels 0/2, berserker+minotaur benefit/tradeoff, horn-of-blasting glassOrCrystalSaveMode, staff-of-withering failedSaveEffect) and PENDING_STAGE2_UNRESOLVED_BINDINGS (action:help ordinals 0,1: choiceOptionId aid-task/aid-attack resolve to nothing because the Help record types no choice — re-bind under R6, e.g. optionQuote/instanceQuote; do not invent a choice on the record). New tools: row path may be a nested mechanics site or rule/table/equipment mechanics; proseAt for table cells; mode suppress; binding.choiceRef; endsWhen, selectionQuote, instanceQuote; manifest.ts (regenerate with scripts/write-modifier-census-manifest.ts when rows change).\n2026-12-11: stage-2 Sonnet agent cut off by usage limit mid-task (was starting Help rows). Partial work saved as local UNVERIFIED WIP commit on eshyra-o5pb.4.11 (not pushed). Resume: send the same agent a message after the limit resets, or have a new implementer read git diff b0aa1f79..HEAD and finish the bead spec; verify:worktree has NOT run.",
+  "status": "in_progress",
+  "priority": 1,
+  "issue_type": "task",
+  "assignee": "Joseph Bongaarts",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-12T00:11:00Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-12T00:38:13Z",
+  "started_at": "2026-12-12T00:25:52Z",
+  "labels": [
+    "importer",
+    "srd"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-o5pb.4.11",
+      "depends_on_id": "eshyra-o5pb.4",
+      "type": "parent-child",
+      "created_at": "2026-12-11T18:10:59Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    },
+    {
+      "issue_id": "eshyra-o5pb.4.11",
+      "depends_on_id": "eshyra-o5pb.4.10",
+      "type": "blocks",
+      "created_at": "2026-12-11T18:11:01Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 1,
+  "dependent_count": 0,
+  "comment_count": 0
+}

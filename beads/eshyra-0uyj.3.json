@@ -1,0 +1,32 @@
+{
+  "_type": "issue",
+  "id": "eshyra-0uyj.3",
+  "title": "Review: Sol re-review 2 of PR #752 (eshyra-0uyj)",
+  "description": "Read-only Sol re-review of PR #752 at b874bf5d1098720d14d541b7a030b1f918fcbcf2 after the repair of eshyra-0uyj.2 S3-S6.",
+  "notes": "S1. Standard re-review of PR #752 at b874bf5d1098720d14d541b7a030b1f918fcbcf2. Read the full origin/main diff, repair b874bf5d, the design and review policy, and live beads eshyra-0uyj, eshyra-0uyj.1, eshyra-0uyj.2, and eshyra-0uyj.3. The September refs/beads/state projection predates this work. The live owning bead calls for deterministic descendant attribution. The verification and CI callers use trace-off measurements, and the evidence in vitest.config.ts uses aggregate RSS to set the worker cap.\n\nS2. CLOSED for observation ordering. A 1.85 s delay before the first ps snapshot still admitted the late process through the intermediary. The same PID reached 460732 KiB after reparenting. The fixture released after the qualifying sample and returned exit 0, 829 MB, and a high-water count of six processes. Attached and directly detached holders each appeared at full size in the peak sample.\n\nS3. MATERIAL. The fixture now rejects readiness first observed after its deadline. A ready marker at 1.877 s with the 1.5 s startup bound produced exit 1, and a first ps result delayed past the hold bound produced exit 2. Two gaps remain at measureRun.test.ts:102-109,202-243 and scripts/measure-run.mjs:137-142,229-238,281-316. First, waitFor accepts a predicate that starts before the deadline and finishes after it. Pausing the exact root inside the hold predicate at 0.125 s, with an empty trace, let the first qualifying sample arrive at 2.130 s against a 1.5 s phase. On resume the fixture wrote release and exited 0. Second, the exact runMeasured caller with its 45 s timeout was still blocked at 47.01 s with the first ps stuck on a FIFO, the fixture abort marker present, and no record. execFileSync sends SIGTERM, which the wrapper cannot handle during spawnSync. The forwarding handler also relies on another synchronous ps. This can hang the verification gate and makes caller-driven cleanup dependent on the stalled sampler. Accept phase success only within the phase deadline, and make the caller able to end the measurement and its workload independently of sampler progress. Use short generalized evidence for both bounds. The 47 s reproduction was temporary.\n\nS4. CLOSED. The peak trace's member RSS sum, member count, and rounded record total agree. The sampler produces the members from a PID Set. The role markers and per-PID RSS assertions bind the two attached holders, direct detached holder, and reparented holder to that peak. A temporary variant omitted only the directly detached holder's RSS from the aggregate while retaining its membership tuple. The exact test reached the sum assertion and failed with 737164 KiB versus 848972 KiB. The absolute floor would have passed that variant.\n\nS5. MATERIAL. At measureRun.test.ts:123-143,162-171, both registrations occur after the orphan is created. A stopped orphan whose marker was already written was killed on abort at 1.56 s. In a second probe, the actual spawn completed, the intermediary was paused before its registration, and the orphan was stopped before its own registration. The sampler had observed its PID. The fixture returned exit 1 at 1.565 s, wrote abort, and left the orphan stopped with neither marker present. The guard killed and reaped it. This is a gap in fixture ownership during abort, including before readiness. Cleanup needs ownership across the spawn-to-registration boundary. The new stalled-orphan case is cheap but cooperative. Deleting the forced-kill entry for registered orphans in a /tmp copy left the case green because the orphan polls abort. Make that same short case distinguish forced cleanup of an unresponsive child. The scheduling probe was temporary.\n\nS6. MATERIAL. On the same short workload, main, PR trace-off, regular trace, trace with a missing parent, a pre-existing FIFO, and a directory all preserved exit 3, five samples, 45 MB, one process, and the coverage fields. At scripts/measure-run.mjs:260-290 the check is on the initial pathname and append reopens it on each sample. After one successful row, replacing the regular trace pathname with a FIFO with no reader blocked the next append. At 3.503 s the workload had exited, the wrapper was still blocked, and the record was absent. This leaves the optional diagnostic able to stall sampling and suppress the measurement. Validate the actual opened sink and prevent special-file opens or writes from blocking the sampling path. The unwritable-sink case is inexpensive evidence for write-failure isolation. Keep the path-replacement reproduction temporary and use a bounded generalized check for non-regular sinks.\n\nS7. All seven exact-head cases passed in 8.31 s from byte-identical test and sampler files under /tmp. This included measurement boundary, exit propagation, owned-workload SIGTERM, and missing-command rejection. The short new cases are proportionate in runtime and memory. S3 and S5 identify the remaining proof gaps. Probes ran serially, used zero busy loops, and were guarded by a subreaper with verified cleanup. The largest workload sample was 829 MB, and the repository remained clean.\n\nS8. Non-material diagnostic hardening. When a failed fixture run has a record and no trace file, surfacing the recorded phase exit in runMeasured would make the failure easier to diagnose. The gate already fails in that state.\n\nVERDICT: MATERIAL FINDINGS (3)",
+  "status": "closed",
+  "priority": 2,
+  "issue_type": "task",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-11T23:39:40Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-11T23:46:15Z",
+  "closed_at": "2026-12-11T23:46:15Z",
+  "close_reason": "Closed",
+  "labels": [
+    "tooling"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-0uyj.3",
+      "depends_on_id": "eshyra-0uyj",
+      "type": "parent-child",
+      "created_at": "2026-12-11T17:39:40Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 1,
+  "comment_count": 0
+}

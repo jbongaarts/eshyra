@@ -1,0 +1,32 @@
+{
+  "_type": "issue",
+  "id": "eshyra-0uyj.2",
+  "title": "Review: Sol re-review of PR #752 (eshyra-0uyj)",
+  "description": "Read-only Sol re-review of PR #752 at 6d5519efb2d8f0ebdb9508068752b22f98bab140 after the repair of eshyra-0uyj.1 S2-S5.",
+  "notes": "S1. Standard re-review of PR #752 at 6d5519efb2d8f0ebdb9508068752b22f98bab140, covering the full origin/main diff and repair 5e0f2e22. The September refs/beads/state projection predates the three live Beads. The owning specification is eshyra-0uyj and the earlier findings are in eshyra-0uyj.1. The four material repairs below belong to the owning PR.\n\nS2. CLOSED for observation ordering. The 1.85 s first-ps delay now passed with 831 MB. The first sample included the intermediary and the unallocated late process. The peak included the same PID at 461368 KiB after the intermediary exited. With an 800 ms delay before the intermediary spawned the late process, its PID was absent from sample 1, admitted in sample 4, and counted at full size in sample 8 before release. A split-write probe exposed an incomplete JSON line to both the intermediary during admission and the root during the hold phase. Each waited for the completed line, and the run passed with 832 MB. Readiness requires four fixture-authored markers and positive per-PID RSS thresholds in a later sample. The phase bound and aggregate proof have separate gaps below.\n\nS3. MATERIAL. The phase cap can be bypassed, and the caller lacks an independent bound. In measureRun.test.ts:97-103 and :158-175, waitFor accepts a true predicate before examining its deadline. After temporarily pausing the root, the orphan's ready marker first appeared at 15.434 s, past startup's 15 s cap. The fixture accepted it, released at 16.740 s, and returned exit 0 with 837 MB. Normal pauses also leave the synchronous caller dependent on progress outside its control. With the first ps blocked on a /tmp FIFO, the fixture wrote abort at 15.021 s and the caller stayed blocked without a record until the probe released ps. See scripts/measure-run.mjs:137-142 and measureRun.test.ts:200-215. Enforce the phase deadline before accepting readiness or a sample, and enforce a caller deadline that can terminate a stalled measurement. Use short, controlled permanent evidence for the phase and caller bounds. The long probes were temporary.\n\nS4. MATERIAL. Complete omission of the directly detached child and snapshot-local omission of the reparented child each failed the exact Vitest case with fixture exit 2 in about 15.5 s. A sibling variant changed only the RSS addition at scripts/measure-run.mjs:217 and still emitted the detached child's membership tuple. The exact test passed with the directly detached PID's entire RSS missing from the aggregate. At measureRun.test.ts:267-290 the total and record can share the same undercount while the membership check passes. The owning bead requires evidence that both paths contribute memory. Bind the reported aggregate to the sum of unique measured members and retain the separate role and per-PID thresholds in the existing behavioral case. That generalized evidence can carry the proof with smaller allocations and without relying on the 600 MB floor to detect a missing contribution.\n\nS5. MATERIAL. Stopping the intermediary just after it launched the late process now caused exit 1 and returned from execFileSync in 15.06 s with every fixture process dead. The cleanup still misses the late PID before it writes a ready marker because the root knows only its own launches and ready holders. See measureRun.test.ts:123-156. With late startup delayed 19.3 s, the caller returned exit 1 at 15.06 s while late was still alive. It exited after resuming startup without a ready marker. With late stopped before allocation, the caller returned exit 1 in 15.07 s and late remained stopped until the probe guard killed it. Make cancellation cover the late process from creation through registration and readiness, including an unresponsive child. Extend the short cancellation evidence to ownership before readiness. The delayed and stopped runs were temporary.\n\nS6. MATERIAL. The diagnostic is opt-in and its member data is proportionate. Main, PR trace-off, and PR trace-on with a writable regular file each preserved exit 3, five samples, 48 MB, one process, and the coverage fields on the same small workload. The five trace rows also matched their member sums and counts. The synchronous append at scripts/measure-run.mjs:263-269 changes live behavior when the sink fails or stalls. A missing trace parent threw ENOENT, returned status 1, and suppressed the record. A FIFO without a reader held the caller after the command exited. The wrapper produced a record with only one sample once unblocked. Preserve the workload status, final record, and sampling progress when diagnostic output fails or stalls. Use a cheap permanent diagnostic-failure invariant, with the FIFO probe kept temporary.\n\nS7. All five exact-head cases passed in 6.05 s from byte-identical files under /tmp, including the measurement boundary, exit propagation, whole-workload SIGTERM, and missing-command rejection cases. The main comparison preserved trace-off behavior. All probes ran serially, used zero contention loops, and left zero review processes. Git status remained clean.\n\nVERDICT: MATERIAL FINDINGS (4)",
+  "status": "closed",
+  "priority": 2,
+  "issue_type": "task",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-11T23:28:10Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-11T23:34:24Z",
+  "closed_at": "2026-12-11T23:34:24Z",
+  "close_reason": "Closed",
+  "labels": [
+    "tooling"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-0uyj.2",
+      "depends_on_id": "eshyra-0uyj",
+      "type": "parent-child",
+      "created_at": "2026-12-11T17:28:10Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 1,
+  "comment_count": 0
+}

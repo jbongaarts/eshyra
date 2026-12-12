@@ -1,0 +1,21 @@
+{
+  "_type": "issue",
+  "id": "eshyra-e36b",
+  "title": "Modifier census schema: typed holder, target binding, window and extra scopes (eshyra-o5pb.4)",
+  "description": "Captain-reviewed schema addition prerequisite for the modifier census rows: shared optional modifier-scope typing for attackRollModifier/abilityCheckModifier/savingThrowModifier/rollModifier/advantage (holder, target binding, window, extra roll scopes). See eshyra-o5pb.4.1 notes plan step 1. Audit evidence eshyra-o5pb.1 W1-W10 etc.",
+  "notes": "CAPTAIN SCHEMA DESIGN (2026-11-30), approved for implementation. Applies ADR 0021 (PR #749) and the COMMON CENSUS CONTRACT on eshyra-o5pb.4.\nFACTS: the pack has five ad-hoc modifier kinds (attackRollModifier 66, abilityCheckModifier 80, savingThrowModifier 54, advantage 29, rollModifier 52), 33 free-text 'constraint' strings and many free-text 'condition' strings. The only runtime reader is kindSchemas validation; magic-item entries keep their 'id' (readiness clauses reference it).\n1. ONE KIND: every advantage/disadvantage roll modifier the census emits is kind 'rollModifier' with the shape below. The other four kinds are retired for modifiers (magic-item entries keep their id). No 'constraint' or free 'condition' strings remain on emitted modifiers.\n2. SHAPE (all fields validated):\n   mode: 'advantage' | 'disadvantage'\n   holder: who rolls with it: 'self' (the record's own creature, wearer, wielder or caster) | 'target' (the creature the effect is on) | 'attackers-against-holder' (creatures attacking the self) | 'attackers-against-target' | 'allies-of-self' | 'quoted' (+ holderQuote).\n   rolls: a NON-EMPTY array of roll scopes, one per printed roll category, never collapsed into one. Each is { category: 'attack' | 'abilityCheck' | 'savingThrow' | 'initiative' | 'deathSave'; ability?: AbilityId[]; skill?: SkillId[]; attackForm?: ('melee' | 'ranged' | 'weapon' | 'spell')[]; reliesOn?: ('sight' | 'hearing' | 'smell')[] (ALL printed senses); againstQuotes?: string[] (each printed 'against X' item as its own verbatim quote: the full duergar list) }.\n   target?: for attack scopes, the creature the attack must be against: { kind: 'any' | 'grappled-by-self' | 'surprised-by-self' | 'charmed-by-self' | 'self-is-hidden-from' | 'quoted'; quote?: string }.\n   window?: when it holds: { kind: 'while' | 'until' | 'first-turn' | 'first-round' | 'duration'; quote: string; duration?: the existing typed duration shape }.\n   binding?: { choiceOptionId?: string; stateId?: string } to the record's own typed choice or state (e.g. Bestow Curse's option), only where that choice or state is already typed on the record.\n   id?: kept for magic-item entries.\n3. QUOTES ARE CHECKED: every *Quote / quote field must be a verbatim substring of the row's sourceText. The validator enforces this, so free text can never masquerade as typed data. Prefer a typed enum whenever the vocabulary is closed; 'quoted' is the honest fallback, never a dumping ground.\n4. ROW: censusCore conventions (recordKey, pointer of the owning object + entry index, sourceText from ownerProse, decidedBy, ambiguity, basis) plus value: the shape above. TABLE FILES are split by emitter group so row passes can run in parallel without conflict: packages/core/src/rules/modifierCensus/{creatures,spells,items,features}.ts plus an index that concatenates them and asserts unique row ids.\n5. ADDING A VALUE: if the print needs a value not in an enum, add it to the enum in the schema with a one-line doc comment, and list it in the PR. Never widen 'quoted' to avoid this.\nCaptain 2026-11-30: implemented in a7a87e63 (branch eshyra-o5pb.4) as designed; strict validation applies to entries carrying holder/rolls, and legacy flat-bonus rollModifier entries (amount/attackBonus) stay on the kind whitelist.",
+  "status": "closed",
+  "priority": 1,
+  "issue_type": "task",
+  "assignee": "Joseph Bongaarts",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-01T03:26:01Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-01T03:42:41Z",
+  "started_at": "2026-12-01T03:29:12Z",
+  "closed_at": "2026-12-01T03:42:41Z",
+  "close_reason": "Schema implemented in a7a87e63 on branch eshyra-o5pb.4 (delivered through the eshyra-o5pb.4 PR).",
+  "dependency_count": 0,
+  "dependent_count": 2,
+  "comment_count": 0
+}

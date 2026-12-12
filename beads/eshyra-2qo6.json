@@ -1,0 +1,16 @@
+{
+  "_type": "issue",
+  "id": "eshyra-2qo6",
+  "title": "Bind turn-loop tool-request collection to the authorized tool transport",
+  "description": "Pre-existing, found by Sol on PR #750 (eshyra-jn4t.4 S3). runModelLoop's collectToolRequests (packages/core/src/orchestrator/turnLoop.ts ~111-121) always runs parseToolCalls on result.text, so for native-transport adapters (OpenAI Responses, Anthropic native) narration that merely quotes a fenced tool_call block executes a real registry action. This bypasses the native completion and identity checks, and it happens even when the provider response was incomplete or cancelled. ADR 0010 sections 2-3 and orchestrator/protocol.ts:8-19 reserve the fenced channel for the explicitly selected offline/text path. Fix: choose the request source from the adapter's declared toolTransport: api-native means native calls only, and fenced means text only. Keep any intentional mixed-transport fixtures only where explicitly authorized. Evidence: one generalized production-loop invariant varying native/fenced mode, provider stop state, and mixed or quoted text, asserting zero invocations from quoted fences under native transport.",
+  "status": "open",
+  "priority": 2,
+  "issue_type": "bug",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-06T04:16:43Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-06T04:16:43Z",
+  "dependency_count": 0,
+  "dependent_count": 0,
+  "comment_count": 0
+}

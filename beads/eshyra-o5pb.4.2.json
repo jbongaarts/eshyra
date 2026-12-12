@@ -1,0 +1,34 @@
+{
+  "_type": "issue",
+  "id": "eshyra-o5pb.4.2",
+  "title": "Modifier census schema round: extend rollModifier value for recorded gaps",
+  "description": "Schema round for the rollModifier census value (packages/core/src/rules/rollModifierShape.ts, validator kindSchemas.validateRollModifierValue, quote walker rollModifierQuotes). Derived from the 123 high-ambiguity rows' recorded bases. Schema-only step: NO census row values change here (row re-decisions are separate per-group beads).\n\nRule for every addition: a closed enum value or a typed number, paired with a verbatim quote of the print where the print words it. Every new quote field is walked by rollModifierQuotes (so the verbatim check covers it). Every new enum/vocabulary is deep-frozen. Validator rejects unknown keys, quote fields on the wrong kind, and missing required quotes, as today.\n\nAdditions:\n1. mode: add 'chosen' (the caster chooses advantage or disadvantage at use; Wish). Requires modeQuote.\n2. holder: add 'checkers-against-holder' (whoever makes a check against/to perceive the self: androsphinx, gynosphinx, cloak of elvenkind) and 'creatures-in-area' (requires value.area).\n   value.holderQualifier?: { creatureTypes?: SRD creature types (closed list; use the pack's creature-type vocabulary), attackClass?: 'opportunity', perceives?: RollModifierSense[], quote: string } - narrows any holder (blight/moonbeam/shatter/sunbeam/sunburst/dispel/protection creature types; boots of speed / defensive tactics opportunity attacks; robe of scintillating colors 'can see').\n3. value.area?: { shape: 'radius'; feet: number; quote: string; upgrades?: { feet: number; quote: string }[] } (holy avenger 10/30, countercharm 30, ghast 30, candle).\n4. target kinds: add 'self' (attacks against the record's own creature/caster), 'record-target' (the spell's/effect's own target), 'ally-within-5ft-of-target' (pack tactics family), 'below-max-hit-points' (blood frenzy family), 'attached-to-self' (cloaker/darkmantle), 'has-not-taken-a-turn' (assassinate). Target scopes stay attack-only EXCEPT allow target on abilityCheck when the print says checks \"against the target\" (doppelganger).\n5. rolls[].purposeQuote?: string - the printed purpose/circumstance of the roll (\"made to hide\", \"to escape a grapple\", \"to track your favored enemies\", \"that rely on moving silently\"). Replaces purpose text currently stuffed in againstQuotes or window.\n6. rolls[].occurrence?: { kind: 'next' | 'first' | 'repeat-save'; quote: string } - one-roll limits (\"the next attack roll\", \"the first attack roll\", the target's first save) and repeat-save-only (quasit, sea hag, tarrasque, hideous laughter, eyebite).\n7. value.gates?: { kind: GateKind; quote: string; feet?: number }[] with GateKind = 'on-hit' | 'on-failed-save' | 'can-perceive' | 'within-distance' | 'beyond-distance' | 'quoted'. feet required for the distance kinds (prone 5 ft). Replaces gates currently carried in window.quote.\n8. value.activation?: { kind: 'elective' | 'reaction' | 'resource'; quote: string } (reckless attack, metamagic, paladin protection style).\n9. window: add kind 'suspended-while' is NOT a window - instead value.suspensions?: { quote: string }[] (cloak of displacement, berserker axe \"unless\"), and window.startsAfterQuote?: string (heroes' feast delayed start).\n10. value.exclusions?: { quote: string }[] - printed exceptions to the holder/scope (\"weapons other than this one\", truesight immunity on blur, rakshasa \"other\").\n11. binding.optionQuote?: string - the verbatim option name when the record carries no typed choice (contagion diseases, enhance ability, enlarge/reduce, bestow curse, symbol glyphs, magic circle). choiceOptionId still preferred when a typed choice exists.\n\nAcceptance: types + enums + validator + quote walker + deep-freeze + frozen-export walk updated; modifierCensus.test.ts adds a positive and a negative validator case per addition; docs comment in rollModifierShape.ts lists each addition; npm run verify:worktree and npm run verify:dnd5e-srd-pack pass with the pack unchanged (no row edits in this step).",
+  "status": "closed",
+  "priority": 1,
+  "issue_type": "task",
+  "assignee": "Joseph Bongaarts",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-06T04:59:38Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-06T05:05:37Z",
+  "started_at": "2026-12-06T04:59:41Z",
+  "closed_at": "2026-12-06T05:05:37Z",
+  "close_reason": "Schema extended at 99deeb62, fast-forwarded into eshyra-o5pb.4",
+  "labels": [
+    "importer",
+    "srd"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-o5pb.4.2",
+      "depends_on_id": "eshyra-o5pb.4",
+      "type": "parent-child",
+      "created_at": "2026-12-05T22:59:38Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 0,
+  "comment_count": 0
+}

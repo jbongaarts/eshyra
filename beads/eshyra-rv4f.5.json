@@ -1,0 +1,33 @@
+{
+  "_type": "issue",
+  "id": "eshyra-rv4f.5",
+  "title": "Dispatch: census checker repair after Sol eshyra-rv4f.4 S4/S7 (attempt 3)",
+  "description": "Repair PR #748 per Sol re-review eshyra-rv4f.4 (bd show eshyra-rv4f.4 in full; S4 and S7 are material). S4: bind census quote validation to EXACTLY the prose each producer admits. Derive it from the producers rather than restating a rule: feature conditions from reconstructFeatureText(description, sections) (emit.ts ~1010-1035), scoped-feature parents after deriveFeatureChoices strips choices[].options[].text (~1888-1967), and the root hazard producer's pre-version description slice (emit.ts ~1252-1284, trapChecks.ts ~149). The cleanest fix is for the producer to hand the checker the very text it read, so the two cannot drift. Add the generalized positive-subsection / negative-excluded-span tests through producer and checker that Sol names. S7: a complete build against the vendored source digest MUST use the committed census; a caller-supplied census must be refused on that path. Keep fault injection on a test-only seam that cannot reach a genuine full import. Add tests: a clean full import passes; a replacement census on the full path is rejected; a stale row in the real authority fails. Reduced fixtures keep working. The pack must stay byte-identical (no row changes). Base: branch eshyra-rv4f (PR head 97324235). Worktree .worktrees/eshyra-rv4f.5 on branch eshyra-rv4f.5; dependencies installed. Implementer: Claude Sonnet 5.5 subagent. NOTE: another agent is extracting conditionRelationCensusCheck.ts into a shared module on a branch built on top of this one; keep your changes inside the existing files and functions so the integrator can merge them. npm run verify:worktree must pass BEFORE committing; commit on eshyra-rv4f.5 only; no push or PR; do not close eshyra-rv4f. No thaw note.",
+  "notes": "Commit 8fee77b7 on eshyra-rv4f.5. S4 mechanism: reconstructFeatureText, featureOptionTexts/stripFeatureOptionText and sphereRecordText now live in conditionRelationCensusCheck.ts and are called by the producers (parseFeatures re-export, scopeOptionFeatureMechanics, deriveSphereProjection) AND by the checker's rootProse, so the validated prose is by construction the span each producer read (feature: description+sections, or option-stripped body when scoped; Sphere: pre-version slice). Sol's probes now fail: quote moved into sections[].text is accepted (producer read it) and a quote only in a stripped option / Sphere version span is rejected quote-not-verbatim. Tests: conditionRelationCensus.test.ts 'quote scope is the prose each real producer admitted' (real featureExtractionsToRecords, scopeOptionFeatureMechanics, trapExtractionsToRecords). S7 mechanism: conditionRelationCensus removed from RunImporterInput and BuildPackInput; buildPack always applies the committed census and strictness is also forced by FOUNDATION1_SOURCE_HASH; applyConditionRelationCensus' rows param stays a direct-call unit seam unreachable from runImporter. Sol's modified-Dodge census can no longer be supplied. Tests: conditionCensusImport.test.ts: clean full import with verifier options passes; a passed replacement override is ignored (empty override would fail every leaf if honored); stale row injected into the real authority via vi.mock fails the full import with no records.json. Reduced fixtures unchanged. verify:worktree passed (404 files, 7668 tests); verify:dnd5e-srd-pack exact match; records.json unchanged.",
+  "status": "closed",
+  "priority": 1,
+  "issue_type": "task",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-01T03:21:45Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-01T03:32:03Z",
+  "closed_at": "2026-12-01T03:32:03Z",
+  "close_reason": "Closed",
+  "labels": [
+    "importer",
+    "srd"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-rv4f.5",
+      "depends_on_id": "eshyra-rv4f",
+      "type": "parent-child",
+      "created_at": "2026-11-30T21:21:44Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 1,
+  "comment_count": 0
+}

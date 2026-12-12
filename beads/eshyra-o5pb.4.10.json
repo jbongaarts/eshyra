@@ -1,0 +1,34 @@
+{
+  "_type": "issue",
+  "id": "eshyra-o5pb.4.10",
+  "title": "PR #757 repair stage 1: census machinery + schema for Sol final review R1-R5",
+  "description": "Repair the machinery findings of Sol's final review (bd show eshyra-o5pb.4.9, R1-R5) on branch eshyra-o5pb.4 (ed4c8c26). No census row VALUE decisions in this stage except mechanically required re-keying.\nR1 machinery: (a) census owners may be any record kind whose prose the pack carries — rule records, table rows/cells, equipment records — with apply creating the mechanics.effects site when absent; define the owner/pointer addressing and the carried-prose binding for each; (b) mode 'suppress' (the print forbids advantage and/or disadvantage, e.g. Elusive 'no attack roll has advantage against you') with suppressQuote and which of advantage/disadvantage is suppressed; (c) binding to an option owned by another record (inherited options, e.g. Champion Additional Fighting Style -> Fighter fighting-style:protection): binding.choiceRef { recordKey, optionId }.\nR2 machinery: the strict check and coverage must scan the ENTIRE mechanics tree of every record recursively (not only mechanics.effects) for advantage/disadvantage representations (kind advantage, mode advantage/disadvantage/chosen, and named legacy payload keys such as benefit/tradeoff/glassOrCrystalSaveMode/failedSaveEffect carrying a mode), and fail any not produced by a census row. Census owners may be nested mechanics sites (e.g. /mechanics/levels/N, triggered-effect payload sites). List every nested representation the new scan finds in the current pack in your report (stage 2 migrates them).\nR3: before replacing an owner's input modifiers, prove membership: each input modifier entry emitted by an independent emitter must be matched by a row; plus independent evidence against silent row loss — a committed census key manifest (per-owner row counts/keys) checked separately from the tables so deleting a terminal row fails. Add a regression: owner with two rows reduced to one fails.\nR4: in strict application, resolve binding.choiceOptionId / binding.choiceRef / binding.stateId against the owning record's typed choices/states; unresolved fails. Regression: missing option, moved option, renamed state.\nR5: closed-key validation for window.duration (and any other nested object in the value), per duration kind. Regression: extra key rejected.\nAlso add these value fields needed by stage-2 row fixes (closed enum or verbatim quote, walked by rollModifierQuotes, validated, deep-frozen, positive+negative test each): value.endsWhen?: { kind: 'on-successful-save' | 'quoted'; quote }[] (early termination: Countercharm performance stops, Weakening Breath successful repeat save); value.selectionQuote?: string (holder chosen at a printed moment, e.g. Holy Aura 'creatures of your choice within 30 feet' at casting); value.instanceQuote?: string (beneficiary and target bound to the same use, e.g. Help).\nGate: npm run verify:worktree passes (update only tests whose expectations the machinery legitimately changes, never weakening a source-fidelity claim); the pack may change only where stage-1 machinery requires; report all pack diffs.",
+  "status": "closed",
+  "priority": 1,
+  "issue_type": "task",
+  "assignee": "Joseph Bongaarts",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-12T00:10:57Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-12T00:25:49Z",
+  "started_at": "2026-12-12T00:11:15Z",
+  "closed_at": "2026-12-12T00:25:49Z",
+  "close_reason": "Machinery committed at b0aa1f79",
+  "labels": [
+    "importer",
+    "srd"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-o5pb.4.10",
+      "depends_on_id": "eshyra-o5pb.4",
+      "type": "parent-child",
+      "created_at": "2026-12-11T18:10:56Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 1,
+  "comment_count": 0
+}

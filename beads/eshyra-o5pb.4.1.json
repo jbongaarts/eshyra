@@ -1,0 +1,35 @@
+{
+  "_type": "issue",
+  "id": "eshyra-o5pb.4.1",
+  "title": "Dispatch: modifier census + shared census module (attempt 1)",
+  "description": "Implement eshyra-o5pb.4 (bd show eshyra-o5pb.4 is the spec and the COMMON CENSUS CONTRACT). Base: branch eshyra-o5pb.4 cut from origin/eshyra-rv4f (PR #748 head 97324235, which carries the condition census machinery to extract). Worktree .worktrees/eshyra-o5pb.4.1 on branch eshyra-o5pb.4.1; dependencies installed. Decider and implementer: Claude Sonnet 5.5 subagent; record decidedBy 'claude-sonnet-5-5' on the rows you decide and mark ambiguity honestly; the Captain sends the high-ambiguity rows to Sol 6.2 afterwards. docs/importer-fix-protocol.md governs. npm run verify:worktree must pass BEFORE committing; commit on eshyra-o5pb.4.1 only; no push or PR; do not close eshyra-o5pb.4. No thaw note.",
+  "notes": "PARTIAL (by design, per the dispatch stop rule). Done: shared census module only. Commit 785b5d4e on eshyra-o5pb.4.1 (base 97324235): packages/core/src/rules/censusCore.ts holds ownerProse (owning-field prose binding), pointerSegment, MechanicsSite + mechanicsSites(data,recordKind,select) walk, assertUniqueSorted, compareStrings, censusKeysMissingFrom. conditionRelationCensusCheck.ts now uses it; conditionSites is mechanicsSites selecting Array.isArray(mechanics.conditions). Registered in deterministicCapabilityInventory (PACK_DATA). Proof: npm run import:dnd5e-srd leaves records.json byte-identical (cmp vs pre-change copy); typecheck clean; npm run verify:worktree passed (404 files passed/2 skipped; 7662 tests passed/3 skipped). No generated diff, no schema change.\n\nWHY I STOPPED: the modifier family is not decidable truthfully in one pass. Denominator: 293 emitted (199 correct/93 wrong/1 uncertain) + 90 omitted = 383+ rows, each needing holder, mode, roll scope, condition, duration and choice/state binding read from its owning sentence. Emitters are heterogeneous and carry different kind schemas: creature entries parseModifierEffects (attack/abilityCheck/savingThrow Modifier, ~150 entries), spell grammar (kind rollModifier, 45 + 17 omitted), magic items (kind advantage, 29, + rollPenaltyDice/checkBonus/triggeredEffect, magicItemCombatModifiers/Curses/Consumables), hand-curated condition mechanics (conditionMechanics.ts, 22), equipment/armor (stealthDisadvantage, saving-throw-advantage, ignoresLongRangeDisadvantage), features/ancestry/rules/hazard/table (Reckless, Rage, reaction-attack-disadvantage etc). Audit W rows show the current schema cannot hold the printed truth: target binding (ankheg W1: only the creature grappled by that bite; doppelganger W5-8: only the target being mind-read), timing/expiry (assassin W2 first turn; flesh golem W10 until end of next turn), second roll category currently mis-stored as an attack 'constraint' string, save lists truncated (duengar W9), holder (Heat Metal, Magic Circle). So a typed holder/target-binding/duration/trigger/extra-scope addition is required across several kind schemas, which exceeds the 'minimal field' allowance and needs Captain schema review before rows are written.\n\nPLAN: (1) Captain-reviewed schema addition: a shared optional 'modifier scope' object on attackRollModifier/abilityCheckModifier/savingThrowModifier/rollModifier/advantage (holder: self|target|attackers-against-holder|named allies; against: typed target binding incl. 'grappled-by-this-attack', 'currently-read target'; window: first-turn|first-round|until-end-of-next-turn|while-state; extra scopes as separate typed entries, never constraint strings). (2) Land modifierCensus.ts + modifierCensusCheck.ts on censusCore (row id = recordKey + pointer of owning effect entry + index; sourceText verbatim in ownerProse; decidedBy; ambiguity; basis), applied in emit.ts like applyConditionRelationCensus, with audit check parallel to checkConditionRelationSafety. (3) Split row-writing by emitter so each is a bounded decision pass: A creatures (about 150 + 29 omitted), B spells (45 + 17), C magic items + equipment + curses (about 45 + 3 + armor), D features/ancestry/rules/hazard/table/conditions (about 70 + omitted). Delete parseModifierEffects, SPELL_MODIFIER_*, SPELL_OTHER_CREATURES_ATTACKERS_RE only after all four land. Not done and not claimed: row count, high-ambiguity list, deletion, regeneration, regression mapping.",
+  "status": "closed",
+  "priority": 1,
+  "issue_type": "task",
+  "assignee": "Joseph Bongaarts",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-01T03:20:11Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-01T03:29:03Z",
+  "started_at": "2026-12-01T03:25:55Z",
+  "closed_at": "2026-12-01T03:29:03Z",
+  "close_reason": "Partial by design: shared census module committed (785b5d4e, condition census byte-identical); the remaining work is split into eshyra-e36b (schema), eshyra-o87o (wiring) and eshyra-vwcl (rows) per its plan.",
+  "labels": [
+    "importer",
+    "srd"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-o5pb.4.1",
+      "depends_on_id": "eshyra-o5pb.4",
+      "type": "parent-child",
+      "created_at": "2026-11-30T21:20:10Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 1,
+  "comment_count": 0
+}

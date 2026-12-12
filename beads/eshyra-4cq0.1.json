@@ -1,0 +1,29 @@
+{
+  "_type": "issue",
+  "id": "eshyra-4cq0.1",
+  "title": "Review: Sol review of PR #756 (eshyra-4cq0)",
+  "description": "Read-only Sol review of PR #756 at c425683d37f88e3d717cf1819e23b5fa881e51ac: release build detects a better-sqlite3 source-build fallback, retries the production install, fails clearly.",
+  "notes": "S1 — Root cause corroborated at PR #756 head c425683d37f88e3d717cf1819e23b5fa881e51ac (standard review). Release jobs 106389477314, 104029650883, 104029505720 and 104029505636 show a successful build followed by rejection of the nested better-sqlite3/build/Release/test_extension.node. Both September 14 runs passed attempt 2 on the same SHA. The sampled job from older run 34169209961 returned HTTP 410. The available logs establish the source-build artifact and intermittency. The successful production install's captured output leaves the exact historical download error unknown. The registry tarball for 12.11.1 contains the install script prebuild-install || node-gyp rebuild --release and binding.gyp builds test_extension with the normal SQLite configuration. A controlled run reproduced the fallback with build_from_source=false. https://github.com/jbongaarts/eshyra/actions/runs/35616808007/job/106389477314 https://github.com/jbongaarts/eshyra/actions/runs/34860035666/job/104029505636 https://registry.npmjs.org/better-sqlite3/-/better-sqlite3-12.11.1.tgz\n\nS2 — Detector sound for the supported release inputs. Inspected the actual 12.11.1 Node ABI 137 archives for linux-x64, linux-arm64, darwin-arm64 and win32-x64. Each contains only build/Release/better_sqlite3.node, and the registry tarball has no build tree. The stock node-gyp rebuild writes build/config.gypi before platform-specific build outputs and the package declares test_extension for all three OSes. The detector walks the same POSIX or Windows npm prefix the builder stages, including nested copies, before any pruning. The exact PR head passed all 16 Release matrix legs and clean-environment smoke. Missing or empty build trees are outside source-build detection and the validator checks the required addon and runs a query. https://github.com/WiseLibs/better-sqlite3/releases/tag/v12.11.1 https://github.com/jbongaarts/eshyra/actions/runs/48895755379\n\nS3 — MATERIAL (release builder, lines 700 and 739–784). A transient, transport-complete but corrupt HTTP 200 response poisons the shared prebuild cache. prebuild-install 7.1.3 renames it into npm-cache/_prebuilds before unpacking, leaves it on unpack or load error, and checks that cache before making an HTTP request. npm --prefer-online does not bypass this cache. In the unmodified head's API build on Linux (Node 24.22.1, isolated under /tmp), a loopback endpoint served a 16-byte truncated copy on request 1 and the official archive on every later request. The release made only one request, compiled on all three attempts, and failed. A direct run of the same installer against the same URL immediately succeeded using a fresh cache. Probe log: /tmp/eshyra-4cq0-review.w5MRB3Zt/cache-probe.log. This turns a one-response fault into a failed Release run despite a healthy next response, violating the bead's retry objective across platforms that use this downloader. Give each retry a fresh prebuild cache or evict the failed cached download before retrying. Add bounded evidence that a first corrupt 200 is followed by another fetch and successful install. https://github.com/prebuild/prebuild-install/blob/v7.1.3/download.js#L31-L65\n\nS4 — Ordinary non-200 responses and failed transfers leave no reusable archive, so a fresh prefix permits another download and already unpacked source outputs cannot carry over. Any nonzero npm install exits with its command diagnostics. The observed exhausted-fallback error named all three attempts, the stray .node files and the native policy. It exited before packaging. Both the release scratch path and the output path were absent afterward. The probe wrapper returned 1 because its broad temporary-directory check included Node's separate compile cache. The direct release-scratch check passed. --keep-stage intentionally retains diagnostics. Non-material diagnostic hardening would surface the original prebuild error and ABI/platform in the final error.\n\nS5 — Native policy and validation hold. Release and CI keep prebuilt-first per ADR 0008 and ADR 0016, the whole-artifact .node allowlist and bundled SQLite smoke are unchanged, and the retry rejects source outputs before staging. Both focused detector tests passed in the /tmp copy. The clean and nested-source fixtures are proportionate permanent evidence for classification. They do not exercise retry or cache recovery. The exact head's CI and Release runs passed. The parent's consecutive clean post-merge Release observation remains pending. https://github.com/jbongaarts/eshyra/actions/runs/48895755339 https://github.com/jbongaarts/eshyra/actions/runs/48895755379\n\nVERDICT: MATERIAL FINDINGS (1)",
+  "status": "closed",
+  "priority": 2,
+  "issue_type": "task",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-11T23:47:04Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-11T23:55:59Z",
+  "closed_at": "2026-12-11T23:55:59Z",
+  "close_reason": "Closed",
+  "dependencies": [
+    {
+      "issue_id": "eshyra-4cq0.1",
+      "depends_on_id": "eshyra-4cq0",
+      "type": "parent-child",
+      "created_at": "2026-12-11T17:47:04Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 1,
+  "comment_count": 0
+}
