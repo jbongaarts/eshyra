@@ -618,7 +618,7 @@ describe('F3: the bounded coverage gate is two-directional', () => {
       ['ancestry', '/traits/*/mechanics/conditions/*/condition'],
       ['magic-item', '/mechanics/effects/*/conditions/*'],
       ['magic-item', '/mechanics/effects/*/failedSaveCondition'],
-      ['action', '/mechanics/effects/*/condition'],
+      ['feature', '/mechanics/effects/*/condition'],
       ['equipment', '/useProfile/clauses/*/semantics/failureCondition'],
     ] as const) {
       const shipped = manifest.declarations.find(

@@ -783,7 +783,7 @@ const EXPECTED_PARTIAL_FIELDS: ReadonlyArray<{
   // eshyra-o9bd.19.3.1.1 (O5): four option-bearing features no longer carry
   // parent mechanics derived from one option's prose (defensive-tactics,
   // hunters-prey, superior-hunters-defense, warlock pact-boon).
-  { kind: 'feature', field: 'mechanics', missingCount: 54, totalInKind: 179 },
+  { kind: 'feature', field: 'mechanics', missingCount: 51, totalInKind: 179 },
   // eshyra-o9bd.19.2.1.3.1: the end-of-chapter option-list section a feature
   // body points to, kept apart from `description` as one verbatim span. Only
   // feature:warlock:eldritch-invocations has one in SRD 5.1 (Cleric's Destroy
@@ -1632,21 +1632,31 @@ describe('D&D 5e SRD 5.1 committed pack', () => {
         duration: 'rest-of-turn',
         ruleRef: 'rule:opportunity-attacks',
       });
+      // Help's two advantage grants are census rows, bound to their choice option,
+      // each limited to the one roll the print names (next check / first attack).
       expect(actionEffects('action:help')).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
-            kind: 'abilityCheckModifier',
-            subject: 'helped-creature',
+            kind: 'rollModifier',
             mode: 'advantage',
-            timing: 'next-ability-check-before-start-of-your-next-turn',
+            rolls: [
+              expect.objectContaining({
+                category: 'abilityCheck',
+                occurrence: { kind: 'next', quote: 'the next ability check' },
+              }),
+            ],
+            binding: { choiceOptionId: 'aid-task' },
           }),
           expect.objectContaining({
-            kind: 'attackRollModifier',
-            subject: 'helped-friendly-creature',
+            kind: 'rollModifier',
             mode: 'advantage',
-            appliesTo: 'first-attack-roll-against-target',
-            targetConstraint: 'target-creature-within-5-feet-of-you',
-            choice: { groupId: 'help:use', optionId: 'aid-attack' },
+            rolls: [
+              expect.objectContaining({
+                category: 'attack',
+                occurrence: { kind: 'first', quote: 'the first attack roll' },
+              }),
+            ],
+            binding: { choiceOptionId: 'aid-attack' },
           }),
         ]),
       );
@@ -1730,19 +1740,25 @@ describe('D&D 5e SRD 5.1 committed pack', () => {
             requiredSense: 'sight',
           },
           {
-            kind: 'attackRollModifier',
-            subject: 'conditioned',
+            kind: 'rollModifier',
             mode: 'disadvantage',
+            holder: 'self',
+            rolls: [{ category: 'attack' }],
+          },
+          {
+            kind: 'rollModifier',
+            mode: 'advantage',
+            holder: 'attackers-against-holder',
+            rolls: [{ category: 'attack' }],
           },
         ]),
       );
       expect(conditionMechanics('condition:restrained').effects).toContainEqual(
         {
-          kind: 'savingThrowModifier',
-          subject: 'conditioned',
+          kind: 'rollModifier',
           mode: 'disadvantage',
-          roll: 'saving-throw',
-          abilities: ['dexterity'],
+          holder: 'self',
+          rolls: [{ category: 'savingThrow', ability: ['dexterity'] }],
         },
       );
       expect(
@@ -3345,7 +3361,10 @@ describe('D&D 5e SRD 5.1 committed pack', () => {
           ],
         ),
       );
-      expect(clauses).toHaveLength(1370);
+      // eshyra-o5pb.4.8 (Sol A12): the Dragon Scale Mail Frightful Presence and
+      // breath-weapon advantage is one coordinated clause, so the separate
+      // dragon-breath-save clause is removed (1370 -> 1369).
+      expect(clauses).toHaveLength(1369);
       // eshyra-o9bd.19.4.5.8 (faithful-or-absent): six manual/tome study
       // rewards, the goat-of-terror aura and Nine Lives Stealer's slain-only
       // charge loss became adjudicated clauses (3 -> 11); the goat aura left
@@ -3534,10 +3553,13 @@ describe('D&D 5e SRD 5.1 committed pack', () => {
       // the rat-indifference attitude effect is withheld (engine-pending ->
       // adjudicated, +1): 358 -> 360 adjudicated, 769 -> 767 pending (the m4
       // and rat clauses), total 1369 -> 1370. call-rat-swarms becomes ready.
+      // eshyra-o5pb.4.8: the removed dragon-breath-save clause was engine-pending
+      // (767 -> 766).
+
       expect(counts).toEqual({
         'adjudicated-by-design': 360,
         'design-blocked': 1,
-        'engine-pending': 767,
+        'engine-pending': 766,
         green: 242,
       });
       const pipesReadiness = clauses.filter(({ clauseId }) =>

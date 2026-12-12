@@ -21,6 +21,10 @@
 
 import { describe, expect, it } from 'vitest';
 import { getBundledDnd5eSrdPack } from '../../../src/internal.js';
+import {
+  type RollModifierValue,
+  rollModifierQuotes,
+} from '../../../src/rules/rollModifierShape.js';
 
 type Json = unknown;
 type Obj = Record<string, unknown>;
@@ -583,11 +587,13 @@ describe('magic-item effect source agreement (eshyra-o9bd.19.4.5.1)', () => {
       return found;
     };
     // "advantage on saving throws against spells and other magical effects"
+    // (census row: the typed rollModifier names that exact saving-throw scope)
     expect(
-      String(
-        effect('magic-item:holy-avenger', 'holy-avenger-aura-saves').condition,
-      ),
-    ).toContain('against spells and other magical effects');
+      (
+        effect('magic-item:holy-avenger', 'holy-avenger-aura-saves')
+          .rolls as Obj[]
+      )[0]?.againstQuotes,
+    ).toEqual(['spells and other magical effects']);
     // "+1 bonus to ability checks and saving throws"
     expect(
       String(
@@ -620,16 +626,17 @@ describe('magic-item effect source agreement (eshyra-o9bd.19.4.5.1)', () => {
     // "made to hide" / "rely on sight" / "provided that you have a free
     // hand": the qualifier stays on the stage it governs.
     expect(
-      String(
-        effect('magic-item:cloak-of-elvenkind', 'elvenkind-stealth').condition,
-      ),
-    ).toContain('made to hide');
+      (
+        effect('magic-item:cloak-of-elvenkind', 'elvenkind-stealth')
+          .rolls as Obj[]
+      )[0]?.purposeQuote,
+    ).toBe('made to hide');
     expect(
-      String(
+      (
         effect('magic-item:eyes-of-minute-seeing', 'minute-investigation')
-          .condition,
-      ),
-    ).toContain('rely on sight');
+          .rolls as Obj[]
+      )[0]?.reliesOn,
+    ).toEqual(['sight']);
     const snare = effect(
       'magic-item:gloves-of-missile-snaring',
       'snare-missile',
@@ -721,11 +728,18 @@ describe('magic-item effect source agreement (eshyra-o9bd.19.4.5.1)', () => {
     ).toContain('button 6');
     // Candle of Invocation: "Any creature within that light" (dim light in a
     // 30-foot radius), not mere proximity.
-    expect(
-      String(
-        effect('magic-item:candle-of-invocation', 'invocation-zone').condition,
-      ),
-    ).toContain("burning candle's light");
+    // (census row: the holder is the creatures in the candle's light, typed as
+    // an area bounded by the printed light radius, with the alignment gate)
+    const invocation = effect(
+      'magic-item:candle-of-invocation',
+      'invocation-zone',
+    );
+    expect(invocation.holder).toBe('creatures-in-area');
+    expect(invocation.area).toMatchObject({ shape: 'radius', feet: 30 });
+    expect(String((invocation.area as Obj).quote)).toContain('dim light');
+    expect((invocation.gates as Obj[]).map((gate) => gate.quote)).toContain(
+      'whose alignment matches that of the candle',
+    );
     // Lantern of Revealing: the 30/30 profile only while lit with the hood not
     // lowered; lowering the hood (while lit) reduces it to 5-foot dim light.
     expect(
@@ -799,19 +813,20 @@ describe('magic-item effect source agreement (eshyra-o9bd.19.4.5.1)', () => {
     // Review 19.4.5.13 S1: a procedure-local save modifier stays scoped to its
     // item's trapping save ("advantage on the saving throw" / "This saving
     // throw"), not every save of the same ability.
-    for (const [item, id, scope] of [
-      [
-        'magic-item:iron-flask',
-        'c2-residual-iron-flask-known-save',
-        'trapped in the flask',
-      ],
+    for (const [item, id, ability] of [
+      ['magic-item:iron-flask', 'c2-residual-iron-flask-known-save', 'wisdom'],
       [
         'magic-item:mirror-of-life-trapping',
         'c2-residual-mirror-known-save',
-        'trapped in the mirror',
+        'charisma',
       ],
-    ] as const)
-      expect(String(effect(item, id).roll)).toContain(scope);
+    ] as const) {
+      const modifier = effect(item, id);
+      expect(modifier.kind, id).toBe('rollModifier');
+      expect(modifier.rolls, id).toEqual([
+        { category: 'savingThrow', ability: [ability] },
+      ]);
+    }
     // Ring of Elemental Command: each plane's dominate monster belongs only to
     // that plane's ring, and its additional spells also require helping slay
     // an elemental of that plane while attuned (printed per variant).
@@ -971,12 +986,13 @@ describe('magic-item effect source agreement (eshyra-o9bd.19.4.5.1)', () => {
           .condition,
       ),
     ).toContain('on your person');
+    // (census row: the printed gate is the typed window)
     expect(
-      String(
+      (
         effect('magic-item:scarab-of-protection', 'scarab-spell-saves')
-          .condition,
-      ),
-    ).toContain('on your person');
+          .window as Obj
+      ).quote,
+    ).toBe('while it is on your person');
     expect(
       String(
         effect('magic-item:ioun-stone', 'awareness-no-surprise').condition,
@@ -1137,12 +1153,6 @@ describe('magic-item effects are faithful or absent (eshyra-o9bd.19.4.5.8)', () 
   const EXACT: readonly ExactRow[] = [
     {
       item: 'magic-item:oathbow',
-      effect: 'c2-residual-oathbow-sworn-enemy-attacks',
-      field: 'condition',
-      printed: OATH_PRINTED,
-    },
-    {
-      item: 'magic-item:oathbow',
       effect: 'c2-residual-oathbow-ignore-cover-range',
       field: 'trigger',
       printed: OATH_PRINTED,
@@ -1176,16 +1186,6 @@ describe('magic-item effects are faithful or absent (eshyra-o9bd.19.4.5.8)', () 
         'immune to slashing damage',
         'doesn’t have or need a head',
         'has legendary actions',
-      ],
-    },
-    {
-      item: 'magic-item:holy-avenger',
-      effect: 'c2-residual-holy-avenger-aura-saves',
-      field: 'condition',
-      printed: [
-        'you and all creatures friendly to you in the aura',
-        'hold the drawn sword',
-        'against spells and other magical effects',
       ],
     },
     {
@@ -1229,12 +1229,6 @@ describe('magic-item effects are faithful or absent (eshyra-o9bd.19.4.5.8)', () 
       effect: 'c2-residual-defender-bonus-transfer',
       field: 'result',
       printed: ['you must hold the sword to gain a bonus to ac from it'],
-    },
-    {
-      item: 'magic-item:ring-of-spell-turning',
-      effect: 'c2-residual-spell-turning-saves',
-      field: 'condition',
-      printed: ['targets only you (not in an area of effect)'],
     },
     {
       item: 'magic-item:rod-of-alertness',
@@ -1305,22 +1299,6 @@ describe('magic-item effects are faithful or absent (eshyra-o9bd.19.4.5.8)', () 
       ],
     },
     {
-      item: 'magic-item:wand-of-binding',
-      effect: 'c2-residual-assisted-escape-save',
-      field: 'condition',
-      printed: [
-        'holding the wand',
-        'use your reaction to expend 1 charge',
-        'a saving throw you make to avoid being paralyzed or restrained',
-      ],
-    },
-    {
-      item: 'magic-item:wand-of-binding',
-      effect: 'c2-residual-assisted-escape-check',
-      field: 'condition',
-      printed: ['holding the wand', 'any check you make to escape a grapple'],
-    },
-    {
       item: 'magic-item:wand-of-enemy-detection',
       effect: 'm3-wand-of-enemy-detection-sense-nearest-hostile-direction',
       field: 'condition',
@@ -1380,6 +1358,69 @@ describe('magic-item effects are faithful or absent (eshyra-o9bd.19.4.5.8)', () 
     }
   });
 
+  // The five condition-string assertions above (oathbow, holy-avenger,
+  // ring-of-spell-turning, wand-of-binding save and check) pinned heuristic
+  // free text. Their printed predicates now live in typed census rows whose
+  // quotes are checked verbatim against the description (eshyra-vwcl.3); this
+  // carries each former fragment over as a row assertion.
+  it.each([
+    [
+      'magic-item:oathbow',
+      'c2-residual-oathbow-sworn-enemy-attacks',
+      ['with this weapon', 'your sworn enemy'],
+    ],
+    [
+      'magic-item:holy-avenger',
+      'c2-residual-holy-avenger-aura-saves',
+      ['you hold the drawn sword', 'spells and other magical effects'],
+    ],
+    [
+      'magic-item:ring-of-spell-turning',
+      'c2-residual-spell-turning-saves',
+      ['targets only you (not in an area of effect)'],
+    ],
+    [
+      'magic-item:wand-of-binding',
+      'c2-residual-assisted-escape-save',
+      ['holding the wand', 'avoid being paralyzed or restrained'],
+    ],
+    [
+      'magic-item:wand-of-binding',
+      'c2-residual-assisted-escape-check',
+      ['holding the wand', 'escape a grapple'],
+    ],
+  ] as const)(
+    '%s %s keeps its printed predicate in the typed modifier',
+    (item, effect, fragments) => {
+      const modifier = parentEffect(item, effect) as Obj;
+      expect(modifier.kind).toBe('rollModifier');
+      // Every verbatim quote the typed value carries, whichever typed field
+      // (window, gate, purpose, target, scope) now holds the predicate.
+      const typed = norm(
+        rollModifierQuotes(modifier as unknown as RollModifierValue)
+          .map((entry) => entry.quote)
+          .join(' '),
+      );
+      const printed = descriptionOf(item);
+      for (const fragment of fragments.map(norm)) {
+        expect(printed, `printed text carries ${fragment}`).toContain(fragment);
+        expect(typed, `typed modifier carries ${fragment}`).toContain(fragment);
+      }
+    },
+  );
+
+  it('magic-item:oathbow types its printed ranged attack scope', () => {
+    // "When you make a ranged attack roll with this weapon": the ranged
+    // attack scope is typed, not left in prose.
+    const oathbow = parentEffect(
+      'magic-item:oathbow',
+      'c2-residual-oathbow-sworn-enemy-attacks',
+    ) as Obj;
+    expect(oathbow.rolls).toEqual([
+      expect.objectContaining({ category: 'attack', attackForm: ['ranged'] }),
+    ]);
+  });
+
   it('keeps quantity roles, geometry origins and branches on the stage the source prints', () => {
     // Talisman of the Sphere: ten feet PLUS additional feet (10 x Int modifier);
     // the ten is the base, never part of the additional formula.
@@ -1416,12 +1457,6 @@ describe('magic-item effects are faithful or absent (eshyra-o9bd.19.4.5.8)', () 
     // No predicate collapsed back to its pre-repair broader wording.
     const broader: readonly (readonly [string, string, string, string])[] = [
       [
-        'magic-item:oathbow',
-        'c2-residual-oathbow-sworn-enemy-attacks',
-        'condition',
-        'target is sworn enemy',
-      ],
-      [
         'magic-item:rod-of-lordly-might',
         'c2-drain-life-payload',
         'trigger',
@@ -1432,12 +1467,6 @@ describe('magic-item effects are faithful or absent (eshyra-o9bd.19.4.5.8)', () 
         'c2-residual-apply-wound',
         'trigger',
         'weapon attack hits',
-      ],
-      [
-        'magic-item:ring-of-spell-turning',
-        'c2-residual-spell-turning-saves',
-        'condition',
-        'spell targets only wearer',
       ],
       [
         'magic-item:rod-of-rulership',

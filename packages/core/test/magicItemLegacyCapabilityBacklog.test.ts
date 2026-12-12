@@ -17,7 +17,7 @@ describe('magic-item legacy capability backlog', () => {
       scope: 'legacy-magic-item-engine-hooks-only',
       source: 'derived-magic-item-clauses-v1',
     });
-    expect(backlog.candidates).toHaveLength(889);
+    expect(backlog.candidates).toHaveLength(888);
     expect(
       new Set(backlog.candidates.map(({ candidateId }) => candidateId)).size,
     ).toBe(backlog.candidates.length);
@@ -138,8 +138,11 @@ describe('magic-item legacy capability backlog', () => {
     // by creatureGrantLifecycleOwned, F2 control moved to an adjudicated clause),
     // so that candidate keeps its id but changes its declared hooks, which is the
     // only identity change.
+    // eshyra-o5pb.4.8 (Sol A12): Dragon Scale Mail's separate breath-weapon
+    // advantage clause is merged into the Frightful Presence clause, removing
+    // its one engine-hook candidate (889 -> 888).
     expect(fingerprint).toBe(
-      'd0abfbb92aec49db3d033fec081eced8c67601b2c37e0624dfeab8204bafab94',
+      '1ca4f0b08dad1aefc512b851c6dd88c41c69cb23d30668f74d36258b728e1ef7',
     );
     expect(
       backlog.candidates.map(({ candidateId }) => candidateId),

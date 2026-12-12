@@ -17,6 +17,21 @@ import {
 import { validateMagicItemMechanics } from './magicItemMechanics.js';
 import { canonicalMagicItemVariantId } from './magicItemVariants.js';
 import {
+  ROLL_MODIFIER_ABILITIES,
+  ROLL_MODIFIER_ACTIVATION_KINDS,
+  ROLL_MODIFIER_ATTACK_CLASSES,
+  ROLL_MODIFIER_ATTACK_FORMS,
+  ROLL_MODIFIER_CATEGORIES,
+  ROLL_MODIFIER_CREATURE_TYPES,
+  ROLL_MODIFIER_GATE_KINDS,
+  ROLL_MODIFIER_HOLDERS,
+  ROLL_MODIFIER_MODES,
+  ROLL_MODIFIER_OCCURRENCE_KINDS,
+  ROLL_MODIFIER_SENSES,
+  ROLL_MODIFIER_TARGET_KINDS,
+  ROLL_MODIFIER_WINDOW_KINDS,
+} from './rollModifierShape.js';
+import {
   optRulesAmbiguities,
   validateAmbiguityReferences,
 } from './rulesAmbiguities.js';
@@ -1375,6 +1390,45 @@ function validateDamageEntryType(entry: Obj, entryPath: string): void {
   }
 }
 
+/**
+ * Validate the closed typed duration object shared by spell mechanics and the
+ * roll-modifier window (eshyra-o9bd.18.7.4).
+ */
+function validateTypedDuration(durationObj: Obj, durationPath: string): void {
+  const durationKind = reqStr(durationObj, 'kind', durationPath);
+  if (!SPELL_DURATION_KINDS.has(durationKind)) {
+    throw new RulesPackError(
+      `${durationPath}.kind must be one of ${[...SPELL_DURATION_KINDS].join(', ')}, got ${JSON.stringify(durationKind)}`,
+    );
+  }
+  if (durationKind === 'timed') {
+    reqInt(durationObj, 'amount', durationPath, 1);
+    const unit = reqStr(durationObj, 'unit', durationPath);
+    if (!SPELL_DURATION_UNITS.has(unit)) {
+      throw new RulesPackError(
+        `${durationPath}.unit must be one of ${[...SPELL_DURATION_UNITS].join(', ')}, got ${JSON.stringify(unit)}`,
+      );
+    }
+    optBool(durationObj, 'upTo', durationPath);
+    optBool(durationObj, 'concentration', durationPath);
+  } else {
+    for (const forbidden of ['amount', 'unit', 'upTo', 'concentration']) {
+      if (durationObj[forbidden] !== undefined) {
+        throw new RulesPackError(
+          `${durationPath}.${forbidden} is only valid on timed durations`,
+        );
+      }
+    }
+    if (durationKind === 'until-dispelled') {
+      optBool(durationObj, 'orTriggered', durationPath);
+    } else if (durationObj.orTriggered !== undefined) {
+      throw new RulesPackError(
+        `${durationPath}.orTriggered is only valid on until-dispelled durations`,
+      );
+    }
+  }
+}
+
 function optMechanics(parent: Obj, key: string, path: string): void {
   const value = parent[key];
   if (value === undefined) return;
@@ -1705,40 +1759,7 @@ function optMechanics(parent: Obj, key: string, path: string): void {
     ) {
       throw new RulesPackError(`${path}.${key}.duration must be an object`);
     }
-    const durationObj = duration as Obj;
-    const durationPath = `${path}.${key}.duration`;
-    const durationKind = reqStr(durationObj, 'kind', durationPath);
-    if (!SPELL_DURATION_KINDS.has(durationKind)) {
-      throw new RulesPackError(
-        `${durationPath}.kind must be one of ${[...SPELL_DURATION_KINDS].join(', ')}, got ${JSON.stringify(durationKind)}`,
-      );
-    }
-    if (durationKind === 'timed') {
-      reqInt(durationObj, 'amount', durationPath, 1);
-      const unit = reqStr(durationObj, 'unit', durationPath);
-      if (!SPELL_DURATION_UNITS.has(unit)) {
-        throw new RulesPackError(
-          `${durationPath}.unit must be one of ${[...SPELL_DURATION_UNITS].join(', ')}, got ${JSON.stringify(unit)}`,
-        );
-      }
-      optBool(durationObj, 'upTo', durationPath);
-      optBool(durationObj, 'concentration', durationPath);
-    } else {
-      for (const forbidden of ['amount', 'unit', 'upTo', 'concentration']) {
-        if (durationObj[forbidden] !== undefined) {
-          throw new RulesPackError(
-            `${durationPath}.${forbidden} is only valid on timed durations`,
-          );
-        }
-      }
-      if (durationKind === 'until-dispelled') {
-        optBool(durationObj, 'orTriggered', durationPath);
-      } else if (durationObj.orTriggered !== undefined) {
-        throw new RulesPackError(
-          `${durationPath}.orTriggered is only valid on until-dispelled durations`,
-        );
-      }
-    }
+    validateTypedDuration(duration as Obj, `${path}.${key}.duration`);
   }
   const area = mechanics.area;
   if (area !== undefined) {
@@ -2168,6 +2189,417 @@ function optActionCost(effect: Obj, key: string, path: string): void {
   );
 }
 
+/** Non-empty, trimmed string field (quotes and ids in the roll-modifier shape). */
+function reqTrimmedStr(parent: Obj, key: string, path: string): string {
+  const value = reqStr(parent, key, path);
+  if (value === '' || value.trim() !== value) {
+    throw new RulesPackError(`${path}.${key} must be non-empty and trimmed`);
+  }
+  return value;
+}
+
+function optObjectField(
+  parent: Obj,
+  key: string,
+  path: string,
+): Obj | undefined {
+  const value = parent[key];
+  if (value === undefined) return undefined;
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new RulesPackError(`${path}.${key} must be an object`);
+  }
+  return value as Obj;
+}
+
+function positiveFeet(parent: Obj, key: string, path: string): void {
+  const v = parent[key];
+  if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0) {
+    throw new RulesPackError(`${path}.${key} must be a positive number`);
+  }
+}
+
+function quoteList(value: Obj, key: string, path: string): void {
+  const list = value[key];
+  if (list === undefined) return;
+  if (!Array.isArray(list) || list.length === 0) {
+    throw new RulesPackError(`${path}.${key} must be a non-empty array`);
+  }
+  list.forEach((entry, i) => {
+    const entryPath = `${path}.${key}[${i}]`;
+    if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
+      throw new RulesPackError(`${entryPath} must be an object`);
+    }
+    requireOnlyKeys(entry as Obj, ['quote'], entryPath);
+    reqTrimmedStr(entry as Obj, 'quote', entryPath);
+  });
+}
+
+/** holderQualifier, area, gates, activation, suspensions, exclusions. */
+function validateRollModifierHolderExtras(
+  value: Obj,
+  holder: string,
+  path: string,
+): void {
+  const qualifier = optObjectField(value, 'holderQualifier', path);
+  if (qualifier !== undefined) {
+    const qPath = `${path}.holderQualifier`;
+    requireOnlyKeys(
+      qualifier,
+      ['creatureTypes', 'attackClass', 'perceives', 'quote'],
+      qPath,
+    );
+    reqTrimmedStr(qualifier, 'quote', qPath);
+    optClosedStrArray(qualifier, 'creatureTypes', qPath, [
+      ...ROLL_MODIFIER_CREATURE_TYPES,
+    ]);
+    optEnum(
+      qualifier,
+      'attackClass',
+      qPath,
+      new Set<string>(ROLL_MODIFIER_ATTACK_CLASSES),
+    );
+    optClosedStrArray(qualifier, 'perceives', qPath, [...ROLL_MODIFIER_SENSES]);
+    if (
+      qualifier.creatureTypes === undefined &&
+      qualifier.attackClass === undefined &&
+      qualifier.perceives === undefined
+    ) {
+      throw new RulesPackError(
+        `${qPath} must narrow by creatureTypes, attackClass or perceives`,
+      );
+    }
+  }
+  const area = optObjectField(value, 'area', path);
+  if (area === undefined) {
+    if (holder === 'creatures-in-area') {
+      throw new RulesPackError(
+        `${path}.area is required on holder "creatures-in-area"`,
+      );
+    }
+  } else {
+    const aPath = `${path}.area`;
+    requireOnlyKeys(area, ['shape', 'feet', 'quote', 'upgrades'], aPath);
+    reqEnum(area, 'shape', aPath, new Set(['radius']));
+    positiveFeet(area, 'feet', aPath);
+    reqTrimmedStr(area, 'quote', aPath);
+    const upgrades = area.upgrades;
+    if (upgrades !== undefined) {
+      if (!Array.isArray(upgrades) || upgrades.length === 0) {
+        throw new RulesPackError(`${aPath}.upgrades must be a non-empty array`);
+      }
+      upgrades.forEach((u, i) => {
+        const uPath = `${aPath}.upgrades[${i}]`;
+        if (typeof u !== 'object' || u === null || Array.isArray(u)) {
+          throw new RulesPackError(`${uPath} must be an object`);
+        }
+        requireOnlyKeys(u as Obj, ['feet', 'quote'], uPath);
+        positiveFeet(u as Obj, 'feet', uPath);
+        reqTrimmedStr(u as Obj, 'quote', uPath);
+      });
+    }
+  }
+  const gates = value.gates;
+  if (gates !== undefined) {
+    if (!Array.isArray(gates) || gates.length === 0) {
+      throw new RulesPackError(`${path}.gates must be a non-empty array`);
+    }
+    gates.forEach((g, i) => {
+      const gPath = `${path}.gates[${i}]`;
+      if (typeof g !== 'object' || g === null || Array.isArray(g)) {
+        throw new RulesPackError(`${gPath} must be an object`);
+      }
+      const gate = g as Obj;
+      requireOnlyKeys(gate, ['kind', 'quote', 'feet'], gPath);
+      const kind = reqEnum(
+        gate,
+        'kind',
+        gPath,
+        new Set<string>(ROLL_MODIFIER_GATE_KINDS),
+      );
+      reqTrimmedStr(gate, 'quote', gPath);
+      if (kind === 'within-distance' || kind === 'beyond-distance') {
+        positiveFeet(gate, 'feet', gPath);
+      } else if (gate.feet !== undefined) {
+        throw new RulesPackError(
+          `${gPath}.feet is only valid on distance gate kinds`,
+        );
+      }
+    });
+  }
+  const activation = optObjectField(value, 'activation', path);
+  if (activation !== undefined) {
+    const aPath = `${path}.activation`;
+    requireOnlyKeys(activation, ['kind', 'quote'], aPath);
+    reqEnum(
+      activation,
+      'kind',
+      aPath,
+      new Set<string>(ROLL_MODIFIER_ACTIVATION_KINDS),
+    );
+    reqTrimmedStr(activation, 'quote', aPath);
+  }
+  quoteList(value, 'suspensions', path);
+  quoteList(value, 'exclusions', path);
+}
+
+/**
+ * Validate the typed advantage/disadvantage roll-modifier payload
+ * (eshyra-e36b). `value` is the effect (a leading `kind: 'rollModifier'` is
+ * allowed) or a census row value. Every field is closed-vocabulary or a
+ * verbatim-quote string; a quote's substring relation to the printed source is
+ * checked where the source is known (`modifierCensusCheck.ts`).
+ */
+export function validateRollModifierValue(value: Obj, path: string): void {
+  requireOnlyKeys(
+    value,
+    [
+      'kind',
+      'id',
+      'mode',
+      'holder',
+      'modeQuote',
+      'holderQuote',
+      'holderQualifier',
+      'area',
+      'rolls',
+      'target',
+      'window',
+      'binding',
+      'gates',
+      'activation',
+      'suspensions',
+      'exclusions',
+    ],
+    path,
+  );
+  if (value.kind !== undefined && value.kind !== 'rollModifier') {
+    throw new RulesPackError(`${path}.kind must be "rollModifier"`);
+  }
+  if (value.id !== undefined) reqTrimmedStr(value, 'id', path);
+  const mode = reqEnum(
+    value,
+    'mode',
+    path,
+    new Set<string>(ROLL_MODIFIER_MODES),
+  );
+  if (mode === 'chosen') reqTrimmedStr(value, 'modeQuote', path);
+  else if (value.modeQuote !== undefined) {
+    throw new RulesPackError(
+      `${path}.modeQuote is only valid on mode "chosen"`,
+    );
+  }
+  const holder = reqEnum(
+    value,
+    'holder',
+    path,
+    new Set<string>(ROLL_MODIFIER_HOLDERS),
+  );
+  if (holder === 'quoted') reqTrimmedStr(value, 'holderQuote', path);
+  else if (value.holderQuote !== undefined) {
+    throw new RulesPackError(
+      `${path}.holderQuote is only valid on holder "quoted"`,
+    );
+  }
+  validateRollModifierHolderExtras(value, holder, path);
+  const rolls = value.rolls;
+  if (!Array.isArray(rolls) || rolls.length === 0) {
+    throw new RulesPackError(`${path}.rolls must be a non-empty array`);
+  }
+  let hasAttack = false;
+  let hasAbilityCheck = false;
+  const seenCategories = new Set<string>();
+  rolls.forEach((scope, i) => {
+    const scopePath = `${path}.rolls[${i}]`;
+    if (typeof scope !== 'object' || scope === null || Array.isArray(scope)) {
+      throw new RulesPackError(`${scopePath} must be an object`);
+    }
+    const s = scope as Obj;
+    requireOnlyKeys(
+      s,
+      [
+        'category',
+        'ability',
+        'skill',
+        'attackForm',
+        'reliesOn',
+        'againstQuotes',
+        'purposeQuote',
+        'instrumentQuote',
+        'chosenAbilityQuote',
+        'occurrence',
+      ],
+      scopePath,
+    );
+    if (s.purposeQuote !== undefined)
+      reqTrimmedStr(s, 'purposeQuote', scopePath);
+    if (s.instrumentQuote !== undefined)
+      reqTrimmedStr(s, 'instrumentQuote', scopePath);
+    if (s.chosenAbilityQuote !== undefined) {
+      reqTrimmedStr(s, 'chosenAbilityQuote', scopePath);
+      if (s.ability !== undefined) {
+        throw new RulesPackError(
+          `${scopePath}.chosenAbilityQuote is exclusive with ability`,
+        );
+      }
+    }
+    const occurrence = optObjectField(s, 'occurrence', scopePath);
+    if (occurrence !== undefined) {
+      const occPath = `${scopePath}.occurrence`;
+      requireOnlyKeys(occurrence, ['kind', 'quote'], occPath);
+      reqEnum(
+        occurrence,
+        'kind',
+        occPath,
+        new Set<string>(ROLL_MODIFIER_OCCURRENCE_KINDS),
+      );
+      reqTrimmedStr(occurrence, 'quote', occPath);
+    }
+    const category = reqEnum(
+      s,
+      'category',
+      scopePath,
+      new Set<string>(ROLL_MODIFIER_CATEGORIES),
+    );
+    if (seenCategories.has(category)) {
+      throw new RulesPackError(
+        `${path}.rolls repeats category ${JSON.stringify(category)}; one scope per printed roll category`,
+      );
+    }
+    seenCategories.add(category);
+    if (category === 'attack') hasAttack = true;
+    if (category === 'abilityCheck') hasAbilityCheck = true;
+    optClosedStrArray(s, 'ability', scopePath, [...ROLL_MODIFIER_ABILITIES]);
+    optClosedStrArray(s, 'skill', scopePath, SRD_5_1_SKILLS);
+    optClosedStrArray(s, 'attackForm', scopePath, [
+      ...ROLL_MODIFIER_ATTACK_FORMS,
+    ]);
+    optClosedStrArray(s, 'reliesOn', scopePath, [...ROLL_MODIFIER_SENSES]);
+    if (s.skill !== undefined && category !== 'abilityCheck') {
+      throw new RulesPackError(
+        `${scopePath}.skill is only valid on abilityCheck scopes`,
+      );
+    }
+    if (s.attackForm !== undefined && category !== 'attack') {
+      throw new RulesPackError(
+        `${scopePath}.attackForm is only valid on attack scopes`,
+      );
+    }
+    const against = s.againstQuotes;
+    if (against !== undefined) {
+      if (!Array.isArray(against) || against.length === 0) {
+        throw new RulesPackError(
+          `${scopePath}.againstQuotes must be a non-empty array`,
+        );
+      }
+      const seen = new Set<string>();
+      against.forEach((quote, j) => {
+        if (
+          typeof quote !== 'string' ||
+          quote === '' ||
+          quote.trim() !== quote
+        ) {
+          throw new RulesPackError(
+            `${scopePath}.againstQuotes[${j}] must be a non-empty trimmed string`,
+          );
+        }
+        if (seen.has(quote)) {
+          throw new RulesPackError(
+            `${scopePath}.againstQuotes repeats ${JSON.stringify(quote)}`,
+          );
+        }
+        seen.add(quote);
+      });
+    }
+  });
+  const target = optObjectField(value, 'target', path);
+  if (target !== undefined) {
+    const targetPath = `${path}.target`;
+    if (!hasAttack && !hasAbilityCheck) {
+      throw new RulesPackError(
+        `${targetPath} is only valid when a rolls scope has category "attack" (or "abilityCheck" for checks against the target)`,
+      );
+    }
+    requireOnlyKeys(target, ['kind', 'quote', 'reverseQuote'], targetPath);
+    if (target.reverseQuote !== undefined)
+      reqTrimmedStr(target, 'reverseQuote', targetPath);
+    const kind = reqEnum(
+      target,
+      'kind',
+      targetPath,
+      new Set<string>(ROLL_MODIFIER_TARGET_KINDS),
+    );
+    if (kind === 'quoted') reqTrimmedStr(target, 'quote', targetPath);
+    else if (target.quote !== undefined)
+      reqTrimmedStr(target, 'quote', targetPath);
+    if (!hasAttack && target.quote === undefined) {
+      throw new RulesPackError(
+        `${targetPath}.quote is required when the target scopes only abilityCheck rolls`,
+      );
+    }
+  }
+  const window = optObjectField(value, 'window', path);
+  if (window !== undefined) {
+    const windowPath = `${path}.window`;
+    requireOnlyKeys(
+      window,
+      ['kind', 'quote', 'duration', 'startsAfterQuote'],
+      windowPath,
+    );
+    if (window.startsAfterQuote !== undefined)
+      reqTrimmedStr(window, 'startsAfterQuote', windowPath);
+    const kind = reqEnum(
+      window,
+      'kind',
+      windowPath,
+      new Set<string>(ROLL_MODIFIER_WINDOW_KINDS),
+    );
+    reqTrimmedStr(window, 'quote', windowPath);
+    const duration = optObjectField(window, 'duration', windowPath);
+    if (kind === 'duration') {
+      if (duration === undefined) {
+        throw new RulesPackError(
+          `${windowPath}.duration is required on window kind "duration"`,
+        );
+      }
+      validateTypedDuration(duration, `${windowPath}.duration`);
+    } else if (duration !== undefined) {
+      throw new RulesPackError(
+        `${windowPath}.duration is only valid on window kind "duration"`,
+      );
+    }
+  }
+  const binding = optObjectField(value, 'binding', path);
+  if (binding !== undefined) {
+    const bindingPath = `${path}.binding`;
+    requireOnlyKeys(
+      binding,
+      ['choiceOptionId', 'stateId', 'optionQuote'],
+      bindingPath,
+    );
+    if (
+      binding.choiceOptionId === undefined &&
+      binding.stateId === undefined &&
+      binding.optionQuote === undefined
+    ) {
+      throw new RulesPackError(
+        `${bindingPath} must name a choiceOptionId, a stateId or an optionQuote`,
+      );
+    }
+    if (binding.optionQuote !== undefined) {
+      if (binding.choiceOptionId !== undefined) {
+        throw new RulesPackError(
+          `${bindingPath}.optionQuote is only valid when no choiceOptionId is typed`,
+        );
+      }
+      reqTrimmedStr(binding, 'optionQuote', bindingPath);
+    }
+    if (binding.choiceOptionId !== undefined)
+      reqTrimmedStr(binding, 'choiceOptionId', bindingPath);
+    if (binding.stateId !== undefined)
+      reqTrimmedStr(binding, 'stateId', bindingPath);
+  }
+}
+
 /**
  * Per-kind payload contracts for the structured effect kinds introduced by
  * the eshyra-o9bd.18.7.x projection passes. A recognized `kind` string with
@@ -2179,6 +2611,16 @@ function optActionCost(effect: Obj, key: string, path: string): void {
 const MECHANICS_EFFECT_PAYLOAD_VALIDATORS: Readonly<
   Record<string, (effect: Obj, path: string) => void>
 > = {
+  // The typed roll modifier of the modifier census (eshyra-e36b). Entries
+  // that carry `holder` or `rolls` are the new shape and are validated
+  // strictly; the legacy numeric `rollModifier` payloads (an `amount` bonus on
+  // magic items, the spell grammar's `scope`/`subject`) predate the census and
+  // keep their kind-whitelist-only contract until eshyra-vwcl retires them.
+  rollModifier: (effect, path) => {
+    if (effect.holder !== undefined || effect.rolls !== undefined) {
+      validateRollModifierValue(effect, path);
+    }
+  },
   // Typed proficiency fields (eshyra-olc5.7.1) are OPTIONAL alongside the
   // verbatim `grant`; each present field must be a closed-vocabulary, non-
   // empty, duplicate-free list. Other keys keep their existing contract.

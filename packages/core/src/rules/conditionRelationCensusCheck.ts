@@ -10,7 +10,12 @@
  * and that every row still quotes the printed source.
  */
 
-import { deepFreeze } from './censusCore.js';
+import {
+  compareStrings,
+  deepFreeze,
+  ownerProse,
+  pointerSegment,
+} from './censusCore.js';
 import {
   CENSUS_ADJUDICATOR,
   CENSUS_MODEL_IDS,
@@ -23,16 +28,24 @@ import {
 } from './conditionRelations.js';
 import type { RulesRecord } from './types.js';
 
+// The feature/hazard prose helpers live in `censusCore.ts` (one definition of
+// "the prose a producer read", shared by every census family). Re-exported here
+// because the producers import them from the condition-census checker.
+export {
+  featureOptionTexts,
+  reconstructFeatureText,
+  SPHERE_HAZARD_KEY,
+  SPHERE_VERSION_MARKER,
+  sphereRecordText,
+  stripFeatureOptionText,
+} from './censusCore.js';
+
 // Built once at module load from module-private frozen lists, so no exported
 // alias can change what the importer or audit accepts (eshyra-rv4f.9, S7).
 const CONDITION_NAMES: ReadonlySet<string> = lexicalConditionNames();
 const RELATIONS: ReadonlySet<string> = relationVocabulary();
 const MODEL_IDS: ReadonlySet<string> = new Set(CENSUS_MODEL_IDS);
 const MECHANICS_POINTER_RE = /^(?:\/[^/~]+)*\/mechanics$/;
-
-function compareStrings(a: string, b: string): number {
-  return a < b ? -1 : a > b ? 1 : 0;
-}
 
 function censusRowId(
   recordKey: string,
@@ -199,139 +212,6 @@ export function witnessConditionProse(
       witness.recordIfAbsent(record.key, site.path, site.prose);
     }
   }
-}
-
-function pointerSegment(key: string): string {
-  return key.replaceAll('~', '~0').replaceAll('/', '~1');
-}
-
-/**
- * The full printed body of a feature: `description` plus every subsection's
- * name and text, joined by single spaces (eshyra-o9bd.19.2.2.4 design decision
- * D4). The feature producer derives `mechanics` from this span, never from
- * `description` alone, so the census checker reads the identical text. Lives
- * here, beside the checker, so producer and checker share one definition and
- * cannot drift; `parseFeatures.ts` re-exports it.
- */
-export function reconstructFeatureText(
-  description: string,
-  sections?: ReadonlyArray<{ readonly name: string; readonly text: string }>,
-): string {
-  if (sections === undefined || sections.length === 0) return description;
-  return [description, ...sections.flatMap((s) => [s.name, s.text])]
-    .join(' ')
-    .trim();
-}
-
-/**
- * The option texts of a feature's `choices` that are printed inside
- * `description` (the same filter `scopeOptionFeatureMechanics` uses).
- */
-export function featureOptionTexts(
-  description: string,
-  choices: unknown,
-): readonly string[] {
-  if (!Array.isArray(choices)) return [];
-  const texts: string[] = [];
-  for (const choice of choices) {
-    if (typeof choice !== 'object' || choice === null) continue;
-    const options = (choice as Record<string, unknown>).options;
-    if (!Array.isArray(options)) continue;
-    for (const option of options) {
-      if (typeof option !== 'object' || option === null) continue;
-      const text = (option as Record<string, unknown>).text;
-      if (typeof text === 'string' && description.includes(text)) {
-        texts.push(text);
-      }
-    }
-  }
-  return texts;
-}
-
-/**
- * A feature's own non-option prose: `description` with each option's verbatim
- * text removed. This is what `scopeOptionFeatureMechanics` re-derives the
- * parent's saves/conditions/effects/spellGrants from, shared with the checker.
- */
-export function stripFeatureOptionText(
-  description: string,
-  optionTexts: readonly string[],
-): string {
-  let body = description;
-  for (const text of optionTexts) body = body.replace(text, ' ');
-  return body;
-}
-
-/** The Sphere of Annihilation trap and the marker that ends its record text. */
-export const SPHERE_HAZARD_KEY = 'hazard:sphere-of-annihilation';
-export const SPHERE_VERSION_MARKER = 'Some versions of the trap include';
-
-/**
- * The Sphere trap's record-level text: the description before the optional
- * version span. The hazard producer derives the root `mechanics` from exactly
- * this slice. Undefined when the marker is absent.
- */
-export function sphereRecordText(description: string): string | undefined {
-  const at = description.indexOf(SPHERE_VERSION_MARKER);
-  return at < 0 ? undefined : description.slice(0, at).trim();
-}
-
-/**
- * The prose the producer of a record's own root `mechanics` read to build its
- * `conditions`, derived from the same shared functions the producers call:
- * - spell (`deriveSpellMechanics`): `description` plus `higherLevels`;
- * - feature (`buildFeatureData`): `reconstructFeatureText(description,
- *   sections)`, or, once `scopeOptionFeatureMechanics` re-derived the parent,
- *   `description` with the option texts stripped;
- * - the Sphere trap (hazard producer): the pre-version description slice;
- * - any other record (action / feat / hazard / ...): `description`.
- */
-function rootProse(
-  owner: Record<string, unknown>,
-  recordKind: string,
-  recordKey: string,
-): string {
-  const str = (value: unknown): string | undefined =>
-    typeof value === 'string' ? value : undefined;
-  const description = str(owner.description) ?? '';
-  if (recordKind === 'spell') {
-    const higherLevels = str(owner.higherLevels);
-    return higherLevels === undefined
-      ? description
-      : `${description} ${higherLevels}`;
-  }
-  if (recordKind === 'feature') {
-    const optionTexts = featureOptionTexts(description, owner.choices);
-    if (optionTexts.length > 0 && owner.sections === undefined) {
-      return stripFeatureOptionText(description, optionTexts);
-    }
-    const sections = Array.isArray(owner.sections)
-      ? (owner.sections as ReadonlyArray<{ name: string; text: string }>)
-      : undefined;
-    return reconstructFeatureText(description, sections);
-  }
-  if (
-    recordKind === 'hazard' &&
-    recordKey === SPHERE_HAZARD_KEY &&
-    Array.isArray(owner.versions)
-  ) {
-    return sphereRecordText(description) ?? description;
-  }
-  return description;
-}
-
-/**
- * A nested entry's `mechanics` (`deriveCreatureEntryMechanics`, ancestry and
- * background traits, hazard variants): that entry's `text`.
- */
-function ownerProse(
-  owner: Record<string, unknown>,
-  nested: boolean,
-  recordKind: string,
-  recordKey: string,
-): string {
-  if (nested) return typeof owner.text === 'string' ? owner.text : '';
-  return rootProse(owner, recordKind, recordKey);
 }
 
 /**
@@ -644,10 +524,6 @@ deepFreeze(ConditionProseWitness);
 deepFreeze(ConditionCensusIndex);
 deepFreeze(validateConditionRelationCensus);
 deepFreeze(witnessConditionProse);
-deepFreeze(reconstructFeatureText);
-deepFreeze(featureOptionTexts);
-deepFreeze(stripFeatureOptionText);
-deepFreeze(sphereRecordText);
 deepFreeze(conditionSites);
 deepFreeze(conditionCensusIndex);
 deepFreeze(checkRecordAgainstCensus);

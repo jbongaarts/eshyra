@@ -3597,7 +3597,10 @@ export async function runImporter(
     // switched on; only genuinely reduced fixture PDFs may omit rows.
     ...(input.validateCrossReferences === true ||
     sourceHash === FOUNDATION1_SOURCE_HASH
-      ? { requireCompleteConditionCensus: true as const }
+      ? {
+          requireCompleteConditionCensus: true as const,
+          requireCompleteModifierCensus: true as const,
+        }
       : {}),
     ...(input.allowSyntheticSpellSourceBindings === true
       ? { allowSyntheticSpellSourceBindings: true as const }

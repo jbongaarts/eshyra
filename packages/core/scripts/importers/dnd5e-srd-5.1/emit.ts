@@ -26,6 +26,7 @@ import {
   type FieldProvenanceDeclaration,
   type FieldProvenanceManifest,
 } from '../../../src/rules/fieldProvenance.js';
+import { applyModifierCensus } from '../../../src/rules/modifierCensusCheck.js';
 import {
   PACK_FIELD_PROVENANCE_FILE,
   PACK_RECORD_RELATIONSHIPS_FILE,
@@ -1991,6 +1992,13 @@ export interface BuildPackInput {
    * unset (rows for absent records are not enforced).
    */
   readonly requireCompleteConditionCensus?: true;
+  /**
+   * Same contract as `requireCompleteConditionCensus`, for the modifier
+   * census: every census row must belong to an emitted record and every
+   * modifier-kind effect must have a row. A build against the vendored source
+   * digest enforces it regardless of this flag.
+   */
+  readonly requireCompleteModifierCensus?: true;
 }
 
 export function buildPack(input: BuildPackInput): RulesPack {
@@ -2243,6 +2251,23 @@ export function buildPackWithFieldProvenance(input: BuildPackInput): BuiltPack {
       requireCompleteCensus:
         input.requireCompleteConditionCensus === true ||
         input.sourceHash === FOUNDATION1_SOURCE_HASH,
+    }),
+  ];
+  // Emit every roll-modifier effect from the reviewed modifier census and prove
+  // pack == census (fail closed; eshyra-o5pb.4). The census is the sole source
+  // of rollModifier entries and runs on the FINAL record prose (after table
+  // splices, linking and projections), so each row's sourceText and quotes are
+  // matched against the text the pack carries; there is no producer to witness
+  // because no producer derives these entries. Always the committed census, and
+  // a build against the vendored source digest is strict whatever the caller's
+  // flag, like the condition census above.
+  const completeModifierCensus =
+    input.requireCompleteModifierCensus === true ||
+    input.sourceHash === FOUNDATION1_SOURCE_HASH;
+  records = [
+    ...applyModifierCensus(records, undefined, {
+      requireCompleteCensus: completeModifierCensus,
+      requireEveryModifierCovered: completeModifierCensus,
     }),
   ];
   const includedKinds = uniqueKindsOf(records);

@@ -258,72 +258,48 @@ describe('L1-F4: an all-damage resistance never swallows a printed exception', (
   });
 });
 
-describe('L1-F3: spell rollModifier subjects are the grammatical subject or the effect is omitted', () => {
+describe('L1-F3: spell roll modifiers come only from the reviewed census, with the printed holder', () => {
   const modifiersOf = (key: string): Json[] =>
     (
       ((byKey(key).data as Json).mechanics as Json | undefined)?.effects as
         | Json[]
         | undefined
     )?.filter((effect) => effect.kind === 'rollModifier') ?? [];
+  const descriptionOf = (key: string): string =>
+    String((byKey(key).data as Json).description);
 
-  it('Guiding Bolt (SRD pp. 151-152): the next attack roll AGAINST the target has advantage, with its printed limit', () => {
-    expect(modifiersOf('spell:guiding-bolt')).toEqual([
-      {
-        kind: 'rollModifier',
-        subject: 'attackers-against-target',
-        mode: 'advantage',
-        scope:
-          'the next attack roll made against this target before the end of your next turn',
-      },
-    ]);
+  it('Guiding Bolt (SRD pp. 151-152): the next attack roll AGAINST the target has advantage; the holder is the attacker, not the caster', () => {
+    const [only, ...rest] = modifiersOf('spell:guiding-bolt');
+    expect(rest).toEqual([]);
+    expect(only).toMatchObject({
+      mode: 'advantage',
+      holder: 'attackers-against-target',
+      rolls: [{ category: 'attack' }],
+    });
+    expect(descriptionOf('spell:guiding-bolt')).toContain(
+      String(((only as Json).window as Json).quote),
+    );
   });
 
   it('Irresistible Dance (SRD p. 158): OTHER creatures have advantage on attack rolls against the target', () => {
-    expect(modifiersOf('spell:irresistible-dance')).toEqual([
-      {
-        kind: 'rollModifier',
-        subject: 'attackers-against-target',
-        mode: 'advantage',
-        scope: 'attack-rolls',
-      },
-    ]);
+    const attackers = modifiersOf('spell:irresistible-dance').filter(
+      (effect) => effect.holder === 'attackers-against-target',
+    );
+    expect(attackers).toHaveLength(1);
+    expect(attackers[0]).toMatchObject({
+      mode: 'advantage',
+      rolls: [{ category: 'attack' }],
+    });
   });
 
-  it('Holy Aura (SRD p. 155): the chosen creatures cannot be named in the vocabulary, so nothing is emitted (no caster default from "when you cast this spell")', () => {
-    expect(modifiersOf('spell:holy-aura')).toEqual([]);
+  it('Holy Aura (SRD p. 155): "when you cast this spell" never makes the caster the holder', () => {
+    const effects = modifiersOf('spell:holy-aura');
+    expect(effects.length).toBeGreaterThan(0);
+    for (const effect of effects) expect(effect.holder).not.toBe('self');
   });
 
-  it('invariant over the pack: no modifier scope smuggles in a different party clause', () => {
-    for (const record of records) {
-      if (record.kind !== 'spell') continue;
-      for (const effect of modifiersOf(record.key)) {
-        expect(String(effect.scope), record.key).not.toMatch(
-          /\bother creatures\b|\bhave (?:advantage|disadvantage)\b/,
-        );
-      }
-    }
-  });
-
-  it("controls keep their subjects: Dominate x3, Blur, Hunter's Mark, Shocking Grasp, Haste, Resurrection, Vicious Mockery", () => {
-    const subjects = (key: string): unknown[] =>
-      modifiersOf(key).map((effect) => effect.subject);
-    for (const key of [
-      'spell:dominate-beast',
-      'spell:dominate-monster',
-      'spell:dominate-person',
-    ]) {
-      expect(subjects(key)).toEqual(['target']);
-    }
-    expect(subjects('spell:blur')).toEqual(['other-creatures']);
-    expect(subjects('spell:hunters-mark')).toContain('caster');
-    expect(subjects('spell:shocking-grasp')).toEqual(['caster']);
-    expect(subjects('spell:haste')).toContain('target');
-    expect(subjects('spell:resurrection')).toContain('caster');
-    expect(subjects('spell:vicious-mockery')).toEqual(['target']);
-  });
-
-  it('grammar units: object-of-preposition and embedded-caster clauses never become the subject', () => {
-    const spell = (description: string): SpellExtraction => ({
+  it('prose derivation emits no rollModifier: the census is the sole source', () => {
+    const spell: SpellExtraction = {
       name: 'Test Spell',
       level: 1,
       school: 'evocation',
@@ -332,36 +308,14 @@ describe('L1-F3: spell rollModifier subjects are the grammatical subject or the 
       range: '60 feet',
       components: { verbal: true, somatic: true, material: false },
       duration: 'Instantaneous',
-      description,
+      description:
+        'The target takes 1d4 psychic damage and has disadvantage on the next attack roll it makes. You have advantage on saving throws.',
       sourcePage: 1,
-    });
-    const effects = (description: string): Json[] =>
-      (
-        (deriveSpellMechanics(spell(description)).effects as
-          | Json[]
-          | undefined) ?? []
-      ).filter((effect) => effect.kind === 'rollModifier');
-    expect(
-      effects(
-        'Creatures of your choice in that radius when you cast this spell glow and have advantage on all saving throws.',
-      ),
-    ).toEqual([]);
-    expect(
-      effects(
-        'The target takes damage, and the next attack roll made against it has advantage.',
-      ),
-    ).toEqual([]);
-    expect(
-      effects(
-        'The target takes 1d4 psychic damage and has disadvantage on the next attack roll it makes.',
-      ),
-    ).toEqual([
-      {
-        kind: 'rollModifier',
-        subject: 'target',
-        mode: 'disadvantage',
-        scope: 'the next attack roll it makes',
-      },
-    ]);
+    };
+    const effects =
+      (deriveSpellMechanics(spell).effects as Json[] | undefined) ?? [];
+    expect(effects.filter((effect) => effect.kind === 'rollModifier')).toEqual(
+      [],
+    );
   });
 });

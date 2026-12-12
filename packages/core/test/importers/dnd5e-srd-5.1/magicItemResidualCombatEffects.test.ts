@@ -47,8 +47,8 @@ function schemaRecord(name: string, mechanics: unknown): RulesRecord {
 describe('residual C2 combat and defense projection', () => {
   it('pins the exact residual item/clause profile and conserves every reviewed C2 item', () => {
     expect(MAGIC_ITEM_RESIDUAL_COMBAT_NAMES).toHaveLength(70);
-    expect(MAGIC_ITEM_RESIDUAL_COMBAT_CLAUSE_IDS).toHaveLength(90);
-    expect(new Set(MAGIC_ITEM_RESIDUAL_COMBAT_CLAUSE_IDS).size).toBe(90);
+    expect(MAGIC_ITEM_RESIDUAL_COMBAT_CLAUSE_IDS).toHaveLength(89);
+    expect(new Set(MAGIC_ITEM_RESIDUAL_COMBAT_CLAUSE_IDS).size).toBe(89);
 
     const inventory = readFileSync(
       join(

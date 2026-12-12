@@ -17,12 +17,26 @@ import * as censusCore from '../src/rules/censusCore.js';
 import * as census from '../src/rules/conditionRelationCensus.js';
 import * as check from '../src/rules/conditionRelationCensusCheck.js';
 import * as relations from '../src/rules/conditionRelations.js';
+import * as creatureModifierCensus from '../src/rules/modifierCensus/creatures.js';
+import * as featureModifierCensus from '../src/rules/modifierCensus/features.js';
+import * as modifierCensus from '../src/rules/modifierCensus/index.js';
+import * as itemModifierCensus from '../src/rules/modifierCensus/items.js';
+import * as spellModifierCensus from '../src/rules/modifierCensus/spells.js';
+import * as modifierCensusCheck from '../src/rules/modifierCensusCheck.js';
+import * as rollModifierShape from '../src/rules/rollModifierShape.js';
 
 const MODULES = {
   censusCore,
   conditionRelationCensus: census,
   conditionRelationCensusCheck: check,
   conditionRelations: relations,
+  modifierCensus,
+  creatureModifierCensus,
+  spellModifierCensus,
+  itemModifierCensus,
+  featureModifierCensus,
+  modifierCensusCheck,
+  rollModifierShape,
 };
 
 const BUILTIN_PROTOTYPES = new Set<unknown>([
@@ -69,6 +83,7 @@ function reachable(): Reached[] {
   // Instances a genuine build holds: the default index and a witness.
   visit(check.conditionCensusIndex(), 'instance:index');
   visit(new check.ConditionProseWitness(), 'instance:witness');
+  visit(modifierCensusCheck.modifierCensusIndex(), 'instance:modifierIndex');
   return out;
 }
 
@@ -129,6 +144,10 @@ describe('condition census: every reachable surface is immutable (S7)', () => {
       'conditionRelationCensus.CONDITION_RELATION_CENSUS',
       'conditionRelations.lexicalConditionNames',
       'censusCore.deepFreeze',
+      'modifierCensus.MODIFIER_CENSUS',
+      'modifierCensusCheck.ModifierCensusIndex.prototype.rowsAt',
+      'modifierCensusCheck.applyModifierCensus',
+      'instance:modifierIndex',
       'instance:witness',
     ]) {
       expect(paths).toContain(name);

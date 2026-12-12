@@ -855,9 +855,20 @@ describe('corrected creature accepted-prose entries (eshyra-o9bd.18.7.9)', () =>
       sense: 'read-surface-thoughts',
       rangeFeet: 60,
     });
+    // The Wisdom (Insight) and Charisma (Deception, Intimidation, Persuasion)
+    // checks are census-typed rollModifier entries, one per printed ability so
+    // each skill keeps the ability the print pairs it with.
     expect(
-      readThoughts.filter((e) => e.kind === 'abilityCheckModifier'),
-    ).toHaveLength(4);
+      readThoughts
+        .filter((e) => e.kind === 'rollModifier')
+        .map((e) => (e.rolls as Array<Record<string, unknown>>)[0]),
+    ).toEqual([
+      expect.objectContaining({ ability: ['wisdom'], skill: ['Insight'] }),
+      expect.objectContaining({
+        ability: ['charisma'],
+        skill: ['Deception', 'Intimidation', 'Persuasion'],
+      }),
+    ]);
     expect(
       creatureEntry('creature:green-hag', 'actions', 'Illusory Appearance')
         .mechanics?.effects,
@@ -906,7 +917,7 @@ describe('corrected creature accepted-prose entries (eshyra-o9bd.18.7.9)', () =>
     ).mechanics?.effects as Array<Record<string, unknown>>;
     expect(inscrutable.map((e) => e.kind)).toEqual([
       'immunity',
-      'abilityCheckModifier',
+      'rollModifier',
     ]);
     const transparent = creatureEntry(
       'creature:gelatinous-cube',
