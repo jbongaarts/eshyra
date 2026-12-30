@@ -15,9 +15,11 @@
 #
 # A scoped pull_request trigger runs the build+validate matrix whenever the
 # release packaging inputs change, so release-path regressions are caught before
-# merge. The validate-installer-scripts job also runs on PRs to confirm that
-# install.sh, install.ps1, and sha256sums.txt are wired in correctly before any
-# tag release. The clean-env-smoke job runs the built linux-x64 artifact inside
+# merge. Pull requests use ONE macOS job instead of five (see "macOS ON PULL
+# REQUESTS" below); tags and workflow_dispatch always run the full grid. The
+# validate-installer-scripts job also runs on PRs to confirm that install.sh,
+# install.ps1, and sha256sums.txt are wired in correctly before any tag release.
+# The clean-env-smoke job runs the built linux-x64 artifact inside
 # a toolchain-free container to prove ADR 0016's "end users need no toolchain"
 # claim (bead eshyra-w7bp). The release-attach job is tag-gated and never runs
 # on pull_request.
@@ -68,8 +70,22 @@ jobs:
         # multiplies release size AND CI build minutes vs. the single-artifact-
         # per-platform model; see ADR 0011 and bead eshyra-5cd6 (artifact-size
         # work) for the trimming/throttling follow-up.
+        #
+        # macOS ON PULL REQUESTS (eshyra-vm3b): GitHub's hosted macOS arm64 pool
+        # is short of capacity and cancels a job that gets no machine after
+        # roughly 15 minutes or more. Each macOS job is a separate chance to be
+        # cancelled, and one cancellation turns the whole run red, so a PR
+        # requests a single macOS runner: the `full` leg (both darwin agent
+        # binaries), which also runs the installer smoke. The other editions are
+        # still built on Linux and Windows. This is not our own concurrency
+        # limit, so max-parallel or staggering PRs would not help.
         edition: [api, claude, codex, full]
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest", "ubuntu-24.04-arm", "windows-latest"]' || '["ubuntu-latest", "ubuntu-24.04-arm", "macos-latest", "windows-latest"]') }}
+        include:
+          # Adds the one macOS leg on pull requests. On tags and
+          # workflow_dispatch it matches an existing grid leg and adds nothing.
+          - edition: full
+            os: macos-latest
     env:
       # Keep prebuild-install on the prebuilt-first path (ADR 0008): the bundled
       # better-sqlite3 binding must be a downloaded prebuild, not a source build.
@@ -103,6 +119,16 @@ jobs:
             dist-release/*.zip
             dist-release/*.json
           if-no-files-found: error
+
+      # On pull requests this replaces the macOS leg of installer-smoke, so the
+      # BSD-userland installer path is covered without a second macOS runner.
+      # The smoke builds and installs the default edition, so it must not
+      # inherit this leg's ESHYRA_EDITION.
+      - name: Run installer smoke (pull requests, macOS)
+        if: github.event_name == 'pull_request' && matrix.os == 'macos-latest'
+        env:
+          ESHYRA_EDITION: claude
+        run: npm run release:smoke-installer
 
   validate-installer-scripts:
     # Lightweight check: verify installer scripts exist and reference the correct
@@ -161,13 +187,15 @@ jobs:
     # so the generated POSIX launcher's symlink resolution is exercised on the
     # exact userland users run, not just Ubuntu (eshyra-4s0r.3). The smoke builds
     # the artifact on the runner, so each leg's artifact target matches its host.
+    # On pull requests the macOS smoke runs inside the build job's macOS leg
+    # instead (eshyra-vm3b).
     name: Installer smoke (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         # ubuntu-latest -> linux-x64 (GNU); macos-latest -> darwin-arm64 (BSD).
-        os: [ubuntu-latest, macos-latest]
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || '["ubuntu-latest", "macos-latest"]') }}
     env:
       npm_config_build_from_source: "false"
     steps:
