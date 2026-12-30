@@ -391,6 +391,10 @@ document is the single owner of the detailed review methodology; the surrounding
 Git/PR sections remain the owner of operational branch, handoff, merge, and Bead
 lifecycle rules.
 
+In Claude Code, `.claude/hooks/review-policy-gate.mjs` blocks review actions, and
+changes made in response to review feedback, until that document has been read
+in the current context. Other agents must read it themselves.
+
 #### Handing off a PR for review
 
 Normally give the reviewer the owning bead ID; concise scope and deliberate
