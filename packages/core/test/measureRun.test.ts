@@ -1,4 +1,4 @@
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import {
   existsSync,
   mkdirSync,
@@ -434,6 +434,31 @@ describe('measure-run', () => {
       // A measurement wrapper that swallowed a non-zero exit would silently
       // turn a red gate green.
       expect(status).toBe(3);
+    },
+    30000,
+  );
+
+  // Node ignores SIGPIPE, so re-raising it does nothing. A suite killed by a
+  // broken pipe (`npm test | head`) must still not look like a pass.
+  it.skipIf(restrictedSandbox || isWindows)(
+    'fails when the command dies by a signal the wrapper cannot die by',
+    () => {
+      const out = join(
+        mkdtempSync(join(tmpdir(), 'measure-run-')),
+        'record.jsonl',
+      );
+      const { status } = spawnSync(process.execPath, [
+        MEASURE_RUN,
+        '--out',
+        out,
+        '--',
+        '/bin/sh',
+        '-c',
+        'kill -PIPE $$',
+      ]);
+
+      expect(status).toBe(141);
+      expect(JSON.parse(readFileSync(out, 'utf8')).signal).toBe('SIGPIPE');
     },
     30000,
   );

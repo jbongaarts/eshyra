@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import { appendFileSync, existsSync, statSync } from 'node:fs';
+import { constants } from 'node:os';
 
 // Measure wall clock and PEAK AGGREGATE memory for a command and everything it
 // spawns, then exit with that command's exit code.
@@ -434,7 +435,9 @@ child.on('exit', async (code, signal) => {
     // the wrapper would exit 0, turning a killed suite into a green gate.
     process.removeAllListeners(exitSignal);
     process.kill(process.pid, exitSignal);
-    return;
+    // Still here: Node itself ignores or handles this signal (SIGPIPE, for
+    // one), so report it the way a shell would, never as success.
+    process.exit(128 + constants.signals[exitSignal]);
   }
   process.exit(code ?? 0);
 });
