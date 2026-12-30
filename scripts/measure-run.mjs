@@ -1,4 +1,4 @@
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { appendFileSync, existsSync, statSync } from 'node:fs';
 
 // Measure wall clock and PEAK AGGREGATE memory for a command and everything it
@@ -73,7 +73,17 @@ import { appendFileSync, existsSync, statSync } from 'node:fs';
 //   so terminal signals reach it. On SIGINT/SIGTERM/SIGHUP the wrapper signals
 //   THE WHOLE OWNED WORKLOAD, not just the immediate child, because POSIX does
 //   not propagate a signal to descendants and a parent's death does not kill
-//   its children.
+//   its children. The wrapper then dies by the same signal, so an interrupted
+//   run is never reported as a success.
+//
+// STALLED SAMPLING:
+//   `ps` can block, for example on a process stuck in the kernel, and then may
+//   not even be killable. Every `ps` therefore runs asynchronously, so a stall
+//   costs samples and never signal handling, termination, or the record. A
+//   stalled `ps` is killed after SAMPLE_TIMEOUT_MS, and no other periodic one
+//   starts until it is gone. The record counts these as `stalledSamples`.
+//   Interruption takes one fresh sample to find recent descendants, but after
+//   FORWARD_SAMPLE_TIMEOUT_MS it signals the last known workload instead.
 //
 // TRACE (optional, diagnostic):
 //   `--trace FILE` appends one JSON line per sample: the sample number, its
@@ -93,6 +103,8 @@ import { appendFileSync, existsSync, statSync } from 'node:fs';
 // smaller the window in which a descendant can be orphaned before it is ever
 // observed (see KNOWN LIMIT).
 const SAMPLE_INTERVAL_MS = 250;
+const SAMPLE_TIMEOUT_MS = 5000;
+const FORWARD_SAMPLE_TIMEOUT_MS = 1000;
 
 function parseArgs(argv) {
   const separator = argv.indexOf('--');
@@ -134,15 +146,49 @@ const owned = new Map();
  */
 const ownGroup = Number(process.pid);
 
-function readProcessTable() {
-  const result = spawnSync(
-    'ps',
-    ['-e', '-o', 'pid=,ppid=,pgid=,rss=,etimes='],
-    { encoding: 'utf8' },
-  );
-  if (result.status !== 0 || typeof result.stdout !== 'string') return null;
+/** `ps` processes still running, so none outlives this wrapper. */
+const activePs = new Set();
+
+/**
+ * Resolves to the process table, `null` where POSIX `ps` is unavailable, or
+ * `undefined` when this one sample was lost to a stall or a signal. Resolves
+ * by `timeoutMs` at the latest. `onClosed` runs once the `ps` is really gone,
+ * which for an unkillable one may be never.
+ */
+function readProcessTable(timeoutMs, onClosed = () => {}) {
+  return new Promise((resolve) => {
+    const ps = spawn('ps', ['-e', '-o', 'pid=,ppid=,pgid=,rss=,etimes='], {
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+    activePs.add(ps);
+    let stdout = '';
+    ps.stdout.setEncoding('utf8');
+    ps.stdout.on('data', (chunk) => {
+      stdout += chunk;
+    });
+    const timeout = setTimeout(() => {
+      ps.kill('SIGKILL');
+      ps.stdout.destroy();
+      resolve(undefined);
+    }, timeoutMs);
+    ps.on('error', () => {
+      clearTimeout(timeout);
+      activePs.delete(ps);
+      resolve(null);
+    });
+    ps.on('close', (code, signal) => {
+      clearTimeout(timeout);
+      activePs.delete(ps);
+      if (signal !== null) resolve(undefined);
+      else resolve(code === 0 ? parseProcessTable(stdout) : null);
+      onClosed();
+    });
+  });
+}
+
+function parseProcessTable(stdout) {
   const rows = [];
-  for (const line of result.stdout.split('\n')) {
+  for (const line of stdout.split('\n')) {
     const fields = line.trim().split(/\s+/);
     if (fields.length < 5) continue;
     const row = {
@@ -160,13 +206,9 @@ function readProcessTable() {
 
 /**
  * Aggregate RSS (KB), process count, and the counted [pid, rssKb] members for
- * the measured command's whole workload, or null where POSIX `ps` is
- * unavailable.
+ * the measured command's whole workload, from one process table.
  */
-function sampleProcessTree(rootPid) {
-  const rows = readProcessTable();
-  if (rows === null) return null;
-
+function sampleProcessTree(rootPid, rows) {
   const byPid = new Map(rows.map((row) => [row.pid, row]));
 
   // Re-admit still-live owned processes first. A PID whose elapsed time has
@@ -224,10 +266,13 @@ function sampleProcessTree(rootPid) {
 /**
  * Signal the whole owned workload, not just its root. POSIX does not propagate
  * a signal to descendants and a parent's death does not kill its children, so
- * signalling only the root strands grandchildren.
+ * signalling only the root strands grandchildren. A fresh sample first catches
+ * descendants newer than the last one; if it stalls, the last known workload
+ * is signalled anyway.
  */
-function signalOwnedWorkload(rootPid, signalName) {
-  sampleProcessTree(rootPid);
+async function signalOwnedWorkload(rootPid, signalName) {
+  const rows = await readProcessTable(FORWARD_SAMPLE_TIMEOUT_MS);
+  if (rows) sampleProcessTree(rootPid, rows);
   for (const pid of owned.keys()) {
     if (pid === rootPid || pid === ownGroup) continue;
     try {
@@ -251,6 +296,7 @@ const child = spawn(command[0], command.slice(1), { stdio: 'inherit' });
 let peakRssKb = 0;
 let peakProcesses = 0;
 let samples = 0;
+let stalledSamples = 0;
 let memoryAvailable = true;
 
 // The trace is diagnostic and must never change what is measured or reported:
@@ -278,13 +324,28 @@ function writeTrace(line) {
   }
 }
 
-const timer = setInterval(() => {
-  const sample = sampleProcessTree(child.pid);
-  if (sample === null) {
+let sampling = false;
+let finished = false;
+let forwardedSignal;
+const timer = setInterval(async () => {
+  // One periodic `ps` at a time, including one that stalled and is not gone.
+  // Interruption takes its own sample, so an older one must not overwrite it.
+  if (sampling || forwardedSignal !== undefined) return;
+  sampling = true;
+  const rows = await readProcessTable(SAMPLE_TIMEOUT_MS, () => {
+    sampling = false;
+  });
+  if (finished || forwardedSignal !== undefined) return;
+  if (rows === undefined) {
+    stalledSamples += 1;
+    return;
+  }
+  if (rows === null) {
     memoryAvailable = false;
     clearInterval(timer);
     return;
   }
+  const sample = sampleProcessTree(child.pid, rows);
   samples += 1;
   writeTrace(
     `${JSON.stringify({ sample: samples, rssKb: sample.rssKb, processes: sample.processes, members: sample.members })}\n`,
@@ -304,16 +365,20 @@ timer.unref();
 // alone, and a parent's death does not kill its children, so a grandchild
 // outlives both. Measured before this repair, a grandchild kept running after
 // the wrapper took SIGTERM.
-let forwardedSignal;
+let forwarding = Promise.resolve();
 for (const signalName of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
   process.on(signalName, () => {
     forwardedSignal = signalName;
-    signalOwnedWorkload(child.pid, signalName);
-    try {
-      child.kill(signalName);
-    } catch {
-      // Child already gone; nothing to forward to.
-    }
+    const previous = forwarding;
+    forwarding = (async () => {
+      await previous;
+      await signalOwnedWorkload(child.pid, signalName);
+      try {
+        child.kill(signalName);
+      } catch {
+        // Child already gone; nothing to forward to.
+      }
+    })();
   });
 }
 
@@ -323,9 +388,14 @@ child.on('error', (error) => {
   process.exit(1);
 });
 
-child.on('exit', (code, signal) => {
+child.on('exit', async (code, signal) => {
+  finished = true;
   clearInterval(timer);
   const wallMs = Date.now() - startedAt;
+  // The root can die first, as on a terminal Ctrl+C. Its descendants must
+  // still be signalled before this wrapper goes; each forward is bounded.
+  await forwarding;
+  for (const ps of activePs) ps.kill('SIGKILL');
   const usable = memoryAvailable && samples > 0;
   const record = {
     label: options.label,
@@ -339,8 +409,9 @@ child.on('exit', (code, signal) => {
     boundary: usable ? 'process-tree-sampling' : 'wall-clock-only',
     unmeasured: usable
       ? 'descendants that detach and are orphaned before first observation'
-      : 'memory (POSIX ps unavailable)',
+      : 'memory (POSIX ps unavailable or stalled)',
     samples,
+    stalledSamples,
     exitCode: code,
     signal,
     timestamp: new Date(startedAt).toISOString(),
@@ -348,7 +419,7 @@ child.on('exit', (code, signal) => {
 
   const memory = usable
     ? `peak process-tree RSS ${record.peakTreeRssMb} MB across up to ${record.peakProcesses} processes (sampled lower bound)`
-    : 'peak memory unavailable on this platform';
+    : 'peak memory unavailable';
   console.log(
     `\nmeasure-run [${record.label}]: ${record.wallSeconds}s wall, ${memory}`,
   );
@@ -359,6 +430,9 @@ child.on('exit', (code, signal) => {
 
   const exitSignal = signal ?? forwardedSignal;
   if (exitSignal) {
+    // Without this, our own forwarding handler would swallow the signal and
+    // the wrapper would exit 0, turning a killed suite into a green gate.
+    process.removeAllListeners(exitSignal);
     process.kill(process.pid, exitSignal);
     return;
   }

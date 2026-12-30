@@ -1,5 +1,7 @@
 import { execFileSync, spawn } from 'node:child_process';
 import {
+  existsSync,
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -441,9 +443,14 @@ describe('measure-run', () => {
   // signal to its target alone, and a parent's death does not kill its
   // children. Before the repair, a grandchild kept writing after the wrapper
   // took SIGTERM.
-  it.skipIf(restrictedSandbox || isWindows)(
-    'terminates the whole owned workload on interruption, not just its root',
-    async () => {
+  //
+  // The stalled case covers a `ps` that blocks: it must cost only samples, so
+  // the last known workload is still terminated and the record still written.
+  // Both cases require death BY the signal: exiting 0 here would report a
+  // killed suite as a green gate (eshyra-500o).
+  it.skipIf(restrictedSandbox || isWindows).each(['healthy', 'stalled'])(
+    'terminates the whole owned workload on interruption, not just its root (%s ps)',
+    async (ps) => {
       const dir = mkdtempSync(join(tmpdir(), 'measure-run-'));
       const script = join(dir, 'heartbeat.mjs');
       const beat = join(dir, 'beat.txt');
@@ -464,25 +471,58 @@ if (process.argv[2] === 'grandchild') {
       );
       writeFileSync(beat, '');
 
+      // Passes through to the real ps until `stall` exists, then blocks.
+      const bin = join(dir, 'bin');
+      const stall = join(dir, 'stall');
+      mkdirSync(bin);
+      writeFileSync(
+        join(bin, 'ps'),
+        `#!/bin/sh\nPATH=\${PATH#*:}\n[ -e '${stall}' ] && exec sleep 30\nexec ps "$@"\n`,
+        { mode: 0o755 },
+      );
+
+      const out = join(dir, 'record.jsonl');
+      const tracePath = join(dir, 'trace.jsonl');
       const wrapper = spawn(
         process.execPath,
-        [MEASURE_RUN, '--', process.execPath, script],
-        { stdio: 'ignore' },
+        [
+          MEASURE_RUN,
+          '--out',
+          out,
+          '--trace',
+          tracePath,
+          '--',
+          process.execPath,
+          script,
+        ],
+        {
+          stdio: 'ignore',
+          env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+        },
       );
+      const exited = new Promise<NodeJS.Signals | null>((resolve) => {
+        wrapper.on('exit', (_code, signal) => resolve(signal));
+      });
       const wait = (ms: number) =>
         new Promise((resolve) => setTimeout(resolve, ms));
 
-      await wait(1500);
-      expect(statSync(beat).size).toBeGreaterThan(0);
+      // Interrupt only once the grandchild is beating and a sample owns it.
+      const owned = () =>
+        existsSync(tracePath) &&
+        readFileSync(tracePath, 'utf8').includes('"processes":2');
+      while (statSync(beat).size === 0 || !owned()) await wait(50);
 
+      if (ps === 'stalled') writeFileSync(stall, '');
       wrapper.kill('SIGTERM');
-      await wait(1500);
-      const afterSignal = statSync(beat).size;
-      await wait(1000);
+      expect(await exited).toBe('SIGTERM');
+      expect(JSON.parse(readFileSync(out, 'utf8')).signal).toBe('SIGTERM');
 
       // The grandchild is silent because it was terminated, not because the
       // root exited: the root's death alone would leave it beating.
-      expect(statSync(beat).size).toBe(afterSignal);
+      await wait(200);
+      const afterExit = statSync(beat).size;
+      await wait(800);
+      expect(statSync(beat).size).toBe(afterExit);
     },
     30000,
   );
