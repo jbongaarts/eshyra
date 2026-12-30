@@ -121,10 +121,10 @@ Release builds run in CI via `.github/workflows/release.yml`:
 1. The matrix builds one artifact per **edition × platform** (4 editions ×
    4 platforms = 16 archives), each edition selected with
    `--edition`/`ESHYRA_EDITION` on its target runner. Tags and
-   `workflow_dispatch` build all 16; pull requests build only the `full` edition
-   on macOS, in one job that also runs the installer smoke. If GitHub has no
-   macOS capacity during a tagged release, the affected jobs are cancelled and
-   the `release` job does not publish; use "Re-run failed jobs" on that run.
+   `workflow_dispatch` build all 16; pull requests temporarily skip macOS
+   (bead `eshyra-hfv4` restores it). If GitHub has no macOS capacity during a
+   tagged release, the affected jobs are cancelled and the `release` job does
+   not publish; use "Re-run failed jobs" on that run.
 2. Each artifact is validated (`npm run release:validate`) before upload; the
    validator also checks the packed provider set matches the encoded edition.
 3. The `clean-env-smoke` job runs the linux-x64 artifact's bundled launcher

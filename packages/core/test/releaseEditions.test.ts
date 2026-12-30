@@ -301,7 +301,7 @@ describe('release workflow edition matrix', () => {
     expect(wf).toMatch(/ESHYRA_EDITION|--edition/);
   });
 
-  it('release.yml reduces macOS legs on pull requests only', () => {
+  it('release.yml skips macOS on pull requests only', () => {
     const wf = readText('.github/workflows/release.yml');
     const matrices = [
       ...wf.matchAll(
@@ -321,17 +321,6 @@ describe('release workflow edition matrix', () => {
     for (const { pr, release } of matrices) {
       expect(pr).toEqual(release.filter((os) => os !== 'macos-latest'));
     }
-
-    // Pull requests still get one macOS leg, which also runs the smoke with
-    // the edition that the smoke script installs.
-    expect(wf).toMatch(
-      /include:\n(?:\s*#.*\n)*\s*- edition: full\n\s*os: macos-latest\n/,
-    );
-    expect(wf).toMatch(
-      new RegExp(
-        `if: github\\.event_name == 'pull_request' && matrix\\.os == 'macos-latest'\\n\\s*env:\\n\\s*ESHYRA_EDITION: ${DEFAULT_EDITION}\\n\\s*run: npm run release:smoke-installer`,
-      ),
-    );
   });
 });
 

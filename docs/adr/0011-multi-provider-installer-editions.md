@@ -115,12 +115,11 @@ Both installers select the Release asset by edition **prefix** + target
 `--edition`/`ESHYRA_EDITION` per leg, validating each, and attaching all to the
 tagged Release alongside `sha256sums.txt` and the installer scripts.
 
-*Update 2026-12-29 (bead `eshyra-vm3b`):* tags and `workflow_dispatch` build the
-full grid. Pull requests build every edition on Linux and Windows but only the
-`full` edition on macOS, because GitHub's hosted macOS arm64 capacity shortage
-cancelled jobs on most dependency PRs. That one macOS job also runs the installer
-smoke. Regressions specific to another edition on macOS surface at
-`workflow_dispatch` or tag time.
+*Update 2026-12-29 (bead `eshyra-vm3b`):* pull requests temporarily build every
+edition on Linux and Windows only, because GitHub's hosted macOS arm64 capacity
+shortage cancelled jobs on most dependency PRs. Tags and `workflow_dispatch`
+still build and smoke-test the full grid, so until bead `eshyra-hfv4` restores
+the PR legs, macOS packaging regressions surface there.
 
 ## Alternatives considered
 
@@ -161,8 +160,8 @@ single-provider artifact as too large.
   documented prominently in `release.yml`, `docs/cli-distribution.md`, and is the
   motivation to coordinate with **bead `eshyra-5cd6`** (artifact-size reduction):
   trimming each agent-SDK bundle directly reduces the multiplied total. The
-  grid is already throttled for macOS on pull requests (section 5); a future bead
-  may throttle it further if the cost proves painful.
+  grid temporarily skips macOS on pull requests (section 5); a future bead may
+  throttle it further if the cost proves painful.
 - **Neutral:** The default edition (`claude`) is byte-for-byte the prior artifact
   plus an edition segment in its name, so existing install/update flows are
   unaffected apart from the new filename.
