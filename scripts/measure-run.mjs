@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { appendFileSync } from 'node:fs';
+import { appendFileSync, existsSync, statSync } from 'node:fs';
 
 // Measure wall clock and PEAK AGGREGATE memory for a command and everything it
 // spawns, then exit with that command's exit code.
@@ -75,6 +75,14 @@ import { appendFileSync } from 'node:fs';
 //   not propagate a signal to descendants and a parent's death does not kill
 //   its children.
 //
+// TRACE (optional, diagnostic):
+//   `--trace FILE` appends one JSON line per sample: the sample number, its
+//   aggregate RSS and process count, and every owned member as [pid, rssKb].
+//   It changes nothing about what is measured. It exists so a caller can see
+//   WHICH processes a sample counted, not just the total; measureRun.test.ts
+//   uses it to prove that a detached and an orphaned descendant were each
+//   counted, instead of inferring that from an aggregate floor.
+//
 // PORTABILITY:
 //   Memory sampling needs POSIX `ps`. Where that is unavailable (Windows, or a
 //   sandbox that denies it) the run still executes and wall clock is still
@@ -90,22 +98,23 @@ function parseArgs(argv) {
   const separator = argv.indexOf('--');
   if (separator === -1 || separator === argv.length - 1) {
     throw new Error(
-      'Usage: node scripts/measure-run.mjs [--label NAME] [--out FILE] -- <command> [args...]',
+      'Usage: node scripts/measure-run.mjs [--label NAME] [--out FILE] [--trace FILE] -- <command> [args...]',
     );
   }
-  const options = { label: 'run', out: undefined };
+  const options = { label: 'run', out: undefined, trace: undefined };
   let index = 0;
   while (index < separator) {
     const flag = argv[index];
     const value = argv[index + 1];
-    if (flag !== '--label' && flag !== '--out') {
+    if (flag !== '--label' && flag !== '--out' && flag !== '--trace') {
       throw new Error(`Unknown option: ${flag}`);
     }
     if (value === undefined || index + 1 >= separator) {
       throw new Error(`Option ${flag} requires a value`);
     }
     if (flag === '--label') options.label = value;
-    else options.out = value;
+    else if (flag === '--out') options.out = value;
+    else options.trace = value;
     index += 2;
   }
   return { options, command: argv.slice(separator + 1) };
@@ -150,8 +159,9 @@ function readProcessTable() {
 }
 
 /**
- * Aggregate RSS (KB) and process count for the measured command's whole
- * workload, or null where POSIX `ps` is unavailable.
+ * Aggregate RSS (KB), process count, and the counted [pid, rssKb] members for
+ * the measured command's whole workload, or null where POSIX `ps` is
+ * unavailable.
  */
 function sampleProcessTree(rootPid) {
   const rows = readProcessTable();
@@ -199,14 +209,16 @@ function sampleProcessTree(rootPid) {
 
   let rssKb = 0;
   let processes = 0;
+  const counted = [];
   for (const pid of members) {
     const row = byPid.get(pid);
     if (row === undefined) continue;
     if (!owned.has(pid)) owned.set(pid, row.etimes);
     rssKb += row.rssKb;
     processes += 1;
+    counted.push([pid, row.rssKb]);
   }
-  return { rssKb, processes };
+  return { rssKb, processes, members: counted };
 }
 
 /**
@@ -241,6 +253,31 @@ let peakProcesses = 0;
 let samples = 0;
 let memoryAvailable = true;
 
+// The trace is diagnostic and must never change what is measured or reported:
+// a sink that is not a regular file (a FIFO could block every sample) is
+// refused up front, and a write that fails disables the trace with one warning
+// instead of failing the run.
+let tracePath = options.trace;
+if (
+  tracePath !== undefined &&
+  existsSync(tracePath) &&
+  !statSync(tracePath).isFile()
+) {
+  console.error(
+    `measure-run: --trace ${tracePath} is not a regular file; trace disabled`,
+  );
+  tracePath = undefined;
+}
+function writeTrace(line) {
+  if (tracePath === undefined) return;
+  try {
+    appendFileSync(tracePath, line);
+  } catch (error) {
+    console.error(`measure-run: trace disabled: ${error.message}`);
+    tracePath = undefined;
+  }
+}
+
 const timer = setInterval(() => {
   const sample = sampleProcessTree(child.pid);
   if (sample === null) {
@@ -249,6 +286,9 @@ const timer = setInterval(() => {
     return;
   }
   samples += 1;
+  writeTrace(
+    `${JSON.stringify({ sample: samples, rssKb: sample.rssKb, processes: sample.processes, members: sample.members })}\n`,
+  );
   if (sample.rssKb > peakRssKb) peakRssKb = sample.rssKb;
   if (sample.processes > peakProcesses) peakProcesses = sample.processes;
 }, SAMPLE_INTERVAL_MS);
