@@ -300,6 +300,28 @@ describe('release workflow edition matrix', () => {
     // The build step must pass the edition through to the builder.
     expect(wf).toMatch(/ESHYRA_EDITION|--edition/);
   });
+
+  it('release.yml skips macOS on pull requests only', () => {
+    const wf = readText('.github/workflows/release.yml');
+    const matrices = [
+      ...wf.matchAll(
+        /os: \$\{\{ fromJSON\(github\.event_name == 'pull_request' && '([^']+)' \|\| '([^']+)'\) \}\}/g,
+      ),
+    ].map((m) => ({
+      pr: JSON.parse(m[1] ?? '') as string[],
+      release: JSON.parse(m[2] ?? '') as string[],
+    }));
+
+    // Order: build grid, then installer-smoke. Tags and workflow_dispatch must
+    // keep every platform; pull requests drop macOS and nothing else.
+    expect(matrices.map((m) => m.release)).toEqual([
+      ['ubuntu-latest', 'ubuntu-24.04-arm', 'macos-latest', 'windows-latest'],
+      ['ubuntu-latest', 'macos-latest'],
+    ]);
+    for (const { pr, release } of matrices) {
+      expect(pr).toEqual(release.filter((os) => os !== 'macos-latest'));
+    }
+  });
 });
 
 describe('removeBinShimsFor (manifest-driven launcher cleanup)', () => {
