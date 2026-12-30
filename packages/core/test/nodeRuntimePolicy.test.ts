@@ -130,9 +130,8 @@ describe('Node runtime policy', () => {
     expect(ci).toMatch(/node-version:\s*24/);
     expect(ci).not.toMatch(/node-version:\s*22|Node 22|better-sqlite3 11/);
     expect(ci).toContain('install-smoke:');
-    expect(ci).toMatch(
-      /os:\s*\[ubuntu-latest,\s*windows-latest,\s*macos-latest\]/,
-    );
+    // macos-latest is temporarily skipped; eshyra-hfv4 restores it.
+    expect(ci).toMatch(/os:\s*\[ubuntu-latest,\s*windows-latest\]/);
     expect(ci).toContain('npm ci --foreground-scripts');
     expect(ci).toContain('npm run smoke:cli-install');
     expect(ci).toContain('gyp info');

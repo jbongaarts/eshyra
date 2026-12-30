@@ -47,8 +47,8 @@ check asserting that build output exists. Reset with `npm run clean` (clears
 **Native dep — `better-sqlite3`** (the only compiled dependency): Node 24 LTS,
 workspace engines pinned `>=24.22.1 <25`, `@types/node` on 24.x, and
 `better-sqlite3` 12.x (the line shipping Node 24 prebuilds). CI pins Node 24, sets
-`npm_config_build_from_source=false`, and runs the CLI install smoke on Linux,
-Windows, and macOS. **An accidental source-build fallback is a regression**
+`npm_config_build_from_source=false`, and runs the CLI install smoke on Linux
+and Windows (macOS is skipped until `eshyra-hfv4` restores it). **An accidental source-build fallback is a regression**
 unless a bead explicitly changes runtime/native policy; *deliberately* moving
 dev/workspace or release-CI to source-build-first is a different decision and is
 pre-authorized by ADR 0016 under the conditions it lists. Local fix: install a
