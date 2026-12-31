@@ -1,0 +1,76 @@
+{
+  "_type": "issue",
+  "id": "eshyra-rv4f",
+  "title": "Replace the condition-relation classifier with a reviewed, source-quoting census table",
+  "description": "USER DECISION 2026-11-30 (bd memory prose-intent-is-model-or-reviewed-table): deciding the intent of prose is a model-adjudication task, never a deterministic heuristic; the SRD importer is one-time and SRD-specific. Replace the regex classifier in packages/core/src/rules/conditionRelations.ts (deriveConditionMechanics / classifyConditionRelation / splitConditionSentences) with a reviewed census. This SUPERSEDES the classifier stack PRs #733 (eshyra-mx0d), #734 (eshyra-xogv) and #735 (eshyra-53fm, eshyra-sexr), and Sol reviews eshyra-mx0d.2 and .4: their pack labels are carried over and their grammar changes are dropped.\n\n1. CENSUS: a curated, schema-validated, source-tied compiler input (docs/rules-pack-compiler.md section 3; docs/importer-fix-protocol.md 'Generated records'), e.g. packages/core/scripts/importers/dnd5e-srd-5.1/conditionRelationCensus.ts. One row per mechanics.conditions leaf: record key; concrete path of the owning mechanics object (e.g. /actions/3/mechanics); condition; relation (the existing CONDITION_RELATION_VALUES vocabulary); and sourceText, the verbatim printed sentence(s) that justify the relation (for mention, the sentence that names the condition). SEED: start from origin/main's pack, apply the stack head's labels (pack at commit f0ed8a4f, identical to e1e83da3), and confirm that the seeded rows equal the stack head's leaf set and relations exactly (about 555 leaves; the 47 labels Sol verified in eshyra-mx0d.2 S6). Leaves on records that changed on main after the stack's base (PRs #730 and #731) come from main.\n2. IMPORTER: mechanicsProjections.ts parseConditions emits leaves from the census. Detecting WHICH conditions a text names stays deterministic lexical name presence; that is a fact, not intent. FAIL CLOSED: a named condition with no census row, a row whose leaf the importer no longer emits, or a row whose sourceText is not a verbatim substring of the owning record's prose each throws at import. No silent default relation.\n3. AUDIT: srdAudit.ts checkConditionRelationSafety stops re-deriving with the classifier. It asserts pack leaf == census row, and that each row's sourceText occurs verbatim in the paired prose (description plus higherLevels, or the entry's text). Keep its finding codes and report shape where possible; update the comment to state the new, non-circular contract.\n4. CLASSIFIER: delete the classification logic. Keep CONDITION_RELATION_VALUES (the vocabulary used by kindSchemas and recordRelationships) and anything else still imported. Retire packages/core/test/conditionRelations.test.ts's grammar tests. Under AGENTS.md Permanent Test Evidence and the importer protocol, every exact source regression they carried (eshyra-30xi Stillness of Mind, aboleth Enslave, Flesh to Stone, Falling Net, Divine Word, the corpse-escape prone, Mass Heal, Speak with Plants, Branding Smite \"can't become invisible\", and the eshyra-o9bd.18.3 safety cases) must survive as census rows plus the pack == census test. List the mapping in the PR so no source-backed claim is lost.\n5. GENERATED DIFF: compared with origin/main, records.json changes ONLY in the 47 relation labels the stack introduced (list them). Zero other churn. Regenerate docs/inventories if needed. No thaw note; freeze-manifest.json and dated docs untouched.\n6. DOCS: update the conditionRelations / compiler-guide prose that describes a bounded, fail-closed classifier so it states the census contract.\n",
+  "acceptance_criteria": "Census covers every mechanics.conditions leaf with verbatim sourceText; importer emits from it and fails closed; audit checks pack == census and the quotes; classifier logic removed; generated diff vs main is exactly the 47 stack labels; source-regression mapping listed; verify:worktree and verify:dnd5e-srd-pack pass; Sol 6.2 review clean; merged.",
+  "notes": "Captain 2026-11-30: Sol 6.2 review eshyra-rv4f.2 of PR #748 @ f0abc290: MATERIAL FINDINGS (6). It reviewed ALL 555 rows. S1-S3: 92 cited rows with wrong relations or non-operative quotes, almost all INHERITED from the old classifier's unchanged labels (e.g. pack-tactics 'ally isn't incapacitated' labelled advantage, which should be gates; Contagion 'is blinded' labelled disadvantage, which should be applies; Silence 'deafened while inside' labelled immune, which should be applies). S4-S6: checker strictness (prose binding by owning field, full-import success with an unreconciled row, one-leaf-per-row parity). Repair = attempt 2 (the table approach working as intended: every row reviewed against print).\nCaptain 2026-11-30: integrated 97324235 (87 relation and 9 quote corrections, S4-S6 checker fixes) after own review and verify (exit 0, 7662; pack exact; diff vs f0abc290 = 87 .relation scalars only). Sol 6.2 re-review eshyra-rv4f.4 dispatched.\nCaptain 2026-11-30: Sol 6.2 re-review eshyra-rv4f.4 of #748 @ 97324235: MATERIAL FINDINGS (2). All census rows now accepted; S1-S3, S5, S6 closed. Remaining: S4 (partial: prose binding for sectioned features via reconstructFeatureText, option-scoped parent text in deriveFeatureChoices, and Sphere of Annihilation's pre-version hazard slice) and S7 (the RunImporterInput.conditionRelationCensus hook can replace the reviewed table on a genuine full import). Repair = attempt 3.\nCaptain 2026-11-30: integrated 8fee77b7 (S4 producer-shared prose scope; S7 full import bound to the committed census) after own review and verify (exit 0, 7668; pack unchanged). Sol 6.2 re-review eshyra-rv4f.6 dispatched.\nCaptain 2026-11-30: Sol 6.2 re-review eshyra-rv4f.6 @ 8fee77b7: MATERIAL FINDINGS (3); all 555 rows and the earlier fixes accepted; the pack is byte-identical. S4: the checker still reconstructs producer input from final data (duplicate option ids in scopeOptionFeatureMechanics; a post-derivation table splice, emit.ts ~2140, e.g. Scrying; the Sphere 'versions' field droppable). S5: the stale-row test enables validateCrossReferences, so it doesn't discriminate the digest guard. S7: the census array, rows and index are mutable runtime aliases (deep-freeze or copy). Repair = attempt 4.\nCaptain 2026-11-30: integrated 3db82291 (S4 producer-recorded prose witness; S5 discriminating digest test; S7 deep-frozen authority) after own verify (exit 0, 7675; pack unchanged). Re-review eshyra-rv4f.8.\nCaptain 2026-12-01: Sol 6.2 re-review eshyra-rv4f.8 @ 3db82291: MATERIAL (2); every row, earlier fix and the pack accepted. S4: the witness handoff at emit.ts:2238 is unguarded by tests (severing it leaves everything green); comments at emit.ts:2231 and in the audit and guide state the wrong scope. S7: ConditionCensusIndex.prototype and MECHANICS_CONDITION_NAMES remain writable aliases. Repair = attempt 5 (small).\nCaptain 2026-12-01: integrated 96c94da3 (S4 buildPack handoff tests that fail when the witness is severed; S7 frozen class, prototype and lexical lists, with private references) and merged main (ADR 0021) at 4eca8a4b; own verify exit 0 (7682; pack exact). Re-review eshyra-rv4f.10.\nCaptain 2026-12-01: Sol 6.2 re-review eshyra-rv4f.10 @ 4eca8a4b: MATERIAL (2). S7: the ConditionProseWitness prototype is mutable, the same class of in-process alias mutation as before; close it GENERICALLY (every census module export deep-frozen, with a test that walks module exports). S9: ADR 0021 sections 1-2 require decidedBy and ambiguity on every row; 555 of 555 lack them. Repair = attempt 6.\nCaptain 2026-12-01: integrated a1969b77 (S7 class-wide deep freeze with an export-walk test; S9 decidedBy 'gpt-6.2-sol' on all 555 rows, 33 marked high with a basis) after own verify (exit 0, 7687; pack unchanged). Re-review + adjudication eshyra-rv4f.12.\nCaptain 2026-12-01: Sol 6.2 eshyra-rv4f.12 accepted S1-S9 and confirmed 32 of 33 high rows; S10 changed the ice devil incapacitated relation from gates to exclusion. Applied by the Captain in 950141d2 (one scalar; verify exit 0, 7687). Bounded confirmation eshyra-rv4f.13.",
+  "status": "closed",
+  "priority": 1,
+  "issue_type": "task",
+  "assignee": "Joseph Bongaarts",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-01T01:52:16Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-01T05:41:59Z",
+  "started_at": "2026-12-01T01:52:17Z",
+  "closed_at": "2026-12-01T05:41:59Z",
+  "close_reason": "Merged PR #748 (c0a340ae) after clean Sol 6.2 confirmation eshyra-rv4f.13.",
+  "labels": [
+    "importer",
+    "srd"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-rv4f",
+      "depends_on_id": "eshyra-rv4f.7",
+      "type": "blocks",
+      "created_at": "2026-11-30T22:18:19Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    },
+    {
+      "issue_id": "eshyra-rv4f",
+      "depends_on_id": "eshyra-rv4f.9",
+      "type": "blocks",
+      "created_at": "2026-11-30T22:39:04Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    },
+    {
+      "issue_id": "eshyra-rv4f",
+      "depends_on_id": "eshyra-rv4f.5",
+      "type": "blocks",
+      "created_at": "2026-11-30T21:21:46Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    },
+    {
+      "issue_id": "eshyra-rv4f",
+      "depends_on_id": "eshyra-rv4f.11",
+      "type": "blocks",
+      "created_at": "2026-11-30T23:02:43Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    },
+    {
+      "issue_id": "eshyra-rv4f",
+      "depends_on_id": "eshyra-rv4f.1",
+      "type": "blocks",
+      "created_at": "2026-11-30T19:52:34Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    },
+    {
+      "issue_id": "eshyra-rv4f",
+      "depends_on_id": "eshyra-rv4f.3",
+      "type": "blocks",
+      "created_at": "2026-11-30T20:55:56Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 6,
+  "dependent_count": 5,
+  "comment_count": 0
+}

@@ -1,0 +1,29 @@
+{
+  "_type": "issue",
+  "id": "eshyra-5s6h.2",
+  "title": "Sol confirmation of PR #747 repair (eshyra-5s6h.1 S1-S4)",
+  "description": "Bounded read-only confirmation of PR #747 at 49a7ec26.",
+  "notes": "Bounded confirmation of PR #747 at 49a7ec263fd70a4a2f702a4258f5cf56ccb17173 against 49d1258a. Effective profile: semantic-system within the dispatched scope. Authority: eshyra-5s6h, ADR 0010, the prior review, and the model-provider-threat-model memory. The September refs/beads/state projection predates these beads, so I reconciled scope and status against live Beads.\n\nS1 CLOSED. git merge-base --is-ancestor 49d1258a HEAD exited 0. All 39 tests in packages/core/test/anthropicNativeClient.test.ts passed in the exact-head snapshot under /tmp.\n\nS2 CLOSED. The same ancestry check and 39 passing tests confirm integration of the previously reviewed #755 fix.\n\nS3 [P2] MATERIAL, docs/codex-adapter.md:98,110-123. The provider/default/debug command is fixed and the old CLI-not-wired caveat is gone. The built CLI selected gpt-6.2-sol with a synthetic Codex login, a competing Claude token, a stale premium_dm profile override, and ESHYRA_MODEL unset. The documented play invocation enabled structural diagnostics. With the Codex login absent, explicit codex-sub failed at configuration. The remaining manual prompt check has no evidence source in the recipe: it asks the reader to confirm that Codex loaded no AGENTS.md content, an explicit smoke acceptance criterion in eshyra-jl8n. ESHYRA_DEBUG_SESSION=1 records metadata only (docs/session-debug-logging.md:16-20,42-62 and packages/cli/src/sessionDebug.ts:169-185). Passing the prescribed log inspection therefore cannot distinguish suppressed project instructions from instructions loaded inside the harness. The existing project_doc_max_bytes assertion (packages/core/test/codexSdkMcpClient.test.ts:183) verifies the supplied setting. The smoke check is meant to catch a Codex upgrade that stops honoring it. For eshyra-5s6h, document what the structural log verifies and identify independent harness-level evidence for project instruction suppression. A smoke check with a known project-instruction marker and an observable harness boundary is proportionate generalized evidence for that claim. Also remove the obsolete queued-epic parenthetical at lines 98-99. The live eshyra-dcln record is closed and records that local live smoke tests passed. This stale status text is documentation drift within S3 and adds no separate material finding.\n\nS4 CLOSED. The real default matrix handed all 12 pairings to executePairing, with claude-opus-5-5, claude-sonnet-5-5, and claude-haiku-5-5 bound in both roles. Anthropic documents all three as concrete API IDs (https://platform.claude.com/docs/en/models/overview). The test at packages/core/test/modelEvaluation.test.ts:108 checks both roles across the real default matrix and rejects the former bare family aliases. The format check is proportionate for guarding this specific regression. Provider catalog review establishes that the current IDs exist.\n\nS5 CLOSED. The four previously identified live-test comments and labels now say Opus 5.5 and match DEFAULT_LIVE_MODEL. The PR's remaining scoped diff produced no additional material findings. Explicit and automatic config probes verified Anthropic Opus 5.5/Haiku 5.5 and OpenAI Sol 6.2/Luna for the four gameplay modes, plus both model overrides. The premium_dm profile, live-test default, and updated examples match the owning bead. OpenAI documents gpt-6.2-sol for both API and Codex (https://developers.openai.com/api/docs/models/gpt-6.2-sol and https://learn.chatgpt.com/docs/models).\n\nForced typecheck, 82 tests across six focused files, and scoped git diff --check passed. The CLI probe exercised startup through the character setup prompt offline. No authenticated provider calls were made.\n\nVERDICT: MATERIAL FINDINGS (1)",
+  "status": "closed",
+  "priority": 2,
+  "issue_type": "task",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-11T23:36:24Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-11T23:45:52Z",
+  "closed_at": "2026-12-11T23:45:52Z",
+  "close_reason": "Closed",
+  "dependencies": [
+    {
+      "issue_id": "eshyra-5s6h.2",
+      "depends_on_id": "eshyra-5s6h",
+      "type": "parent-child",
+      "created_at": "2026-12-11T17:36:24Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 0,
+  "comment_count": 0
+}

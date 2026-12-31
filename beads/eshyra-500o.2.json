@@ -1,0 +1,32 @@
+{
+  "_type": "issue",
+  "id": "eshyra-500o.2",
+  "title": "Review: Sol re-review of PR #763 (eshyra-500o)",
+  "description": "Read-only Sol re-review of PR #763 at dd78ed8b1e1906a2c1bfe46fe0ba97bcb446fb78 after the repair of eshyra-500o.1 S3.",
+  "notes": "S1. Standard re-review of PR #763 at dd78ed8b1e1906a2c1bfe46fe0ba97bcb446fb78. Reviewed 66578fff..HEAD and origin/main...HEAD. Live bd supersedes the September projection. Serial Linux Node 24.22.1 probes under /tmp. CI invokes measure-run directly and verify-current-worktree rejects status !== 0, including null on signal death.\nS2. Prior S2 remains permanently rejected by eshyra-500o. No contrary evidence.\nS3. Prior S3 fixed. The contract says “an interrupted run is never reported as a success.” A failing npm test followed by a shell failure message returned 1 with stdout drained and 141 with the reader closed after one line. The latter recorded SIGPIPE and null exitCode. SIGUSR1 and SIGXFSZ returned 138 and 153. TERM, HUP, INT, KILL, USR2 and ALRM preserved signal death. Numeric 0, 3 and 141 stayed distinct in the record. The new SIGPIPE test checks independent wrapper status and recorded signal, covering the ignored-signal fallback.\nS4. The owning bead requires “a stalled sample cannot block signal handling, workload termination, or the final record.” With periodic and forwarding ps stalled, direct TERM and group INT or TERM with a traced detached descendant produced records and signal death in about one second. Checked actual process state for the descendant and both samplers. Before first observation, TERM still ended the root and wrote null memory. Natural exit 4 at 0.6 s and 5.65 s preserved status with null memory and respectively zero and one timed-out samples.\nS5. Membership, elapsed-time guard, trace and peak arithmetic are unchanged. The periodic guard prevents overlapping ticks and discards results after interruption or exit. The bounded fresh lookup falls back to known PIDs. The marker and trace in the new test establish ownership before the stalled forward. The test checks both wrapper death and record. No large memory run.\nS6. no requirement — a shell background sleep inherited ignored SIGINT and held the output pipe open until cleanup. The contract requires forwarding, with no forced escalation for commands that ignore the signal.\nS7. no requirement — the heartbeat silence check is observational and the stall test need not independently prove every sampling phase. The bead calls for short bounded shim evidence. Prior S7 descriptor exhaustion remains outside ordinary use.\nVERDICT: NO MATERIAL FINDINGS",
+  "status": "closed",
+  "priority": 2,
+  "issue_type": "task",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-30T01:33:34Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-30T01:35:29Z",
+  "closed_at": "2026-12-30T01:35:29Z",
+  "close_reason": "Closed",
+  "labels": [
+    "tooling"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-500o.2",
+      "depends_on_id": "eshyra-500o",
+      "type": "parent-child",
+      "created_at": "2026-12-29T19:33:33Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 1,
+  "comment_count": 0
+}

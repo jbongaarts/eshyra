@@ -1,0 +1,79 @@
+{
+  "_type": "issue",
+  "id": "eshyra-o5pb",
+  "title": "Survey and convert remaining prose-intent heuristics in the SRD importer to reviewed census tables",
+  "description": "Follows the user decision recorded in bd memory prose-intent-is-model-or-reviewed-table (2026-11-30) and its first application, eshyra-rv4f (condition relations). Captain survey of origin/main 895654d0 (preliminary; not yet exhaustive):\nCENSUS PRECEDENTS ALREADY IN THE IMPORTER (keep): upcast.ts reviewed source bindings (page + verbatim text + sha256); the magic-item kept-activation census (2026-10-13); CURATED_MULTIPLE_HEADS (exact-text, fails closed on drift). The magic-item modules (magicItemTriage, magicItemEntityGrants, magicItemChargeEconomies, magicItemActivatedEffects, magicItemAdjudicatedEffects) have zero open-wildcard patterns.\nEXACT-SENTENCE MATCHERS (a table written as code; the intent was decided once per verbatim sentence, so they cannot generalize and fail closed): most of parseSpellEffects (~950 lines) and many parseCreatureEntryEffects / parseFeatureEffects branches. Lower risk; candidates for mechanical conversion to an explicit census only if review needs it.\nGENERIC PROSE-INTENT HEURISTICS (same class as the condition classifier; convert): in packages/core/scripts/importers/dnd5e-srd-5.1/mechanicsProjections.ts, which has 30 open-wildcard patterns:\n (1) parseModifierEffects: any 'has advantage/disadvantage on ...' sentence; scope split and a 'While/When ...' condition taken from sentence shape.\n (2) SPELL_MODIFIER_VERB_RE / SUBJECT_RE / OBJECT_LEAD_RE / NEW_SUBJECT_RE: grammatical-subject inference for who holds a spell's advantage/disadvantage (already the subject of review finding eshyra-o9bd.16.7.1 L1-F3).\n (3) hasHalfDamageOnSuccess, parseSaveWithSuccessBranch, ALTERNATIVE_SAVE_RE: the save success branch inferred from co-occurring words.\n (4) GOVERNING_RESOURCE_RELATIONS, expendedFeatureName, RESET_BY_REST_WORD: which resource, limit or rest a feature sentence states.\n (5) typeProficiencyGrant / splitGrantList: proficiency-grant typing from prose.\n (6) Smaller sets in parseFeatures.ts (4), parseCreatures.ts (4), upcast.ts (3), trapChecks.ts, parseSpells.ts, parseMagicItems.ts, deriveFeatureChoices.ts (2 each), parseEquipment.ts and creatureSpellcasting.ts (1 each).\nNOT IN SCOPE: deterministic NOTATION parsing (dice and damage terms like '3 (1d6) fire damage', 'DC 14 Wisdom saving throw', ranges, recharge, durations, table cells). That is fixed stat-block notation, not intent.\nWORK: (a) an exhaustive inventory with a decision per pattern (notation / exact-sentence / intent); (b) for each intent family, a census seeded from the CURRENT pack output (no label churn) with verbatim sourceText, the importer emitting from it and failing closed, and the audit checking pack == census; (c) delete the heuristic; (d) a Sol review of the rows against print. Scope (pre-freeze or not) pending the user.",
+  "notes": "Captain 2026-11-30: COMPLETE enumeration audits by Sol 6.2 at main 895654d0 (each lists every wrong and omitted item with its quote):\n- o5pb.1 advantage/disadvantage modifiers: 293 enumerated, 199 correct, 93 wrong (32%), 90 omitted, 1 uncertain.\n- o5pb.2 saving throws: 493 enumerated, 277 correct, 215 wrong (44%), 130 omitted, 1 uncertain.\n- o5pb.3(A) resources and resets: 510 enumerated, 492 correct, 17 wrong (3%), 148 omitted.\n- o5pb.3(B) proficiency grants: 79 enumerated, 77 correct, 2 wrong, 30 omitted.\n- #748 census review (rv4f.2): about 92 of 555 condition rows wrong or under-quoted, almost all inherited from the old classifier.\nCAVEAT: 'wrong' mixes FALSE typed values (e.g. the duergar save list truncated; the pseudodragon reliesOn sight only; the cloaker constraint swallowing a separate clause) with INCOMPLETE typing (correct ability and DC, but the failure or success outcome left in prose, which faithful-or-absent permits). The save audit especially counts incompleteness as wrong. Consequence is almost entirely discovery / DM-facing typed data shown beside the verbatim prose; about 10 save items are read by item activation, and a few modifier items by bounded procedures. Next: the user decides per family.",
+  "status": "open",
+  "priority": 1,
+  "issue_type": "task",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-01T01:54:35Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-01T02:56:53Z",
+  "labels": [
+    "importer",
+    "srd"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-o5pb",
+      "depends_on_id": "eshyra-o5pb.6",
+      "type": "blocks",
+      "created_at": "2026-11-30T21:19:07Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    },
+    {
+      "issue_id": "eshyra-o5pb",
+      "depends_on_id": "eshyra-o5pb.7",
+      "type": "blocks",
+      "created_at": "2026-11-30T21:19:15Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    },
+    {
+      "issue_id": "eshyra-o5pb",
+      "depends_on_id": "eshyra-o5pb.5",
+      "type": "blocks",
+      "created_at": "2026-11-30T21:19:01Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    },
+    {
+      "issue_id": "eshyra-o5pb",
+      "depends_on_id": "eshyra-o5pb.2",
+      "type": "blocks",
+      "created_at": "2026-11-30T20:26:29Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    },
+    {
+      "issue_id": "eshyra-o5pb",
+      "depends_on_id": "eshyra-o5pb.4",
+      "type": "blocks",
+      "created_at": "2026-11-30T21:18:55Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    },
+    {
+      "issue_id": "eshyra-o5pb",
+      "depends_on_id": "eshyra-o5pb.1",
+      "type": "blocks",
+      "created_at": "2026-11-30T20:26:27Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    },
+    {
+      "issue_id": "eshyra-o5pb",
+      "depends_on_id": "eshyra-o5pb.3",
+      "type": "blocks",
+      "created_at": "2026-11-30T20:26:31Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 7,
+  "dependent_count": 0,
+  "comment_count": 0
+}

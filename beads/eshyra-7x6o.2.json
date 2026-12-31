@@ -1,0 +1,29 @@
+{
+  "_type": "issue",
+  "id": "eshyra-7x6o.2",
+  "title": "Sol confirmation of PR #755 repair (eshyra-7x6o.1 S1-S3)",
+  "description": "Bounded read-only confirmation of PR #755 at 5073ad0f that eshyra-7x6o.1 S1-S3 are closed under the model-provider-threat-model bar.",
+  "notes": "Bounded semantic-system confirmation of PR #755 at 5073ad0fdb11ad92dea493b5b5253581a9181249 under ADR 0010, owning bead eshyra-7x6o, and the five requirements in model-provider-threat-model. The September Beads projection predates these records, so the review used live Beads.\n\nS1 CLOSED. The consistency check at packages/core/src/model/anthropicNativeClient.ts:372-392 rejects native tool_use blocks unless stop_reason is tool_use and rejects a tool_use stop without a client tool_use block. Through the installed Anthropic SDK, runTurn, the production registry, and SQLite, nine other stop cases (including both truncation reasons, null, and omitted) and the empty tool_use case each raised ModelClientError with zero registry invocations. After an earlier valid call raised HP from 10 to 15, a context-window stop carrying another schema-valid call produced the same typed failure, made no additional invocation or provider request, and rolled back to HP 10.\n\nS2 MATERIAL FINDING. The production loop now sends only tool_result blocks. Actual SDK request captures show ordered IDs toolu_1, toolu_2 in a parallel round and toolu_3 in the next round. The same probe preserved ordinary caller text after the results. OpenAI Responses request bodies and legacy fenced-text SDK prompts were byte-for-byte identical to captures at 7c53a6d5. However, packages/core/src/model/anthropicNativeClient.ts:201-220 infers text origin from equality with NATIVE_TOOL_CONTINUATION_PROMPT. A valid caller-supplied user message carrying a correlated tool result and that exact sentence lost its text at 5073ad0f. The same input sent both tool_result and text at 7c53a6d5. The public AnthropicNativeModelClient.complete and ModelMessage contracts support caller-supplied content with toolResults (packages/core/src/index.ts:375-395 and packages/core/src/model/client.ts:305-314). Anthropic permits text after results for client tools. Silently dropping the caller's explicit narration instruction violates protocol correctness and this confirmation's text-preservation requirement. This is reachable through the public adapter. The current runTurn flow generates its own follow-up content and does not allow a player message to occupy that slot. Closure is to carry the origin of the synthetic guidance from the turn loop and suppress it based on that origin. A generalized wire assertion should vary origin while holding the text identical and verify both results-only continuation and caller-text preservation. https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#example-of-text-before-and-after-a-tool-result\n\nS3 CLOSED. Real SDK HTTP 200 probes with an HTML maintenance page, a JSON error envelope, and client tool_use blocks missing id or name raised ModelClientError through runTurn with zero invocations. A second-round HTML body raised the typed error and rolled back HP 15 to 10, leaving no committed turn trace. Documented response fixtures for Opus 5.5 and Haiku 5.5 accepted signed thinking, redacted_thinking, server tool blocks and results, null cache token counts, and a refusal with text. These were local SDK probes with dummy auth. https://platform.claude.com/docs/en/api/messages/create\n\nS4 PRIOR ACCEPTANCES. The SDK captures replayed both successive assistant content arrays exactly, including opaque thinking values, and correlated every native result. The registry returned unknown_tool for a hallucinated tool name and state stayed at HP 10. Content-enabled Eshyra session capture excluded the dummy credential and both opaque replay sentinels. The test now compares replay against an independent snapshot. No additional material defect was found under the assigned bar.\n\nVerification in /tmp snapshots. Forced typecheck and all 215 focused tests passed across Anthropic native, OpenAI native, the orchestrator, and the legacy Agent SDK. Independent SDK and SQLite probes and before/after wire comparisons ran in /tmp. git diff --check passed and the pinned repository worktree was clean.\n\nVERDICT: MATERIAL FINDINGS (1)",
+  "status": "closed",
+  "priority": 1,
+  "issue_type": "task",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-11T23:15:44Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-11T23:20:31Z",
+  "closed_at": "2026-12-11T23:20:31Z",
+  "close_reason": "Closed",
+  "dependencies": [
+    {
+      "issue_id": "eshyra-7x6o.2",
+      "depends_on_id": "eshyra-7x6o",
+      "type": "parent-child",
+      "created_at": "2026-12-11T17:15:44Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 0,
+  "comment_count": 0
+}

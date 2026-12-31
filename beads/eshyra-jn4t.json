@@ -1,0 +1,71 @@
+{
+  "_type": "issue",
+  "id": "eshyra-jn4t",
+  "title": "Migrate OpenAI API-native adapter from Chat Completions to Responses API",
+  "description": "OpenAiNativeModelClient (openai-api provider) posts function tools to /v1/chat/completions. OpenAI's GPT-6.2 guide: 'GPT-6.2 Astra and GPT-6.2 Sol support Chat Completions, but tool calling requires Responses.' So tool-bearing DM turns fail under the openai-api provider (pre-existing with gpt-6.1-sol per PR #747 review). Migrate complete() to POST /v1/responses: instructions for system, input items (message / function_call / function_call_output with stable call_id), flat function tool definitions, store:false, parse output items (message output_text, function_call) and usage, map errors (429 retry-after, redaction). Acceptance: representative function-call/result round-trip test proving call_id identity across turns and the /v1/responses endpoint; provider-path distinction kept (codex-sub unaffected). Blocks PR #747 (eshyra-5s6h). Material protocol change: needs a full review.",
+  "notes": "PR https://github.com/jbongaarts/eshyra/pull/750 open; needs full review (material protocol change). Close on merge, then unblock #747 (eshyra-5s6h).\nSol review 1 (eshyra-jn4t.1) at b0ea8480: MATERIAL FINDINGS (5) S1-S5. Repaired in 6abfb275 (opaque providerState replay, unfinished-call gate, payload validation, rate-limit variants, cache writes). Re-review eshyra-jn4t.2 dispatched.\nSol re-review 1 (eshyra-jn4t.2) at 6abfb275: MATERIAL FINDINGS (3) S1/S3/S4. Repaired in 1c6bb025. Re-review 2 = eshyra-jn4t.3.\nSol re-review 2 (eshyra-jn4t.3) at 1c6bb025: MATERIAL FINDINGS (3) S1/S3/S4 (same classes, third cycle). Structural repair 15bb4263: structured-only errors, strict item validation, semantic HTTP-date. Fresh full review = eshyra-jn4t.4.\nSol fresh full review (eshyra-jn4t.4) at 15bb4263: MATERIAL FINDINGS (5). S1 identifier-shaped provider data (codes, types, names, raw.id) still reaches durable sinks. S2 admission gaps: item-id uniqueness, lifecycle signals, unadvertised tool names, extra fields. S3 (pre-existing, turnLoop) fenced tool_call parsing runs on native Responses text. S4 leap-second placement and RFC 850 century. S5 invalid or absent usage counts recorded as measured. Paused for the user's decision (non-converging: 4th review cycle).\nS3 (fenced parsing on native text) split out to eshyra-2qo6 by user decision 2026-12-06; out of scope for #750.\nUser decision 2026-12-06: threat model recorded as bd memory model-provider-threat-model. Dispositions for eshyra-jn4t.4: S1 not material (provider-echo threat excluded). S2 not material except the truncation signal (omitted status with incomplete_details must not run calls), which is fixed. S3 split to eshyra-2qo6. S4 not material (user: leap-second/century trivia). S5 fixed (invalid or absent counts are not fabricated). Test cleanup per the review's evidence note.\nSol eshyra-jn4t.5 at b4068587 (under threat model): MATERIAL FINDINGS (2), S1 refusal dropped and S2 no-result treated as success. Repaired in 5250d8f2 (main merged). Confirmation = eshyra-jn4t.6.\nSol eshyra-jn4t.6 at 5250d8f2: VERDICT: NO MATERIAL FINDINGS. The merge waits only on build-test CI (in progress 04:51Z).",
+  "status": "closed",
+  "priority": 1,
+  "issue_type": "bug",
+  "assignee": "Joseph Bongaarts",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-01T04:17:24Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-06T04:58:02Z",
+  "started_at": "2026-12-01T04:17:27Z",
+  "closed_at": "2026-12-06T04:58:02Z",
+  "close_reason": "PR #750 merged (9f7d721d) after a clean Sol confirmation (eshyra-jn4t.6)",
+  "dependencies": [
+    {
+      "issue_id": "eshyra-jn4t",
+      "depends_on_id": "eshyra-jn4t.2",
+      "type": "blocks",
+      "created_at": "2026-12-05T21:37:21Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    },
+    {
+      "issue_id": "eshyra-jn4t",
+      "depends_on_id": "eshyra-jn4t.5",
+      "type": "blocks",
+      "created_at": "2026-12-05T22:40:45Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    },
+    {
+      "issue_id": "eshyra-jn4t",
+      "depends_on_id": "eshyra-jn4t.1",
+      "type": "blocks",
+      "created_at": "2026-12-05T21:24:46Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    },
+    {
+      "issue_id": "eshyra-jn4t",
+      "depends_on_id": "eshyra-jn4t.6",
+      "type": "blocks",
+      "created_at": "2026-12-05T22:51:41Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    },
+    {
+      "issue_id": "eshyra-jn4t",
+      "depends_on_id": "eshyra-jn4t.3",
+      "type": "blocks",
+      "created_at": "2026-12-05T21:48:55Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    },
+    {
+      "issue_id": "eshyra-jn4t",
+      "depends_on_id": "eshyra-jn4t.4",
+      "type": "blocks",
+      "created_at": "2026-12-05T22:01:44Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 6,
+  "dependent_count": 1,
+  "comment_count": 0
+}

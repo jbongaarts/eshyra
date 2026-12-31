@@ -1,0 +1,21 @@
+{
+  "_type": "issue",
+  "id": "eshyra-7x6o",
+  "title": "Anthropic native adapter: replay thinking blocks and gate tool calls on max_tokens",
+  "description": "Found by Sol on PR #747 (eshyra-5s6h.1 S1/S2). S1: AnthropicNativeModelClient (anthropic-api) rebuilds the assistant turn from extracted text and tool_use only, so thinking and redacted_thinking blocks (signed) are dropped when tool_result is sent. Opus 5.5 uses adaptive thinking by default, and Anthropic requires the unmodified assistant content when returning tool results. Fix: carry the ordered assistant content blocks as opaque ModelCompleteResult.providerState (the contract from eshyra-jn4t) and replay them verbatim; never persist them. S2: a response with stop_reason max_tokens and a tool_use block is truncated tool generation; fail it as a typed ModelClientError before registry dispatch (threat model: truncated output never runs a tool). Evidence: production-loop regression for thinking and redacted_thinking replay around real tool calls; a truncated tool_use runs zero invocations. Blocks PR #747.",
+  "notes": "PR #755. Sol eshyra-7x6o.1 (at 7c53a6d5): MATERIAL FINDINGS (3), all fixed in 5073ad0f: S1 tools admitted only on stop_reason tool_use; S2 tool results sent alone (synthetic continuation dropped); S3 Messages envelope validated -> ModelClientError. Non-material replay-snapshot note fixed (structuredClone). Each fix mutation-checked; verify:worktree 7792 passed.\nSol eshyra-7x6o.2 (at 5073ad0f): S1, S3 closed; S2 MATERIAL (string-identity suppression could drop caller text). Fixed in fb9d5909: origin flag ModelMessage.syntheticContinuation set by turn loop; both mutation directions caught; verify 7794 passed.\nMerged PR #755 as 49d1258a after Sol eshyra-7x6o.3 NO MATERIAL FINDINGS and green CI.",
+  "status": "closed",
+  "priority": 1,
+  "issue_type": "bug",
+  "assignee": "Joseph Bongaarts",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-06T05:07:15Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-11T23:32:45Z",
+  "started_at": "2026-12-06T05:07:22Z",
+  "closed_at": "2026-12-11T23:32:45Z",
+  "close_reason": "Closed",
+  "dependency_count": 0,
+  "dependent_count": 1,
+  "comment_count": 0
+}

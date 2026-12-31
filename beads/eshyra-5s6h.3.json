@@ -1,0 +1,29 @@
+{
+  "_type": "issue",
+  "id": "eshyra-5s6h.3",
+  "title": "Sol confirmation of PR #747 smoke-recipe repair",
+  "description": "Bounded read-only confirmation that eshyra-5s6h.2 S3 is closed at 89623696.",
+  "notes": "Bounded docs-only confirmation of PR #747 at 89623696a01a946551c71b1f335ad309a9966a0b. Read eshyra-5s6h.2 and reviewed the exact commit.\n\nS1 CONFIRMED. The structural JSONL exposes the requested protocol and forwarding fields (packages/core/src/model/codexSdkMcpClient.ts:475-490, packages/cli/src/sessionDebug.ts:98-115, docs/session-debug-logging.md:35-52). An actual roll is observable in the same turn's turn_candidate_disposition.toolCalls, via the provider-executed result in packages/core/src/orchestrator/turnLoop.ts:275-293 and packages/core/src/orchestrator/orchestrator.ts:418-456,1208-1216, written by packages/cli/src/sessionDebug.ts:138-151. The turn_audit.executedToolNames field also records it (orchestrator.ts:1144-1160).\n\nS2 CONFIRMED. A missing login surfaces a configuration error under explicit codex-sub (packages/core/src/config.ts:253-269). A harness auth error is surfaced with the login hint (packages/core/src/model/codexSdkMcpClient.ts:324-354,435-439). The child process has its API keys stripped (packages/core/src/model/codexEnv.ts:48-52,65-83), and explicit codex-sub selects only that adapter (packages/cli/src/index.ts:241-253).\n\nS3 [P2] MATERIAL, partially repaired. The stale queued-epic note is gone, and docs/codex-adapter.md:117-128 correctly limits the structural log to metadata. The new harness-boundary statements match the implementation. Each complete() calls mkdtemp before starting the SDK thread and passes the new directory as workingDirectory (packages/core/src/model/codexSdkMcpClient.ts:256-289,339-343,409-418). The adapter supplies project_doc_max_bytes: 0 (lines 280-283,404-405), and the mocked SDK constructor test directly asserts that value (packages/core/test/codexSdkMcpClient.test.ts:29-35,159-184). The same documentation still says at lines 81-94 that the manual smoke test confirms the settings that may drift across Codex upgrades. A release that silently ignores project_doc_max_bytes would pass the documented run in an empty working directory and leave the mocked assertion green. The positive roll smoke also leaves the required-server behavior unexercised when the server initializes successfully. The remaining defect is the upgrade-validation claim for the procedure, within the prior S3 evidence gap. Align that claim with the checks the recipe performs or supply a distinguishing runtime check for any behavior the recipe promises to verify. User-global CODEX_HOME/AGENTS.md remains tracked separately in eshyra-ryfb.\n\nS4 CONFIRMED. The diff is confined to docs/codex-adapter.md and introduces no separate material inaccuracy. git show --format= --check 89623696 passed. Verification was by source inspection, with no dependency install or live smoke run.\n\nVERDICT: MATERIAL FINDINGS (1)",
+  "status": "closed",
+  "priority": 2,
+  "issue_type": "task",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-11T23:50:43Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-11T23:52:31Z",
+  "closed_at": "2026-12-11T23:52:31Z",
+  "close_reason": "Closed",
+  "dependencies": [
+    {
+      "issue_id": "eshyra-5s6h.3",
+      "depends_on_id": "eshyra-5s6h",
+      "type": "parent-child",
+      "created_at": "2026-12-11T17:50:43Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 0,
+  "comment_count": 0
+}

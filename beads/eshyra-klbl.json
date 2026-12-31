@@ -1,0 +1,30 @@
+{
+  "_type": "issue",
+  "id": "eshyra-klbl",
+  "title": "CI runs the required macOS install smoke twice per PR push, doubling exposure to macOS runner cancellations",
+  "description": "ci.yml triggers on both push (all branches) and pull_request, so each PR update requests two macos-latest install-smoke jobs. GitHub's macOS arm64 capacity shortage cancelled 7 of 20 such jobs from 2026-12-14 to 2026-12-27 (evidence in eshyra-vm3b / PR 764). 'Install smoke (macos-latest)' is a required check in the main ruleset, so a cancellation can block a merge until rerun. Evaluate limiting the push trigger to main, checking first what relies on push CI for branches without a PR. Do not drop the macOS leg or use continue-on-error. GitHub expects capacity to improve over Jan-Feb 2027.",
+  "notes": "2026-12-29: ci.yml skips macOS until eshyra-hfv4, so there is no exposure meanwhile. Reassess when macOS is restored; the duplicate push plus pull_request runs remain.",
+  "status": "open",
+  "priority": 3,
+  "issue_type": "bug",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-30T01:34:15Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-30T04:33:36Z",
+  "labels": [
+    "tooling"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-klbl",
+      "depends_on_id": "eshyra-vm3b",
+      "type": "discovered-from",
+      "created_at": "2026-12-29T19:34:14Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 0,
+  "comment_count": 0
+}

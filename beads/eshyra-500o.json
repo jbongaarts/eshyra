@@ -1,0 +1,50 @@
+{
+  "_type": "issue",
+  "id": "eshyra-500o",
+  "title": "measure-run hangs, and ignores SIGTERM, when a ps sample stalls",
+  "description": "From Sol review eshyra-0uyj.3 S3 (PR #752, merged with follow-ups by user decision 2026-12-29). Pre-existing behavior, not introduced by #752.\n\nscripts/measure-run.mjs samples with a synchronous spawnSync('ps'). While that call is blocked the event loop cannot run, so the wrapper cannot handle SIGTERM/SIGINT, and the forwarding handler (signalOwnedWorkload) itself runs another synchronous ps. With the first ps blocked on a FIFO, the measureRun.test.ts caller's 45 s execFileSync timeout did not end the run: still blocked at 47 s, no record written.\n\nImpact: verify:worktree runs the test suite through measure-run, so a stalled ps can hang the gate and prevent caller-driven cleanup.\n\nAcceptance: a stalled sample cannot block signal handling, workload termination, or the final record. Sampling is bounded or asynchronous; signalling the owned workload does not depend on a new ps succeeding; memory degrades to unavailable or a lower bound rather than hanging. Short, bounded test evidence using a stalled ps shim.\n",
+  "notes": "PR https://github.com/jbongaarts/eshyra/pull/763; Sol review eshyra-500o.1. Also fixes a false green: a command killed by SIGTERM/SIGINT/SIGHUP made measure-run exit 0.\nDisposition of eshyra-500o.1 under 'From observation to finding' in the review policy. S3 ACCEPTED: a failed suite reported as a pass violates the wrapper's exit-status contract and happens with an ordinary pipe. S2 REJECTED, permanently: it needs a stalled ps (never observed in practice), a root that is already dead, and a descendant that ignores the first signal, all at once; the consequence is one stray process after a second Ctrl+C, and no authority requires repeated-signal delivery to descendants at that point. S7 not acted on (non-material). Repair: dd78ed8b1e1906a2c1bfe46fe0ba97bcb446fb78.\nSol eshyra-500o.2 at dd78ed8b: NO MATERIAL FINDINGS. Merge PR #763 (merge commit, --match-head-commit dd78ed8b1e1906a2c1bfe46fe0ba97bcb446fb78) once CI is green, then close.",
+  "status": "closed",
+  "priority": 2,
+  "issue_type": "bug",
+  "assignee": "Joseph Bongaarts",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-30T01:04:19Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-30T04:43:18Z",
+  "started_at": "2026-12-30T01:14:21Z",
+  "closed_at": "2026-12-30T04:43:18Z",
+  "close_reason": "Merged via PR #763 (6f8c1ff5). Sol eshyra-500o.2 clean. Admin merge by user decision: the push/PR CI copies of the required macOS install smoke ended one CANCELLED (no hosted runner), one SUCCESS; all other checks passed.",
+  "labels": [
+    "tooling"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-500o",
+      "depends_on_id": "eshyra-500o.1",
+      "type": "blocks",
+      "created_at": "2026-12-29T19:21:03Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    },
+    {
+      "issue_id": "eshyra-500o",
+      "depends_on_id": "eshyra-500o.2",
+      "type": "blocks",
+      "created_at": "2026-12-29T19:33:35Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    },
+    {
+      "issue_id": "eshyra-500o",
+      "depends_on_id": "eshyra-0uyj",
+      "type": "discovered-from",
+      "created_at": "2026-12-29T19:04:19Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 2,
+  "dependent_count": 0,
+  "comment_count": 0
+}

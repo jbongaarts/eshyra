@@ -1,0 +1,29 @@
+{
+  "_type": "issue",
+  "id": "eshyra-7x6o.3",
+  "title": "Sol confirmation of PR #755 S2 origin-flag repair",
+  "description": "Bounded read-only confirmation that eshyra-7x6o.2 S2 is closed at fb9d5909.",
+  "notes": "Bounded confirmation of PR #755 at fb9d590901803d69a3e1371cdb57c4a87cd0d7ae under ADR 0010, owning bead eshyra-7x6o, and the model-provider-threat-model requirements. The review used live Beads because the projection predates these records.\n\nS1 CLOSED. The native tool-stop consistency gate at packages/core/src/model/anthropicNativeClient.ts:379 still requires a completed tool_use round. Through the installed SDK, runTurn, the production registry, and SQLite, nine other stop cases including max_tokens and model_context_window_exceeded produced ModelClientError with zero dispatch, as did tool_use with no client call. A later context-window stop made no additional invocation or provider request and rolled back an earlier HP change from 15 to 10.\n\nS2 CLOSED. The sole production writer at packages/core/src/orchestrator/turnLoop.ts:370 tags its own native-results-only continuation. Captured adapter inputs had the flag only on the generated native continuations. Captured Anthropic JSON contained only tool_result blocks on those rounds, with IDs toolu_1 and toolu_2 in order and toolu_3 on the next round. Both prior assistant content arrays replayed verbatim, including thinking and server-tool blocks. An unknown tool returned unknown_tool, went back as an error result, and left HP unchanged. Mixed and fenced-only controls kept their rendered results and were untagged.\n\nS2 also confirmed at the public adapter boundary. With the same two correlated results, unmarked caller messages retained ordinary text, the exact full turn-loop guidance, a newline variant, and Unicode text after the results. With the same full guidance and a true origin flag, only the results were serialized. The paired regression at packages/core/test/anthropicNativeClient.test.ts:705 holds its sample text fixed across both origins. The Anthropic wire projection, structural and content-enabled debug projections, and turn persistence exclude the flag. The probe confirmed its absence on the wire, in captured logs, in the committed trace, and in serialized SQLite. Content-enabled logs excluded the dummy credential and opaque thinking sentinels. OpenAI Responses bodies were byte-for-byte identical to 5073ad0f and retained the continuation text. The legacy Claude SDK, Claude MCP, and Codex MCP adapters project role and text and passed their focused suites.\nhttps://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#empty-responses-with-end_turn\nhttps://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#example-of-text-before-and-after-a-tool-result\n\nS3 CLOSED. HTTP 200 HTML, a JSON error envelope, and client tool_use blocks missing id or name raised ModelClientError with zero dispatch. A later HTML response rolled back HP from 15 to 10 and left no committed trace. Valid Opus 5.5 and Haiku 5.5 fixtures accepted signed thinking, redacted thinking, server-tool blocks, nullable cache usage, and refusal text.\n\nForced typecheck and all 274 focused tests passed in a /tmp snapshot. Independent probes used local response stubs and dummy credentials. git diff --check passed and the pinned worktree was clean.\n\nVERDICT: NO MATERIAL FINDINGS",
+  "status": "closed",
+  "priority": 1,
+  "issue_type": "task",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-11T23:26:16Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-11T23:29:37Z",
+  "closed_at": "2026-12-11T23:29:37Z",
+  "close_reason": "Closed",
+  "dependencies": [
+    {
+      "issue_id": "eshyra-7x6o.3",
+      "depends_on_id": "eshyra-7x6o",
+      "type": "parent-child",
+      "created_at": "2026-12-11T17:26:15Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 0,
+  "comment_count": 0
+}

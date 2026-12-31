@@ -1,0 +1,33 @@
+{
+  "_type": "issue",
+  "id": "eshyra-o5pb.4.13",
+  "title": "PR #757 repair after Sol re-review (eshyra-o5pb.4.12): printed applicability",
+  "description": "Repair the accepted findings of eshyra-o5pb.4.12 and sweep every census row for the same class: a typed value that drops a printed condition.",
+  "notes": "Commit 94b63aab (Opus 5.6, inline). verify:worktree 7876 passed; pack exact.\nDISPOSITIONS of eshyra-o5pb.4.12 under 'From observation to finding':\n- Item 3 (R1 rules) ACCEPTED: poisons (Sol's exact value), inspiration, variant encumbrance, working together.\n- Item 4 (table results) ACCEPTED: binding.tableRowLabel, required and checked against the row's own first cell. The charm's referent is in the bound row. The duration stays on the table's existing projection.\n- Item 6 (R2 membership of Fighter Protection, mithral Stealth override, Oathbow long range) REJECTED. Sol states the printed effects are accurate, so there is no wrong fact and no consequence for a consumer. Each is an exact per-record curated spec guarded by its verbatim source text (foundation1ProcedureProjections.ts FIGHTING_STYLE_SOURCE_TEXT; magicItemCombatModifiers.ts 'Mithral Armor'; magicItemResidualCombatEffects.ts 'Oathbow'); no heuristic infers them, and heuristics are what ADR 0021 replaces. A census row emits a rollModifier, so adding rows would represent each modifier twice (the R9 defect). Extra reverse-membership scanning for these three shapes is defensive tooling: no requirement. No follow-up.\n- Item 12 (Countercharm start) ACCEPTED on both rows.\n- Item 14 (Faerie Fire affected target; Holy Aura other creatures) ACCEPTED.\n- Item 17 (Wand of Binding roll categories) ACCEPTED: exact assertions restored.\n- Adjudications KEEP applied to the three Dominate rows and Feral Senses (decidedBy gpt-6.2-sol).\nCLASS SWEEP: read all 359 rows with the unquoted remainder of each sourceText marked. Five more rows dropped a printed condition and are corrected: Gelatinous Cube (only a creature that enters the space), Holy Nimbus (starting action), antitoxin (the drinker), Heroes' Feast (a creature that partakes), Robe of Scintillating Colors (while worn).",
+  "status": "closed",
+  "priority": 1,
+  "issue_type": "task",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-31T05:06:47Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-31T05:06:50Z",
+  "closed_at": "2026-12-31T05:06:50Z",
+  "close_reason": "Closed",
+  "labels": [
+    "importer",
+    "srd"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-o5pb.4.13",
+      "depends_on_id": "eshyra-o5pb.4",
+      "type": "parent-child",
+      "created_at": "2026-12-30T23:06:47Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 0,
+  "comment_count": 0
+}

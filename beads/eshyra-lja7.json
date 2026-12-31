@@ -1,0 +1,31 @@
+{
+  "_type": "issue",
+  "id": "eshyra-lja7",
+  "title": "measure-run --trace can block if its path is replaced by a FIFO mid-run",
+  "description": "From Sol review eshyra-0uyj.3 S6 (PR #752, merged with follow-ups by user decision 2026-12-29).\n\nscripts/measure-run.mjs checks that the --trace path is a regular file once at startup, then appendFileSync reopens the path on every sample. Replacing the file with a reader-less FIFO after the first row blocked the next append: the workload had exited but the wrapper was still blocked at 3.5 s with no record. --trace is opt-in and used only by measureRun.test.ts.\n\nAcceptance: validate the opened sink rather than the pathname (for example open once, fstat, and write to that descriptor) so a special file cannot block sampling or suppress the record. A bounded check for non-regular sinks is enough evidence.\n\nOptional, non-material (S8): when a failed fixture run has a record but no trace file, have runMeasured surface the recorded exit code.\n",
+  "status": "closed",
+  "priority": 3,
+  "issue_type": "bug",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-30T01:04:23Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-30T01:14:17Z",
+  "closed_at": "2026-12-30T01:14:17Z",
+  "close_reason": "Won't do: immaterial (user decision 2026-12-29). Needs the opt-in, test-only --trace file swapped for a FIFO mid-run.",
+  "labels": [
+    "tooling"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-lja7",
+      "depends_on_id": "eshyra-0uyj",
+      "type": "discovered-from",
+      "created_at": "2026-12-29T19:04:22Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 0,
+  "comment_count": 0
+}

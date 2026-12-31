@@ -1,0 +1,32 @@
+{
+  "_type": "issue",
+  "id": "eshyra-500o.1",
+  "title": "Review: Sol review of PR #763 (eshyra-500o)",
+  "description": "Read-only Sol review of PR #763 at 66578fff8ce8d3355a2eaf5c0129fafe1f4aa9d0: asynchronous ps sampling in measure-run, and death by the signal instead of exit 0.",
+  "notes": "S1. Standard tooling review of PR #763 at 66578fff8ce8d3355a2eaf5c0129fafe1f4aa9d0, eshyra-500o. Live bd records supersede the September projection. verify-current-worktree.mjs checks status !== 0 on POSIX, CI runs the wrapper directly, and vitest.config.ts uses the historical aggregate peaks for its worker caps. Node 24.22.1 on Linux, serial /tmp probes.\n\nS2. MATERIAL — lost interruption during exit (scripts/measure-run.mjs:369-397). The root exit handler awaits one captured promise. A later signal extends forwarding but the exit continuation still kills active ps and exits after the older promise. Reproduced with a traced detached Node grandchild that logs TERM for cleanup and exits on INT. After ownership, make the ps shim exec sleep 30. Send TERM to the wrapper/root group, wait for the forward shim to start, then send INT to the group 300 ms later. The root died on TERM, the wrapper recorded and died by TERM after about 1 s, only one forward ran, and the grandchild logged TERM alone and was still sleeping. With the root handling TERM the second forward ran and the grandchild exited. A second cancellation during a stalled first forward is an ordinary interruption window, with no stopped processes or swapped files. This violates the whole-owned-workload forwarding contract and the bead's termination requirement. Owner eshyra-500o should drain signals admitted during finalization before committing to exit, keeping each forward bounded. Generalized permanent evidence: one short case with root gone, first forward pending, and a descendant requiring the second signal. Check its actual receipt or death and the root's recorded status.\n\nS3. MATERIAL — a killed command can pass (scripts/measure-run.mjs:431-439). Removing JS listeners does not restore every OS signal disposition. Node ignores SIGPIPE and SIGXFSZ and handles SIGUSR1 itself. Each produced a record with exitCode null and the corresponding signal but wrapper status 0. Ordinary developer reproduction: in a temporary package with a failing test (exit 5), measure /bin/sh -c 'npm run test || { echo failed; exit 1; }'. With stdout drained the wrapper returned 1. Reading just the first line and closing the pipe killed the shell on its failure message. Record SIGPIPE, wrapper status 0. A direct npm run test with a broken-pipe producer returned 141, so the distinction is the measured root's wait status. The generic command contract and review's no-false-green requirement cover this pre-existing sibling of the repaired signals. Owner eshyra-500o should preserve real signal death where possible and guarantee nonzero fallback when self-signalling returns, including with outstanding handles. Generalized permanent evidence: a cheap broken-pipe case checking the independent wait result against the record, alongside existing SIGTERM and numeric-exit coverage.\n\nS4. Sampling checks. A first periodic stall plus stalled forward, an already-owned periodic stall plus stalled forward, and a stalled forward alone each produced a record and SIGTERM in about 1.06 s. A root killed by SIGKILL during a stalled forward retained SIGKILL and the known grandchild died. Three signals queued before root exit completed in about 3.06 s. The periodic continuation discards results after interruption or exit, and the timeout resolves independently of close. A 600 ms failing root with stalled ps returned 4 without waiting five seconds. At 5.6 s the same failure recorded one stalled sample and null memory. Missing ps and exit 7 degraded to null and preserved exit 3. After ownership, absent, failing and stalled fresh samples all forwarded HUP to the grandchild and root. No observation before the first stall means only the root is guaranteed. Direct TERM, INT, HUP, KILL, USR2 and ALRM deaths propagated. A failed trace sink preserved status 3.\n\nS5. Healthy measurement. Compared base and head: parsing differed only in stdout source. The membership fixpoint, durable map, elapsed-time guard, trace and peak updates are identical. A scripted table with reversed parent order, reparenting and then a recycled PID with lower etimes yielded 3, 2, 1 members and 6144, 7168, 1024 KiB. Record peaks were 7 MiB and 3 processes. Async completion can miss an in-flight final sample or skip ticks during a slow sample, consistent with a sampled lower bound.\n\nS6. Test evidence. Four targeted cases passed in isolated /tmp Vitest, including healthy and stalled interruption in 1.31 and 2.31 s. The trace and first beat gate startup. The marker precedes SIGTERM and the fresh forward necessarily uses the shim. Both cases check actual death by signal and the record. The 200/800 ms silence check remains observational: a sufficiently delayed beat or the 20 s self-exit can mask a missed kill. The 30 s test deadline bounds a missing readiness condition. Non-material proof limitation for this tooling decision, with independent process-state checks in the probes. No large memory run.\n\nS7. Non-material boundary notes. Artificially reducing the wrapper's descriptor limit to 22-24 reproduced spawn ps EMFILE before the error listener because stdout is null. This requires an exceptionally low per-process limit for this wrapper (host limit 1048576), distinct from missing ps and a failing executable. The documented observation gap, exact-moment fixture pauses and mid-run trace replacement remain outside this review's material threshold per user direction and eshyra-fr47 / eshyra-lja7. No repo changes or GitHub actions.\nVERDICT: MATERIAL FINDINGS (2)",
+  "status": "closed",
+  "priority": 2,
+  "issue_type": "task",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-30T01:21:01Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-30T01:26:18Z",
+  "closed_at": "2026-12-30T01:26:18Z",
+  "close_reason": "Closed",
+  "labels": [
+    "tooling"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-500o.1",
+      "depends_on_id": "eshyra-500o",
+      "type": "parent-child",
+      "created_at": "2026-12-29T19:21:01Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 1,
+  "comment_count": 0
+}

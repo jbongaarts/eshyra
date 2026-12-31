@@ -1,0 +1,29 @@
+{
+  "_type": "issue",
+  "id": "eshyra-jn4t.6",
+  "title": "Dispatch: Sol bounded confirmation of PR #750 S1/S2 repair (attempt 1)",
+  "description": "Read-only Sol (gpt-6.2-sol) bounded confirmation at head 5250d8f2aba4900f8e188d3c64f4011b59403a95 that eshyra-jn4t.5 S1 (refusal) and S2 (no-result) are closed, under the provider threat model.",
+  "notes": "Dispatched gpt-6.2-sol effort high; PGID 1348100\nBounded confirmation of PR #750 at 5250d8f2aba4900f8e188d3c64f4011b59403a95, following eshyra-jn4t.5 at b4068587. Applied the binding model-provider-threat-model memory and the owning bead's scope. The intervening main merge changed only the discovery packet test.\n\nS1 (closed). The Responses adapter now carries the refusal explanation into model text (openaiNativeClient.ts:281). Production runTurn returned the exact explanation as successful narration for a completed refusal-only assistant message on both the initial response and the response after a native tool round. The preceding handler ran once and its staged SQLite write committed with the successful turn. A mixed text and refusal message preserved part order. https://developers.openai.com/api/reference/resources/responses/methods/create\n\nS2 (closed). The adapter's no-result gate (openaiNativeClient.ts:447, :781) rejects reasoning that exhausts max_output_tokens before a message or call, completed empty output, and completed reasoning-only output. Each failed as ModelClientError in the production runTurn diagnostic on both the first round and after a native tool round. Usage and debug recorded the failed provider call. The SAVEPOINT rolled back the prior handler's write and released the transaction. Completed assistant messages with an empty text part or empty content array still resolved to empty text with end_turn at the ModelClient boundary. Incomplete partial text retained max_tokens and reached the turn caller as narration. https://developers.openai.com/api/docs/guides/reasoning#allocating-space-for-reasoning\n\nS3 (regression check). The five requirements remain satisfied in the affected paths. Ordered stateless replay and call_id correlation passed. Envelope and item truncation still block handler entry, including when commentary is present. An unknown tool still produces the registry's correlated unknown_tool result. A malformed response still gives a typed failure and rolls back the staged write. The synthetic credential appeared only in the Authorization header and was absent from debug and usage records. Missing versus explicit-zero usage, continuation forwarding, the ordinary Luna auditor result, and the sibling adapters and CLI paths passed. No new material defect surfaced within the bounded scope.\n\nVerification. Forced typecheck and git diff --check passed. The exact-head archive under /tmp passed 417 tracked tests in 13 focused files and all 21 supplemental probes. The same 21 probes on b4068587 failed the nine expected S1/S2 assertions and passed the other 12. The probes used mocked HTTP and SQLite with no live provider calls. Probe: /tmp/eshyra-pr750-5250.WCqKyP/packages/core/test/pr750-confirmation-probe.test.ts.\n\nVERDICT: NO MATERIAL FINDINGS",
+  "status": "closed",
+  "priority": 1,
+  "issue_type": "task",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-06T04:51:39Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-06T04:54:33Z",
+  "closed_at": "2026-12-06T04:54:33Z",
+  "close_reason": "Closed",
+  "dependencies": [
+    {
+      "issue_id": "eshyra-jn4t.6",
+      "depends_on_id": "eshyra-jn4t",
+      "type": "parent-child",
+      "created_at": "2026-12-05T22:51:39Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 1,
+  "comment_count": 0
+}

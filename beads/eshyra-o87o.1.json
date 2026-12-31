@@ -1,0 +1,33 @@
+{
+  "_type": "issue",
+  "id": "eshyra-o87o.1",
+  "title": "Dispatch: modifier census schema + table/importer/audit wiring (e36b + o87o, attempt 1)",
+  "description": "Implement eshyra-e36b (the CAPTAIN SCHEMA DESIGN note is the spec: bd show eshyra-e36b) and eshyra-o87o (bd show eshyra-o87o and the plan step 2 in bd show eshyra-o5pb.4.1). Deliver ONLY the infrastructure: the rollModifier shape in the kind schema and validator (with the quote-substring check); the per-emitter table files (creatures, spells, items, features) as empty-but-typed tables plus the index; modifierCensusCheck on censusCore; applyModifierCensus in emit.ts; the srdAudit parity check; and tests with fixture rows proving the validator, the quote check, fail-closed import and audit parity. Do NOT write real rows and do NOT delete the heuristics yet (eshyra-vwcl does both). The wiring must be inert while the tables are empty (the importer keeps emitting the heuristic output), so the pack stays byte-identical in this step. Base: branch eshyra-o5pb.4 at 785b5d4e. Worktree .worktrees/eshyra-o87o.1 on branch eshyra-o87o.1; dependencies installed. Implementer: Claude Sonnet 5.5 subagent. npm run verify:worktree must pass BEFORE committing; commit on eshyra-o87o.1 only; no push or PR; do not close eshyra-e36b or eshyra-o87o.",
+  "notes": "COMPLETE, commit a7a87e63 on eshyra-o87o.1 (base 785b5d4e). Not pushed. SCHEMA (packages/core/src/rules/rollModifierShape.ts types/enums; validator validateRollModifierValue in kindSchemas.ts, hooked as MECHANICS_EFFECT_PAYLOAD_VALIDATORS.rollModifier): effect {id?, kind:'rollModifier', mode:advantage|disadvantage, holder:self|target|attackers-against-holder|attackers-against-target|allies-of-self|quoted (+holderQuote required iff quoted), rolls: NON-EMPTY [{category:attack|abilityCheck|savingThrow|initiative|deathSave (one scope per category, no repeats), ability?:[strength..charisma], skill?:[SRD_5_1_SKILLS] (abilityCheck only), attackForm?:[melee|ranged|weapon|spell] (attack only), reliesOn?:[sight|hearing|smell], againstQuotes?:[non-empty unique strings]}], target?:{kind:any|grappled-by-self|surprised-by-self|charmed-by-self|self-is-hidden-from|quoted, quote? (required iff quoted)} (only when an attack scope exists), window?:{kind:while|until|first-turn|first-round|duration, quote, duration? (required iff kind duration; existing typed duration shape via extracted validateTypedDuration)}, binding?:{choiceOptionId?, stateId?} (at least one)}. Unknown keys (constraint, condition) rejected. DESIGN NOTE/CONFLICT RESOLVED: legacy rollModifier payloads already exist in the pack (magic-item amount/attackBonus entries, spell scope/subject grammar, 45+8) and had no payload validator, so the strict validator applies only when an entry carries holder or rolls (the new shape); legacy entries keep kind-whitelist-only validation until eshyra-vwcl retires them. The other four kinds are untouched. QUOTE CHECK: shape validation cannot see the source, so the quote-substring check is assertModifierQuotesVerbatim in packages/core/src/rules/modifierCensusCheck.ts (called by validateModifierCensus for every row; fields via rollModifierQuotes in rollModifierShape.ts: holderQuote, rolls[].againstQuotes[], target.quote, window.quote must be verbatim in row.sourceText); row sourceText itself must be verbatim in ownerProse (check/apply/audit). TABLES: packages/core/src/rules/modifierCensus/{types,creatures,spells,items,features,index}.ts; row = {recordKey, path (pointer of owning mechanics object), index (effects[] index), sourceText, value, decidedBy, ambiguity low|high, basis (required if high), notes?}; the four group tables are empty typed arrays; index.ts exports MODIFIER_CENSUS (concatenated, sorted by recordKey,path,index) and asserts unique ids at load. WIRING: modifierCensusCheck.ts provides validateModifierCensus, ModifierCensusIndex, checkRecordAgainstModifierCensus (owner-absent, quote-not-verbatim, effect-mismatch, effect-without-row), applyModifierCensus (writes effects[index], appends at end, fails closed on gap/absent owner/unquoted/missing record), modifierCensusRecordsMissingFrom; censusCore.ts gained mechanicsOwnerAt (pointer -> owner+prose, allows not-yet-existing mechanics for omitted entries). emit.ts calls applyModifierCensus after the condition census (BuildPackInput.modifierCensus test hook, requireCompleteModifierCensus set by index.ts alongside the condition flag); srdAudit.ts adds category 'modifier-census' via checkModifierCensusParity + reverse membership (options modifierCensus, requireCompleteModifierCensus, requireEveryModifierCovered). INERT: no rows => rowsFor() empty for every record, apply returns the very same record objects, audit yields nothing. requireEveryModifierCovered (every emitted modifier-kind entry needs a row) is off by default; eshyra-vwcl should switch it on in emit.ts/audit when the heuristics are deleted. Files registered in deterministicCapabilityInventory (PACK_DATA). TESTS: packages/core/test/modifierCensus.test.ts (14): schema accept/reject matrix, quote-substring failures per quote field, row validation (high needs basis, dup/order), empty-census inertness (same refs), apply replace/append/id kept, fail-closed (owner absent, unprinted source, gap, missing record, coverage), audit parity incl. fixture auditSrdStructure + reverse membership, and committed pack clean. PROOF: copy of records.json taken first; npm run import:dnd5e-srd -- --out ...rules__dnd5e-srd-5.1 then cmp = identical; npm run verify:dnd5e-srd-pack: exact match. npm run verify:worktree passed (405 files passed/2 skipped; 7676 tests passed/3 skipped). No heuristic deleted, no real rows.",
+  "status": "closed",
+  "priority": 1,
+  "issue_type": "task",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-01T03:29:17Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-01T03:38:44Z",
+  "closed_at": "2026-12-01T03:38:44Z",
+  "close_reason": "Closed",
+  "labels": [
+    "importer",
+    "srd"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-o87o.1",
+      "depends_on_id": "eshyra-o87o",
+      "type": "parent-child",
+      "created_at": "2026-11-30T21:29:17Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 1,
+  "comment_count": 0
+}

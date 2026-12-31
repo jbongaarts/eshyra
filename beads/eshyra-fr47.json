@@ -1,0 +1,31 @@
+{
+  "_type": "issue",
+  "id": "eshyra-fr47",
+  "title": "measureRun fixture: close the phase-overrun and pre-registration orphan gaps",
+  "description": "From Sol review eshyra-0uyj.3 S3 (fixture half) and S5 (PR #752, merged with follow-ups by user decision 2026-12-29). Test-fixture hardening in packages/core/test/measureRun.test.ts; both need deliberately paused processes to reproduce.\n\n1. waitFor checks its deadline before the predicate, but a predicate that starts before the deadline and finishes after it is still accepted. Pausing the root inside the hold predicate let a sample from 2.130 s pass a 1.5 s phase.\n2. The orphan is registered after spawn, by the intermediary and by itself. If the intermediary is paused before registering and the orphan is stopped before self-registering, abort misses it and it stays stopped.\n3. The stalled-orphan test is cooperative: the orphan polls abort, so deleting the forced-kill entry leaves the test green.\n\nAcceptance: phase success is accepted only within the deadline; abort covers the orphan from creation; the existing short abort case fails if forced cleanup of an unresponsive orphan is removed. Keep it proportionate (AGENTS.md, Permanent Test Evidence): no long reproducers in the gate.\n",
+  "status": "closed",
+  "priority": 3,
+  "issue_type": "bug",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-30T01:04:21Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-30T01:10:50Z",
+  "closed_at": "2026-12-30T01:10:50Z",
+  "close_reason": "Won't do: immaterial (user decision 2026-12-29). Reproduces only by pausing/SIGSTOPping fixture processes at exact moments. Under ordinary load a late phase success still rests on a real qualifying sample, and a late-starting orphan sees the abort file and exits itself.",
+  "labels": [
+    "tooling"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-fr47",
+      "depends_on_id": "eshyra-0uyj",
+      "type": "discovered-from",
+      "created_at": "2026-12-29T19:04:20Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 0,
+  "comment_count": 0
+}

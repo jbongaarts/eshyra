@@ -1,0 +1,42 @@
+{
+  "_type": "issue",
+  "id": "eshyra-irmv",
+  "title": "packetMessage.test.ts 'claims no model usage and reports no coverage figure' times out at 5s under load (CI and local)",
+  "description": "Recurring flake: packages/core/test/discovery/packetMessage.test.ts > context-packet message renderer > 'claims no model usage and reports no coverage figure' hit 'Test timed out in 5000ms' on CI for PR #746 (run 46548517854) and PR #749 (run 46576170887), and once locally under parallel load (eshyra-vwcl.1). Each passed on rerun. Find out why one render takes over 5s (likely it builds the full SRD pack or discovery index per test). Make it fast by sharing the fixture, or give it an explicit, justified timeout. Don't hide a real slowdown.",
+  "notes": "Captain 2026-12-01: P1. It has now failed CI on three consecutive PR runs (#746, #749, #748), forcing reruns before each merge.\nPR https://github.com/jbongaarts/eshyra/pull/751 (branch eshyra-irmv). Cause: 5 discovery runs (~350ms each) in one case; split to it.each + memoized default renders. Stays in_progress until merge.\nSol re-review eshyra-irmv.2 at b1a0b4b6: VERDICT: NO MATERIAL FINDINGS (S4 from irmv.1 closed). Merge once build-test is green and main is unchanged (origin/main c0a340ae at verify).",
+  "status": "closed",
+  "priority": 1,
+  "issue_type": "bug",
+  "assignee": "Joseph Bongaarts",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-01T04:43:24Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-06T04:17:39Z",
+  "started_at": "2026-12-06T03:42:32Z",
+  "closed_at": "2026-12-06T04:17:39Z",
+  "close_reason": "Merged via PR #751 (merge commit). Every packetMessage case now does at most one discovery run; Sol re-review eshyra-irmv.2 clean.",
+  "labels": [
+    "tooling"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-irmv",
+      "depends_on_id": "eshyra-irmv.2",
+      "type": "blocks",
+      "created_at": "2026-12-05T22:04:52Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    },
+    {
+      "issue_id": "eshyra-irmv",
+      "depends_on_id": "eshyra-irmv.1",
+      "type": "blocks",
+      "created_at": "2026-12-05T21:48:43Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 2,
+  "dependent_count": 0,
+  "comment_count": 0
+}

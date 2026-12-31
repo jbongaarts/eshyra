@@ -1,0 +1,33 @@
+{
+  "_type": "issue",
+  "id": "eshyra-aaa3.3",
+  "title": "Review: Sol 6.2 re-review of PR #749 (eshyra-aaa3 @ e3330cba)",
+  "description": "Read-only Sol 6.2 re-review of PR #749 at exact head e3330cba9ab79ba838f02f8ebf31f2ff18a1fc7c.",
+  "notes": "Captain: dispatched gpt-6.2-sol high, PGID 860466.\nRe-review of PR #749 at e3330cba9ab79ba838f02f8ebf31f2ff18a1fc7c against origin/main 895654d0e16a7a43b2084f8d8b662b0a6a8383a4. Confirmed the PR head on GitHub. Reviewed the repair and the full seven-file documentation diff under the rules-clause-complete profile, with live Beads evidence because the local projection predates this work. Both git diff --check comparisons passed and the worktree was clean.\n\nS1 NON-MATERIAL — The repair resolves the material evidence-scope issue. ADR 0021 Context separates the 47 source-verified replacements among 555 leaves (mx0d.2 S6, mx0d.4 S6), the 87 further label errors, and nine quote-only defects in the new table (rv4f.2 S1–S3/S7, rv4f.3). One wording correction remains at ADR 0021 lines 41–42. A read-only comparison of all 555 emitted leaves by record key and path at f7e27781, f0ed8a4f, f0abc290 and 97324235 found zero overlap between the 47 seed changes and the 87 later label changes. All 87 were unchanged from the baseline classifier output, so “all 87” is more exact than “almost all.” A separate census comparison at f0abc290 and 97324235 found 87 relation changes and nine quote changes on disjoint rows. The bat's deafened mention and Lesser Restoration's initial list-only quotes demonstrate the two categories. The wording correction does not change the finding counts, the basis for the decision, or the importer rule.\n\nThe four family totals at 895654d0 match o5pb.1–.3: 93/293 wrong + 90 omitted, 215/493 + 130, 17/510 + 148, and 2/79 + 30. The first three each have one uncertain emitted entry. Wrong includes incomplete typing. Omissions require a missing qualifying projection and sit outside the emitted denominator, including when related grant text exists. The counts cover all emitters. All six complete outputs of the named proficiency heuristic were correct, and the two wrong entries were the separate Favored Enemy and Find Steed projections. The rejected alternative now uses wrong-entry and omission counts. Compiler guide §4.2 explicitly scopes rates across all family emitters.\n\nThe o9bd.16 audit report (lines 58–59, 107–120, 208–211) and o9bd.16.7.1 thaw note support 45 spell modifier rechecks and the generalized same-Hit-sentence save repair across the 14-attack cohort and siblings, with 514 attack objects screened in review. The o9bd.19.6.7.3 lane at 6812cc0b sampled 12 feature resources and checked a bounded DC/ability slice. ADR 0021 and compiler guide §4.2 describe residual defects outside what the bounded checks established, and the rejected alternative limits the evidentiary scope to the audits' own denominators. The pinned reports, enumeration rules and committed witnesses are proportionate evidence for these claims.\n\nS2 NON-MATERIAL — The previous policy conflicts are resolved. ADR 0019 lines 48, 67–70 and 189–195 agree that a reviewed census table supplies values dependent on prose intent for the complete and qualified paths, with fail-closed drift handling and the independently valid core requirement. ADR 0021 §§5 and 7 permit deterministic notation parsing and lexical presence detection, including detection of “deafened” in the bat clause. Its exclusion relation requires the reviewed census row. ADR 0017 §4 rung 3, compiler guide §§4.2–4.4 and §10, and importers/AGENTS.md rule 3 route every typed prose-intent decision through a census table regardless of regularity. Checking mixed notation and intent, partial projections and procedural exceptions found no competing route. This is a documentation invariant with no runtime test change.\n\nS3 NON-MATERIAL — The rest of the PR diff introduces no material contradiction. The explicit ADR 0007 §2 refinement governs source-grounded model decisions while preserving the §3 prohibitions and deterministic regeneration. The older summaries of ADR 0007's authority, the staged condition census reference, and the activation census precedent retain their prior dispositions. Current emitter descriptions are implementation history pending the conversion beads.\n\nVERDICT: NO MATERIAL FINDINGS",
+  "status": "closed",
+  "priority": 2,
+  "issue_type": "task",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-01T04:33:20Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-01T04:37:03Z",
+  "closed_at": "2026-12-01T04:37:03Z",
+  "close_reason": "Closed",
+  "labels": [
+    "architecture",
+    "importer"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-aaa3.3",
+      "depends_on_id": "eshyra-aaa3",
+      "type": "parent-child",
+      "created_at": "2026-11-30T22:33:19Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 0,
+  "comment_count": 0
+}

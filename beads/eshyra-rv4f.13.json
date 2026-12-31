@@ -1,0 +1,33 @@
+{
+  "_type": "issue",
+  "id": "eshyra-rv4f.13",
+  "title": "Review: Sol 6.2 bounded confirmation of PR #748 S10 (eshyra-rv4f @ 950141d2)",
+  "description": "Read-only bounded Sol 6.2 confirmation that PR #748 at 950141d236646fac6722eb333823809f8c9b0bef applies S10 and changes nothing else.",
+  "notes": "Captain: dispatched gpt-6.2-sol medium (bounded), PGID 1012252.\nS1. PR #748 bounded confirmation at 950141d236646fac6722eb333823809f8c9b0bef. Its sole parent is the reviewed a1969b773ab3fbdd5d3e2cbc255da0df13f91aea. git diff a1969b77..HEAD changes exactly two files and passes git diff --check. In conditionRelationCensus.ts exactly one row changes, creature:ice-devil /actions/4/mechanics incapacitated. Its relation becomes exclusion and its ambiguityBasis records the adjudication in eshyra-rv4f.12 S10. Its operative sourceText, decidedBy gpt-6.2-sol, and high ambiguity are preserved. In records.json the matching leaf changes by one scalar, gates to exclusion. Reversing that scalar restores deep equality of the entire records array. Replacing the adjudicated row restores deep equality of the entire census array, confirming all other 554 rows are unchanged.\n\nS2. Independently walked the raw record data at both revisions and confirmed a bijection of 555 unique (record key, mechanics pointer, condition) identities with exact relation equality against each revision's census. The production importer ran on both Git archives under /tmp against the vendored PDF (SHA-256 2504d2a0abb0a4d491a939be4f17910a2dde0312570ab8d208080225ccf0a1f0). At each revision all seven outputs matched the corresponding committed files byte-for-byte. Cross-revision regeneration preserved all six sibling artifacts byte-for-byte (manifest, field provenance, record relationships, source coverage, source inventory, and source region ledger). The repository's pack verifier at the new head also passed.\n\nS3. Prior S10 is closed. Vendored SRD 5.1 p. 277 confirms Wall of Ice pushes every creature out of its space. An incapacitated creature loses the benefit of choosing its side. The sentence ending the wall concerns the devil's own incapacitation. The affected creature's exclusion is correctly recorded under ADR 0021 and the existing relation vocabulary. The Pit Fiend aura and Ankheg Acid Spray prerequisites retain their gates.\n\nS4. No regression in eshyra-rv4f.12 S1–S9. The exact diff and regeneration preserve the previously accepted source quotes, other relation decisions, compiler and audit implementation, and derived artifacts. All 384 tests passed across eight focused Vitest files in the archived head, covering census parity and audit, producer witness handoff, full-import authority, immutability, mechanics projections, and discovery and relationship traversal. The review worktree was clean after the probes.\n\nVERDICT: NO MATERIAL FINDINGS",
+  "status": "closed",
+  "priority": 2,
+  "issue_type": "task",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-01T05:27:43Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-01T05:30:13Z",
+  "closed_at": "2026-12-01T05:30:13Z",
+  "close_reason": "Closed",
+  "labels": [
+    "importer",
+    "srd"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-rv4f.13",
+      "depends_on_id": "eshyra-rv4f",
+      "type": "parent-child",
+      "created_at": "2026-11-30T23:27:43Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 0,
+  "comment_count": 0
+}

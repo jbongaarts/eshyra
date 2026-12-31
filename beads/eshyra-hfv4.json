@@ -1,0 +1,31 @@
+{
+  "_type": "issue",
+  "id": "eshyra-hfv4",
+  "title": "Restore macOS CI and Release pull-request legs once GitHub's macOS arm64 capacity recovers",
+  "description": "Temporary measure from eshyra-vm3b / PR 764, decided by the user 2026-12-29: release.yml requests no macOS runner on pull_request because GitHub's hosted macOS arm64 capacity shortage cancels jobs. Tags and workflow_dispatch keep the full grid. GitHub said (community discussion 211885) that capacity is planned for January with service roughly normal over Jan-Feb 2027; that is a plan, not a commitment. Exit check: CI's 'Install smoke (macos-latest)' jobs show no 'not acquired by Runner' cancellations over about two weeks. Then restore macOS on PRs (all five legs, or the single combined full-edition plus installer-smoke leg from the first commit on PR 764), and update the release.yml comments, ADR 0011 section 5, docs/cli-distribution.md and releaseEditions.test.ts.",
+  "notes": "2026-12-29 scope widened: the user also chose to skip macOS in ci.yml install-smoke and to drop 'Install smoke (macos-latest)' from the required checks in the 'main' ruleset (id 16788697; done 2026-12-29). Restoring means: add macos-latest back to ci.yml first, let it report on a PR, THEN re-add the required check; also restore the AGENTS.md native-dep sentence and nodeRuntimePolicy.test.ts. The exit check cannot use CI macOS jobs any more: judge recovery from a few workflow_dispatch Release runs whose five macOS jobs all get runners, plus GitHub community discussion 211885.",
+  "status": "deferred",
+  "priority": 2,
+  "issue_type": "task",
+  "owner": "joe@wtfs.net",
+  "created_at": "2026-12-30T04:26:19Z",
+  "created_by": "Joseph Bongaarts",
+  "updated_at": "2026-12-30T04:33:35Z",
+  "defer_until": "2027-02-01T00:00:00Z",
+  "labels": [
+    "tooling"
+  ],
+  "dependencies": [
+    {
+      "issue_id": "eshyra-hfv4",
+      "depends_on_id": "eshyra-vm3b",
+      "type": "discovered-from",
+      "created_at": "2026-12-29T22:26:19Z",
+      "created_by": "Joseph Bongaarts",
+      "metadata": "{}"
+    }
+  ],
+  "dependency_count": 0,
+  "dependent_count": 0,
+  "comment_count": 0
+}
