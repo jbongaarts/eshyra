@@ -1278,7 +1278,6 @@ const SPECS: ReadonlyMap<string, ItemSpec> = new Map([
             failedSaveCondition: 'deafened',
             conditionDuration: { amount: 1, unit: 'minute' },
             glassOrCrystalDamageDice: '10d6',
-            glassOrCrystalSaveMode: 'disadvantage',
             glassOrCrystalAppliesTo:
               'creatures and objects made of glass or crystal',
           },
@@ -1613,8 +1612,6 @@ const SPECS: ReadonlyMap<string, ItemSpec> = new Map([
             trigger: 'hit with staff',
             extraDamage: { dice: '2d10', type: 'necrotic' },
             save: { ability: 'constitution', dc: 15 },
-            failedSaveEffect:
-              'disadvantage on Strength or Constitution ability checks and saving throws',
             duration: { amount: 1, unit: 'hour' },
           },
           undefined,

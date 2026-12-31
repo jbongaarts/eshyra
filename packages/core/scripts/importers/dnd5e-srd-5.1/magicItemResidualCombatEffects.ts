@@ -228,15 +228,9 @@ const SPECS: ReadonlyMap<string, readonly ClauseSpec[]> = new Map([
     [
       advantage(
         'dragon-presence-save',
-        'advantage on saving throws against the Frightful Presence',
-        'saving throws',
-        'against dragons’ Frightful Presence',
-      ),
-      advantage(
-        'dragon-breath-save',
         'advantage on saving throws against the Frightful Presence and breath weapons of dragons',
         'saving throws',
-        'against dragon breath weapons',
+        'against the Frightful Presence and breath weapons of dragons',
       ),
     ],
   ],

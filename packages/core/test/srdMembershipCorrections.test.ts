@@ -58,25 +58,47 @@ describe('corrected creature accepted-prose entries (eshyra-o9bd.18.7.9)', () =>
     const recklessAttack = {
       kind: 'recklessAttack',
       activation: { timing: 'start-of-turn', optional: true },
-      benefit: {
-        rolls: 'all-melee-weapon-attack-rolls',
-        mode: 'advantage',
-        duration: 'current-turn',
-      },
-      tradeoff: {
-        rolls: 'all-attack-rolls-against-self',
-        mode: 'advantage',
-        duration: 'until-start-of-next-turn',
-      },
+    };
+    // Both sides of the bargain, beside the procedure and tied to the same
+    // start-of-turn election: its own melee weapon attacks this turn, and
+    // every attack against it until its next turn starts.
+    const bargain = (name: string) => {
+      const activation = {
+        kind: 'elective',
+        quote: `At the start of its turn, the ${name} can gain advantage`,
+      };
+      return [
+        recklessAttack,
+        {
+          kind: 'rollModifier',
+          mode: 'advantage',
+          holder: 'self',
+          rolls: [{ category: 'attack', attackForm: ['melee', 'weapon'] }],
+          activation,
+          window: {
+            kind: 'duration',
+            quote: 'during that turn',
+            duration: { kind: 'special' },
+          },
+        },
+        {
+          kind: 'rollModifier',
+          mode: 'advantage',
+          holder: 'attackers-against-holder',
+          rolls: [{ category: 'attack' }],
+          activation,
+          window: { kind: 'until', quote: 'until the start of its next turn' },
+        },
+      ];
     };
     expect(
       creatureEntry('creature:berserker', 'traits', 'Reckless').mechanics
         ?.effects,
-    ).toEqual([recklessAttack]);
+    ).toEqual(bargain('berserker'));
     expect(
       creatureEntry('creature:minotaur', 'traits', 'Reckless').mechanics
         ?.effects,
-    ).toEqual([recklessAttack]);
+    ).toEqual(bargain('minotaur'));
 
     const recklessRefs = getBundledDnd5eSrdPack().records.flatMap((record) => {
       if (record.kind !== 'creature') return [];
@@ -855,9 +877,20 @@ describe('corrected creature accepted-prose entries (eshyra-o9bd.18.7.9)', () =>
       sense: 'read-surface-thoughts',
       rangeFeet: 60,
     });
+    // The Wisdom (Insight) and Charisma (Deception, Intimidation, Persuasion)
+    // checks are census-typed rollModifier entries, one per printed ability so
+    // each skill keeps the ability the print pairs it with.
     expect(
-      readThoughts.filter((e) => e.kind === 'abilityCheckModifier'),
-    ).toHaveLength(4);
+      readThoughts
+        .filter((e) => e.kind === 'rollModifier')
+        .map((e) => (e.rolls as Array<Record<string, unknown>>)[0]),
+    ).toEqual([
+      expect.objectContaining({ ability: ['wisdom'], skill: ['Insight'] }),
+      expect.objectContaining({
+        ability: ['charisma'],
+        skill: ['Deception', 'Intimidation', 'Persuasion'],
+      }),
+    ]);
     expect(
       creatureEntry('creature:green-hag', 'actions', 'Illusory Appearance')
         .mechanics?.effects,
@@ -906,7 +939,7 @@ describe('corrected creature accepted-prose entries (eshyra-o9bd.18.7.9)', () =>
     ).mechanics?.effects as Array<Record<string, unknown>>;
     expect(inscrutable.map((e) => e.kind)).toEqual([
       'immunity',
-      'abilityCheckModifier',
+      'rollModifier',
     ]);
     const transparent = creatureEntry(
       'creature:gelatinous-cube',

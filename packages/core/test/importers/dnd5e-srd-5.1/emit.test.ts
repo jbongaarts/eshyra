@@ -1167,22 +1167,15 @@ describe('ancestryExtractionsToRecords — record shape', () => {
       ],
     };
     const [record] = ancestryExtractionsToRecords([resistant]);
-    // Structured projections (eshyra-o9bd.18.7.5): "saving throws against
-    // poison" names the damage/effect family, not the poisoned condition, so
-    // it is a scoped saving-throw modifier; the resistance names its damage
-    // type. The earlier bare keyword markers carried no semantics.
+    // Structured projections (eshyra-o9bd.18.7.5): the resistance names its
+    // damage type. The saving-throw advantage against poison is a roll
+    // modifier, a reviewed census row rather than a prose projection
+    // (eshyra-o5pb.4), so the extraction alone emits only the resistance.
     expect(record.data).toMatchObject({
       traits: [
         {
           mechanics: {
-            effects: [
-              {
-                kind: 'savingThrowModifier',
-                mode: 'advantage',
-                against: 'poison',
-              },
-              { kind: 'damageResistance', types: ['poison'] },
-            ],
+            effects: [{ kind: 'damageResistance', types: ['poison'] }],
           },
         },
       ],

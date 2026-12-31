@@ -48,6 +48,7 @@ const auditSrdStructure = (
 ) =>
   auditSrdStructureWithOptions(pack, {
     requireCompleteConditionCensus: false,
+    requireCompleteModifierCensus: false,
     ...options,
   });
 const auditSrd = (
@@ -56,6 +57,7 @@ const auditSrd = (
 ) =>
   auditSrdWithOptions(pack, expectations, {
     requireCompleteConditionCensus: false,
+    requireCompleteModifierCensus: false,
   });
 
 function packSource(): RulesPackSource {

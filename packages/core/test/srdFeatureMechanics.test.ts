@@ -87,19 +87,26 @@ describe('committed feature mechanics depth (eshyra-o9bd.18.7.5)', () => {
     ]);
   });
 
-  it('Barbarian Reckless Attack keeps the coordinated but-clause out of the actor constraint', () => {
+  it('Barbarian Reckless Attack: the actor grant and the attackers-against-you grant are separate census rows', () => {
     expect(mechanicsOf('feature:barbarian:reckless-attack').effects).toEqual([
-      {
-        kind: 'attackRollModifier',
+      expect.objectContaining({
+        kind: 'rollModifier',
         mode: 'advantage',
-        attackType: 'melee',
-        constraint: 'using Strength during this turn',
-      },
-      {
-        kind: 'attackRollModifier',
-        subject: 'attackers-against-you',
+        holder: 'self',
+        rolls: [
+          {
+            category: 'attack',
+            ability: ['strength'],
+            attackForm: ['melee', 'weapon'],
+          },
+        ],
+      }),
+      expect.objectContaining({
+        kind: 'rollModifier',
         mode: 'advantage',
-      },
+        holder: 'attackers-against-holder',
+        rolls: [{ category: 'attack' }],
+      }),
     ]);
   });
 

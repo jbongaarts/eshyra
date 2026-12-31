@@ -15,6 +15,10 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import {
+  type RollModifierValue,
+  rollModifierQuotes,
+} from '../../../src/rules/rollModifierShape.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const RECORDS_PATH = join(
@@ -132,9 +136,33 @@ function parentProjectionViolations(record: PackRecord): string[] {
     )
       violations.push(`save ${save.ability}`);
   }
+  const optionIds = new Set(
+    ((record.data.choices ?? []) as { options?: { id?: unknown }[] }[]).flatMap(
+      (choice) => (choice.options ?? []).map((option) => option.id),
+    ),
+  );
   ((mechanics.effects ?? []) as Record<string, unknown>[]).forEach(
     (effect, index) => {
       const kind = String(effect.kind);
+      // A census roll modifier bound to one of the feature's own options is
+      // option-scoped by its typed binding, not hoisted into the parent.
+      const bound = (effect.binding as { choiceOptionId?: unknown } | undefined)
+        ?.choiceOptionId;
+      if (kind === 'rollModifier' && optionIds.has(bound)) return;
+      // An unbound census roll modifier must quote the parent's own non-option
+      // prose (Favored Enemy); a quote only an option prints is a hoist.
+      if (kind === 'rollModifier') {
+        const quotes = rollModifierQuotes(
+          effect as unknown as RollModifierValue,
+        );
+        if (
+          quotes.length === 0 ||
+          quotes.some(({ quote }) => !prose.includes(quote))
+        ) {
+          violations.push(`effects[${index}] rollModifier`);
+        }
+        return;
+      }
       const witness = PARENT_EFFECT_WITNESSES[kind]?.(effect);
       if (witness === undefined || !witness.test(prose))
         violations.push(
@@ -295,6 +323,17 @@ describe('O5: option prose does not hoist into the parent feature', () => {
     expect(checked).toContain('feature:fighter:fighting-style');
   });
 
+  it('still flags a census roll modifier that is not bound to one of the options', () => {
+    const tactics = byKey('feature:hunter:defensive-tactics');
+    const effects = (
+      tactics.data.mechanics as { effects: Record<string, unknown>[] }
+    ).effects.map(({ binding: _binding, ...rest }) => rest);
+    expect(
+      parentProjectionViolations(withParentMechanics(tactics, { effects }))
+        .length,
+    ).toBeGreaterThan(0);
+  });
+
   // Negative controls (eshyra-o9bd.19.3.1.3, S2): the two source-backed bad
   // states this invariant exists to reject. Each is injected in memory into a
   // copy of the committed record; the predicate must report it.
@@ -409,6 +448,10 @@ const TARGET_KEYS = new Set([
 
 function hasProjectedTarget(value: unknown): boolean {
   for (const object of objectsIn(value)) {
+    // A census `rollModifier` carries a typed `target` object whose quotes are
+    // proven verbatim by the modifier census check; it is not one of the
+    // string-valued target projections this population is about.
+    if (object.kind === 'rollModifier') continue;
     if (Object.keys(object).some((key) => TARGET_KEYS.has(key))) return true;
   }
   return false;

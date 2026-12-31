@@ -76,6 +76,10 @@ function potion(
   effects: readonly MagicItemEffect[],
   engineHooks?: readonly EngineHookBinding[],
   extraClauses?: readonly ItemClauseExpectation[],
+  // Effects the drink operation applies that another emitter writes (the
+  // census-decided roll modifier, ADR 0021 section 4), appended to the
+  // operation's own effects.
+  externalEffectIds: readonly string[] = [],
 ): ConsumableSpec {
   return {
     sourcePhrases,
@@ -84,7 +88,7 @@ function potion(
       operation(
         'drink',
         'quantity',
-        effects.map(({ id }) => id as string),
+        [...effects.map(({ id }) => id as string), ...externalEffectIds],
         {
           cost: 'consume',
           target: 'self',
@@ -547,14 +551,12 @@ const specs: ReadonlyMap<string, ConsumableSpec> = new Map([
           value: 'walking-speed',
           duration: duration(1, 'hour'),
         }),
-        effect('climb-advantage', 'checkBonus', {
-          ability: 'strength',
-          skill: 'athletics',
-          mode: 'advantage',
-          scope: 'checks to climb',
-          duration: duration(1, 'hour'),
-        }),
       ],
+      undefined,
+      undefined,
+      // The one printed one-hour climbing advantage is the residual emitter's
+      // census-decided entry; the drink operation applies that same effect.
+      ['c2-residual-potion-climb-checks'],
     ),
   ],
   [

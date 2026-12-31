@@ -1286,23 +1286,9 @@
       "reason": "A free-text precondition clause (for example \"While raging\"), not a condition name; it is not a reference to a condition record."
     },
     {
-      "kind": "action",
-      "pointerPrefix": "/mechanics/effects/*/condition",
-      "linkField": "data.mechanics.effects[].condition",
-      "disposition": "not-a-reference",
-      "reason": "A free-text precondition clause (for example \"While raging\"), not a condition name; it is not a reference to a condition record."
-    },
-    {
       "kind": "ancestry",
       "pointerPrefix": "/traits/*/mechanics/effects/*/condition",
       "linkField": "data.traits[].mechanics.effects[].condition",
-      "disposition": "not-a-reference",
-      "reason": "A free-text precondition clause (for example \"While raging\"), not a condition name; it is not a reference to a condition record."
-    },
-    {
-      "kind": "creature",
-      "pointerPrefix": "/actions/*/mechanics/effects/*/condition",
-      "linkField": "data.actions[].mechanics.effects[].condition",
       "disposition": "not-a-reference",
       "reason": "A free-text precondition clause (for example \"While raging\"), not a condition name; it is not a reference to a condition record."
     },

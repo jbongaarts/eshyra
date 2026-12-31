@@ -1968,13 +1968,31 @@ describe('magic-item live instance state', () => {
     expect(newlyRefusedForMissingEffectCoverage).toEqual([
       'magic-item:dust-of-disappearance/throw-dust',
       'magic-item:philter-of-love/drink',
-      'magic-item:potion-of-climbing/drink',
       'magic-item:potion-of-flying/drink',
       'magic-item:potion-of-giant-strength/drink',
       'magic-item:potion-of-invisibility/drink',
       'magic-item:potion-of-resistance/drink',
       'magic-item:potion-of-water-breathing/drink',
     ]);
+    // The climbing potion's drink applies the census-decided climb advantage,
+    // whose own clause is engine-pending, so it stays refused.
+    const climbing = getBundledDnd5eSrdPack().records.find(
+      ({ key }) => key === 'magic-item:potion-of-climbing',
+    );
+    expect(climbing).toBeDefined();
+    expect(() =>
+      assertMagicItemOperationReady(climbing as RulesRecord, undefined, {
+        operationId: 'drink',
+        economyIds: new Set(['quantity']),
+        operationEffectIds: new Set([
+          'climbing',
+          'c2-residual-potion-climb-checks',
+        ]),
+        effectIds: new Set(['climbing', 'c2-residual-potion-climb-checks']),
+        usesStateMachine: false,
+        usesSpellStore: false,
+      }),
+    ).toThrow(/engine-pending/);
   });
 
   it('never transfers a pack-bound row to another character on an id collision', () => {

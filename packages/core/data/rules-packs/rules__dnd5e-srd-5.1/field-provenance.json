@@ -1114,6 +1114,12 @@
     },
     {
       "kind": "rule",
+      "pointerPrefix": "/mechanics",
+      "class": "compiler-projection",
+      "reason": "rule.mechanics is the compiler's typed projection of nearby source prose (DECIDED representation: mechanics/upcast/executionReadiness/useProfile/projection are always compiler-projection, whole subtree, including any embedded audit-lineage string)."
+    },
+    {
+      "kind": "rule",
       "pointerPrefix": "/tableRefs",
       "class": "source-derived",
       "reason": "a list of linked `table:` record-key references, not source text."
@@ -1408,6 +1414,12 @@
       "recordKeys": [
         "table:travel-pace"
       ]
+    },
+    {
+      "kind": "table",
+      "pointerPrefix": "/mechanics",
+      "class": "compiler-projection",
+      "reason": "table.mechanics is the compiler's typed projection of nearby source prose (DECIDED representation: mechanics/upcast/executionReadiness/useProfile/projection are always compiler-projection, whole subtree, including any embedded audit-lineage string)."
     },
     {
       "kind": "table",
