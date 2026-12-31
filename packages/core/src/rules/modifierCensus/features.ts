@@ -813,6 +813,10 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           againstQuotes: ['being frightened', 'charmed'],
         },
       ],
+      activation: {
+        kind: 'elective',
+        quote: 'As an action, you can start a performance',
+      },
       window: { kind: 'until', quote: 'until the end of your next turn' },
       endsWhen: [
         {
@@ -822,10 +826,10 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         },
       ],
     },
-    decidedBy: DECIDER,
+    decidedBy: 'claude-opus-5-6',
     ambiguity: 'low',
     notes:
-      'was savingThrowModifier against "being frightened or charmed" (Sol W33: dropped the allies and the performance window). Sol R7: the hearability requirement ("A creature must be able to hear you") and the early end of the performance now ride on this row as well as the ally row.',
+      'eshyra-o5pb.4.12 item 12: the action that starts the performance is the activation. was savingThrowModifier against "being frightened or charmed" (Sol W33: dropped the allies and the performance window). Sol R7: the hearability requirement ("A creature must be able to hear you") and the early end of the performance now ride on this row as well as the ally row.',
   },
   {
     recordKey: 'feature:bard:countercharm',
@@ -849,6 +853,10 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           againstQuotes: ['being frightened', 'charmed'],
         },
       ],
+      activation: {
+        kind: 'elective',
+        quote: 'As an action, you can start a performance',
+      },
       window: { kind: 'until', quote: 'until the end of your next turn' },
       endsWhen: [
         {
@@ -858,10 +866,10 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         },
       ],
     },
-    decidedBy: DECIDER,
+    decidedBy: 'claude-opus-5-6',
     ambiguity: 'low',
     notes:
-      'added (Sol W33): the friendly-creature half of the printed clause. Sol R7: carries the early end of the performance as well.',
+      'eshyra-o5pb.4.12 item 12: the action that starts the performance is the activation. added (Sol W33): the friendly-creature half of the printed clause. Sol R7: carries the early end of the performance as well.',
   },
   {
     recordKey: 'feature:champion:additional-fighting-style',
@@ -958,7 +966,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     path: '/mechanics',
     ordinal: 0,
     sourceText:
-      'In addition, for the duration, you have advantage on saving throws against spells cast by fiends or undead.',
+      'At 20th level, as an action, you can emanate an aura of sunlight. For 1 minute, bright light shines from you in a 30-foot radius, and dim light shines 30 feet beyond that. Whenever an enemy creature starts its turn in the bright light, the creature takes 10 radiant damage. In addition, for the duration, you have advantage on saving throws against spells cast by fiends or undead.',
     value: {
       mode: 'advantage',
       holder: 'self',
@@ -968,16 +976,20 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           againstQuotes: ['spells cast by fiends or undead'],
         },
       ],
+      activation: {
+        kind: 'elective',
+        quote: 'as an action, you can emanate an aura of sunlight',
+      },
       window: {
         kind: 'duration',
         quote: 'for the duration',
         duration: { kind: 'timed', amount: 1, unit: 'minute' },
       },
     },
-    decidedBy: DECIDER,
+    decidedBy: 'claude-opus-5-6',
     ambiguity: 'low',
     notes:
-      'was savingThrowModifier against the spells phrase (Sol W34: dropped the duration); "the duration" is the 1-minute aura of the preceding printed sentence "For 1 minute, bright light shines from you"',
+      'eshyra-o5pb.4.13 sweep: the action that starts the aura is the activation. was savingThrowModifier against the spells phrase (Sol W34: dropped the duration); "the duration" is the 1-minute aura of the preceding printed sentence "For 1 minute, bright light shines from you"',
   },
   {
     recordKey: 'feature:paladin:fighting-style',
@@ -1067,10 +1079,10 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       rolls: [{ category: 'attack' }],
       target: { kind: 'quoted', quote: 'a creature you can’t see' },
     },
-    decidedBy: DECIDER,
+    decidedBy: SOL,
     ambiguity: 'high',
     basis:
-      'The print forbids only the disadvantage that comes from the inability to see the target; whether a suppress entry removes disadvantage the attack has from independent causes (heavy armor, range) is not typed, and the value follows the print by naming the one cause in suppressQuote.',
+      'Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.12): KEEP. The print forbids only the disadvantage that comes from the inability to see the target; whether a suppress entry removes disadvantage the attack has from independent causes (heavy armor, range) is not typed, and the value follows the print by naming the one cause in suppressQuote.',
     notes:
       'omitted (Sol O41, R1): the pack carried only blinded, deafened and invisible mention links. Disadvantage from independent causes can still apply.',
   },

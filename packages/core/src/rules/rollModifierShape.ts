@@ -42,6 +42,7 @@
  * 19. `endsWhen[]` (early termination), `selectionQuote` (holder chosen at a
  *     printed moment) and `instanceQuote` (beneficiary and target bound to
  *     the same use). All three are walked by `rollModifierQuotes`.
+ * Round eshyra-o5pb.4.13 added `binding.tableRowLabel`.
  * Adding a value: if the print needs a value outside an enum, add it to the
  * enum here with a one-line doc comment. Never widen `quoted` to avoid that.
  */
@@ -335,6 +336,11 @@ export interface RollModifierBinding {
   readonly stateId?: string;
   /** Verbatim option name when no typed choice exists; not with choiceOptionId. */
   readonly optionQuote?: string;
+  /**
+   * First cell of the table row whose result carries the modifier ("21–30").
+   * Required for a row whose prose is a cell of the record's `rows`.
+   */
+  readonly tableRowLabel?: string;
 }
 
 /** The census value: an effect's payload, without its `kind`. */

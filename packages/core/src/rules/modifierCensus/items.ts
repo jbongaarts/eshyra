@@ -872,6 +872,7 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         kind: 'resource',
         quote: 'you can use an action and expend 1 charge',
       },
+      gates: [{ kind: 'quoted', quote: 'While you wear it' }],
       rolls: [
         {
           category: 'attack',
@@ -882,10 +883,10 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         quote: 'until the end of your next turn',
       },
     },
-    decidedBy: 'claude-sonnet-5-5',
+    decidedBy: 'claude-opus-5-6',
     ambiguity: 'low',
     notes:
-      'Re-decided on the extended schema (eshyra-o5pb.4.5): holder quoted -> attackers-against-holder perceiving by sight; activation typed as a charge resource; ambiguity high -> low. Added entry (Sol O46): the pack had only the activation, charge and stunned payload.',
+      'eshyra-o5pb.4.13 sweep: the worn requirement is a gate. Re-decided on the extended schema (eshyra-o5pb.4.5): holder quoted -> attackers-against-holder perceiving by sight; activation typed as a charge resource; ambiguity high -> low. Added entry (Sol O46): the pack had only the activation, charge and stunned payload.',
   },
   {
     recordKey: 'magic-item:robe-of-the-archmagi',

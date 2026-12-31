@@ -501,8 +501,22 @@ function unresolvedBindings(
   site: ModifierSite,
 ): readonly string[] {
   const binding = row.value.binding;
-  if (binding === undefined) return [];
   const details: string[] = [];
+  // A modifier printed in a table cell applies to that one result, so it must
+  // name its row by the row's own first cell.
+  const cell = /^\/rows\/(\d+)\//.exec(row.proseAt ?? '');
+  const label =
+    cell === null
+      ? undefined
+      : (data as { rows?: readonly (readonly unknown[])[] }).rows?.[
+          Number(cell[1])
+        ]?.[0];
+  if (binding?.tableRowLabel !== label) {
+    details.push(
+      `binding.tableRowLabel ${JSON.stringify(binding?.tableRowLabel)} is not the label ${JSON.stringify(label)} of the table row the prose is quoted from`,
+    );
+  }
+  if (binding === undefined) return details;
   if (binding.choiceOptionId !== undefined) {
     const known = new Set([
       ...typedOptionIds(site.proseOwner),

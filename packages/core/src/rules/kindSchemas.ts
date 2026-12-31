@@ -2639,16 +2639,17 @@ export function validateRollModifierValue(value: Obj, path: string): void {
     const bindingPath = `${path}.binding`;
     requireOnlyKeys(
       binding,
-      ['choiceOptionId', 'stateId', 'optionQuote'],
+      ['choiceOptionId', 'stateId', 'optionQuote', 'tableRowLabel'],
       bindingPath,
     );
     if (
       binding.choiceOptionId === undefined &&
       binding.stateId === undefined &&
-      binding.optionQuote === undefined
+      binding.optionQuote === undefined &&
+      binding.tableRowLabel === undefined
     ) {
       throw new RulesPackError(
-        `${bindingPath} must name a choiceOptionId, a stateId or an optionQuote`,
+        `${bindingPath} must name a choiceOptionId, a stateId, an optionQuote or a tableRowLabel`,
       );
     }
     if (binding.optionQuote !== undefined) {
@@ -2663,6 +2664,8 @@ export function validateRollModifierValue(value: Obj, path: string): void {
       reqTrimmedStr(binding, 'choiceOptionId', bindingPath);
     if (binding.stateId !== undefined)
       reqTrimmedStr(binding, 'stateId', bindingPath);
+    if (binding.tableRowLabel !== undefined)
+      reqTrimmedStr(binding, 'tableRowLabel', bindingPath);
   }
 }
 

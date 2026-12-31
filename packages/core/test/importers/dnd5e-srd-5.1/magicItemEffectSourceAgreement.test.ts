@@ -1448,28 +1448,37 @@ describe('magic-item effects are faithful or absent (eshyra-o9bd.19.4.5.8)', () 
     ).toMatchObject({ ...grant, holder: 'allies-of-self' });
   });
 
-  it('magic-item:wand-of-binding keeps the printed payment of each Assisted Escape branch', () => {
-    // The save branch costs a reaction and 1 charge; the grapple branch costs
-    // 1 charge and prints no reaction.
+  it('magic-item:wand-of-binding keeps the printed roll and payment of each Assisted Escape branch', () => {
+    // The save branch costs a reaction and 1 charge; the grapple branch is a
+    // check, costs 1 charge and prints no reaction.
     expect(
-      (
-        parentEffect(
-          'magic-item:wand-of-binding',
-          'c2-residual-assisted-escape-save',
-        ) as Obj
-      ).activation,
-    ).toEqual({
-      kind: 'reaction',
-      quote: 'you can use your reaction to expend 1 charge',
+      parentEffect(
+        'magic-item:wand-of-binding',
+        'c2-residual-assisted-escape-save',
+      ),
+    ).toMatchObject({
+      rolls: [
+        {
+          category: 'savingThrow',
+          purposeQuote: 'to avoid being paralyzed or restrained',
+        },
+      ],
+      activation: {
+        kind: 'reaction',
+        quote: 'you can use your reaction to expend 1 charge',
+      },
     });
     expect(
-      (
-        parentEffect(
-          'magic-item:wand-of-binding',
-          'c2-residual-assisted-escape-check',
-        ) as Obj
-      ).activation,
-    ).toEqual({ kind: 'resource', quote: 'you can expend 1 charge' });
+      parentEffect(
+        'magic-item:wand-of-binding',
+        'c2-residual-assisted-escape-check',
+      ),
+    ).toMatchObject({
+      rolls: [
+        { category: 'abilityCheck', purposeQuote: 'to escape a grapple' },
+      ],
+      activation: { kind: 'resource', quote: 'you can expend 1 charge' },
+    });
   });
 
   it('magic-item:potion-of-climbing carries its one printed advantage once, shared by the drink operation and the readiness clause', () => {

@@ -400,96 +400,108 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     'low',
     { notes: `${OMITTED} (Sol O72)` },
   ),
-  row(
-    'spell:dominate-beast',
-    0,
-    'It must succeed on a Wisdom saving throw or be charmed by you for the duration. If you or creatures that are friendly to you are fighting it, it has advantage on the saving throw.',
-    {
-      mode: 'advantage',
-      holder: 'target',
-      rolls: [
-        {
-          category: 'savingThrow',
-          ability: ['wisdom'],
-          purposeQuote:
-            'succeed on a Wisdom saving throw or be charmed by you for the duration',
-        },
-      ],
-      gates: [
-        {
-          kind: 'quoted',
-          quote: 'If you or creatures that are friendly to you are fighting it',
-        },
-      ],
-    },
-    'high',
-    {
-      basis:
-        'The advantage clause names "the saving throw" of the preceding sentence (the initial save to resist the charm). The later "new Wisdom saving throw" each time the target takes damage is a separate printed sentence that prints no advantage, so the row is scoped to the initial save by purposeQuote; whether the fighting clause also governs the damage-triggered save is not printed.',
-      notes:
-        'Sol R8: the row now separates the initial save (this row) from the damage-triggered new save while the caster is still fighting the target',
-    },
-  ),
-  row(
-    'spell:dominate-monster',
-    0,
-    'It must succeed on a Wisdom saving throw or be charmed by you for the duration. If you or creatures that are friendly to you are fighting it, it has advantage on the saving throw.',
-    {
-      mode: 'advantage',
-      holder: 'target',
-      rolls: [
-        {
-          category: 'savingThrow',
-          ability: ['wisdom'],
-          purposeQuote:
-            'succeed on a Wisdom saving throw or be charmed by you for the duration',
-        },
-      ],
-      gates: [
-        {
-          kind: 'quoted',
-          quote: 'If you or creatures that are friendly to you are fighting it',
-        },
-      ],
-    },
-    'high',
-    {
-      basis:
-        'The advantage clause names "the saving throw" of the preceding sentence (the initial save to resist the charm). The later "new Wisdom saving throw" each time the target takes damage is a separate printed sentence that prints no advantage, so the row is scoped to the initial save by purposeQuote; whether the fighting clause also governs the damage-triggered save is not printed.',
-      notes:
-        'Sol R8: the row now separates the initial save (this row) from the damage-triggered new save while the caster is still fighting the target',
-    },
-  ),
-  row(
-    'spell:dominate-person',
-    0,
-    'It must succeed on a Wisdom saving throw or be charmed by you for the duration. If you or creatures that are friendly to you are fighting it, it has advantage on the saving throw.',
-    {
-      mode: 'advantage',
-      holder: 'target',
-      rolls: [
-        {
-          category: 'savingThrow',
-          ability: ['wisdom'],
-          purposeQuote:
-            'succeed on a Wisdom saving throw or be charmed by you for the duration',
-        },
-      ],
-      gates: [
-        {
-          kind: 'quoted',
-          quote: 'If you or creatures that are friendly to you are fighting it',
-        },
-      ],
-    },
-    'high',
-    {
-      basis:
-        'The advantage clause names "the saving throw" of the preceding sentence (the initial save to resist the charm). The later "new Wisdom saving throw" each time the target takes damage is a separate printed sentence that prints no advantage, so the row is scoped to the initial save by purposeQuote; whether the fighting clause also governs the damage-triggered save is not printed.',
-      notes:
-        'Sol R8: the row now separates the initial save (this row) from the damage-triggered new save while the caster is still fighting the target',
-    },
-  ),
+  {
+    ...row(
+      'spell:dominate-beast',
+      0,
+      'It must succeed on a Wisdom saving throw or be charmed by you for the duration. If you or creatures that are friendly to you are fighting it, it has advantage on the saving throw.',
+      {
+        mode: 'advantage',
+        holder: 'target',
+        rolls: [
+          {
+            category: 'savingThrow',
+            ability: ['wisdom'],
+            purposeQuote:
+              'succeed on a Wisdom saving throw or be charmed by you for the duration',
+          },
+        ],
+        gates: [
+          {
+            kind: 'quoted',
+            quote:
+              'If you or creatures that are friendly to you are fighting it',
+          },
+        ],
+      },
+      'high',
+      {
+        basis:
+          'Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.12): KEEP. The advantage clause names "the saving throw" of the preceding sentence (the initial save to resist the charm). The later "new Wisdom saving throw" each time the target takes damage is a separate printed sentence that prints no advantage, so the row is scoped to the initial save by purposeQuote; whether the fighting clause also governs the damage-triggered save is not printed.',
+        notes:
+          'Sol R8: the row now separates the initial save (this row) from the damage-triggered new save while the caster is still fighting the target',
+      },
+    ),
+    decidedBy: 'gpt-6.2-sol',
+  },
+  {
+    ...row(
+      'spell:dominate-monster',
+      0,
+      'It must succeed on a Wisdom saving throw or be charmed by you for the duration. If you or creatures that are friendly to you are fighting it, it has advantage on the saving throw.',
+      {
+        mode: 'advantage',
+        holder: 'target',
+        rolls: [
+          {
+            category: 'savingThrow',
+            ability: ['wisdom'],
+            purposeQuote:
+              'succeed on a Wisdom saving throw or be charmed by you for the duration',
+          },
+        ],
+        gates: [
+          {
+            kind: 'quoted',
+            quote:
+              'If you or creatures that are friendly to you are fighting it',
+          },
+        ],
+      },
+      'high',
+      {
+        basis:
+          'Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.12): KEEP. The advantage clause names "the saving throw" of the preceding sentence (the initial save to resist the charm). The later "new Wisdom saving throw" each time the target takes damage is a separate printed sentence that prints no advantage, so the row is scoped to the initial save by purposeQuote; whether the fighting clause also governs the damage-triggered save is not printed.',
+        notes:
+          'Sol R8: the row now separates the initial save (this row) from the damage-triggered new save while the caster is still fighting the target',
+      },
+    ),
+    decidedBy: 'gpt-6.2-sol',
+  },
+  {
+    ...row(
+      'spell:dominate-person',
+      0,
+      'It must succeed on a Wisdom saving throw or be charmed by you for the duration. If you or creatures that are friendly to you are fighting it, it has advantage on the saving throw.',
+      {
+        mode: 'advantage',
+        holder: 'target',
+        rolls: [
+          {
+            category: 'savingThrow',
+            ability: ['wisdom'],
+            purposeQuote:
+              'succeed on a Wisdom saving throw or be charmed by you for the duration',
+          },
+        ],
+        gates: [
+          {
+            kind: 'quoted',
+            quote:
+              'If you or creatures that are friendly to you are fighting it',
+          },
+        ],
+      },
+      'high',
+      {
+        basis:
+          'Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.12): KEEP. The advantage clause names "the saving throw" of the preceding sentence (the initial save to resist the charm). The later "new Wisdom saving throw" each time the target takes damage is a separate printed sentence that prints no advantage, so the row is scoped to the initial save by purposeQuote; whether the fighting clause also governs the damage-triggered save is not printed.',
+        notes:
+          'Sol R8: the row now separates the initial save (this row) from the damage-triggered new save while the caster is still fighting the target',
+      },
+    ),
+    decidedBy: 'gpt-6.2-sol',
+  },
   row(
     'spell:dream',
     0,
@@ -703,21 +715,25 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         'applies only under the Sickened option; the effect ends on a repeat-save success',
     },
   ),
-  row(
-    'spell:faerie-fire',
-    0,
-    'Any attack roll against an affected creature or object has advantage if the attacker can see it, and the affected creature or object can’t benefit from being invisible.',
-    {
-      mode: 'advantage',
-      holder: 'attackers-against-target',
-      rolls: [{ category: 'attack' }],
-      gates: [{ kind: 'can-perceive', quote: 'if the attacker can see it' }],
-    },
-    'low',
-    {
-      notes: `${OMITTED} (Sol O74); Sol R8: the printed gate is that THIS attacker can see THIS affected creature or object, not a sight-dependent attack scope`,
-    },
-  ),
+  {
+    ...row(
+      'spell:faerie-fire',
+      0,
+      'Any attack roll against an affected creature or object has advantage if the attacker can see it, and the affected creature or object can’t benefit from being invisible.',
+      {
+        mode: 'advantage',
+        holder: 'attackers-against-target',
+        rolls: [{ category: 'attack' }],
+        target: { kind: 'quoted', quote: 'an affected creature or object' },
+        gates: [{ kind: 'can-perceive', quote: 'if the attacker can see it' }],
+      },
+      'low',
+      {
+        notes: `${OMITTED} (Sol O74); Sol R8: the printed gate is that THIS attacker can see THIS affected creature or object, not a sight-dependent attack scope`,
+      },
+    ),
+    decidedBy: 'claude-opus-5-6',
+  },
   row(
     'spell:foresight',
     0,
@@ -821,25 +837,29 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         'Sol R8: the spell targets an object; the holder is the creature holding or wearing it that takes the damage and does not drop it (quoted holder, not target)',
     },
   ),
-  row(
-    'spell:heroes-feast',
-    0,
-    'The feast takes 1 hour to consume and disappears at the end of that time, and the beneficial effects don’t set in until this hour is over. Up to twelve other creatures can partake of the feast. A creature that partakes of the feast gains several benefits. The creature is cured of all diseases and poison, becomes immune to poison and being frightened, and makes all Wisdom saving throws with advantage. Its hit point maximum also increases by 2d10, and it gains the same number of hit points. These benefits last for 24 hours.',
-    {
-      mode: 'advantage',
-      holder: 'target',
-      rolls: [{ category: 'savingThrow', ability: ['wisdom'] }],
-      window: {
-        kind: 'duration',
-        quote: 'These benefits last for 24 hours',
-        startsAfterQuote:
-          'the beneficial effects don’t set in until this hour is over',
-        duration: { kind: 'timed', amount: 24, unit: 'hour' },
+  {
+    ...row(
+      'spell:heroes-feast',
+      0,
+      'The feast takes 1 hour to consume and disappears at the end of that time, and the beneficial effects don’t set in until this hour is over. Up to twelve other creatures can partake of the feast. A creature that partakes of the feast gains several benefits. The creature is cured of all diseases and poison, becomes immune to poison and being frightened, and makes all Wisdom saving throws with advantage. Its hit point maximum also increases by 2d10, and it gains the same number of hit points. These benefits last for 24 hours.',
+      {
+        mode: 'advantage',
+        holder: 'quoted',
+        holderQuote: 'A creature that partakes of the feast',
+        rolls: [{ category: 'savingThrow', ability: ['wisdom'] }],
+        window: {
+          kind: 'duration',
+          quote: 'These benefits last for 24 hours',
+          startsAfterQuote:
+            'the beneficial effects don’t set in until this hour is over',
+          duration: { kind: 'timed', amount: 24, unit: 'hour' },
+        },
       },
-    },
-    'low',
-    { notes: `${OMITTED} (Sol O75)` },
-  ),
+      'low',
+      { notes: `${OMITTED} (Sol O75)` },
+    ),
+    decidedBy: 'claude-opus-5-6',
+  },
   row(
     'spell:hideous-laughter',
     0,
@@ -887,28 +907,38 @@ export const SPELL_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       notes: `${OMITTED} (Sol O76); Sol R8: the holders are the creatures the caster chooses within 30 feet at casting (selectionQuote), so a creature entering later is not a protected holder`,
     },
   ),
-  row(
-    'spell:holy-aura',
-    1,
-    'Divine light washes out from you and coalesces in a soft radiance in a 30-foot radius around you. Creatures of your choice in that radius when you cast this spell shed dim light in a 5-foot radius and have advantage on all saving throws, and other creatures have disadvantage on attack rolls against them until the spell ends.',
-    {
-      mode: 'disadvantage',
-      holder: 'attackers-against-target',
-      area: {
-        shape: 'radius',
-        feet: 30,
-        quote: 'in a 30-foot radius around you',
+  {
+    ...row(
+      'spell:holy-aura',
+      1,
+      'Divine light washes out from you and coalesces in a soft radiance in a 30-foot radius around you. Creatures of your choice in that radius when you cast this spell shed dim light in a 5-foot radius and have advantage on all saving throws, and other creatures have disadvantage on attack rolls against them until the spell ends.',
+      {
+        mode: 'disadvantage',
+        holder: 'attackers-against-target',
+        area: {
+          shape: 'radius',
+          feet: 30,
+          quote: 'in a 30-foot radius around you',
+        },
+        selectionQuote:
+          'Creatures of your choice in that radius when you cast this spell',
+        rolls: [{ category: 'attack' }],
+        gates: [
+          {
+            kind: 'quoted',
+            quote:
+              'other creatures have disadvantage on attack rolls against them',
+          },
+        ],
+        window: { kind: 'until', quote: 'until the spell ends' },
       },
-      selectionQuote:
-        'Creatures of your choice in that radius when you cast this spell',
-      rolls: [{ category: 'attack' }],
-      window: { kind: 'until', quote: 'until the spell ends' },
-    },
-    'low',
-    {
-      notes: `${OMITTED} (Sol O77); Sol R8: the attacked targets are the creatures chosen at casting within 30 feet (selectionQuote)`,
-    },
-  ),
+      'low',
+      {
+        notes: `${OMITTED} (Sol O77); Sol R8: the attacked targets are the creatures chosen at casting within 30 feet (selectionQuote)`,
+      },
+    ),
+    decidedBy: 'claude-opus-5-6',
+  },
   row(
     'spell:hunters-mark',
     0,

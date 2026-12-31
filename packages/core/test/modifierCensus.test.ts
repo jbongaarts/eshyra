@@ -157,7 +157,10 @@ describe('rollModifier schema', () => {
       /only valid on window kind "duration"/,
     );
     reject({ window: { kind: 'while' } }, /quote/);
-    reject({ binding: {} }, /choiceOptionId, a stateId or an optionQuote/);
+    reject(
+      { binding: {} },
+      /choiceOptionId, a stateId, an optionQuote or a tableRowLabel/,
+    );
     reject({ constraint: 'free text' }, /unsupported key "constraint"/);
     reject({ condition: 'free text' }, /unsupported key "condition"/);
   });
@@ -722,11 +725,15 @@ describe('R1(a): owners are any record kind whose prose the pack carries', () =>
         ['46-55', lucky],
       ],
     });
-    const cell = luckyRow({
+    const unlabelled = luckyRow({
       recordKey: 'table:long-term-madness',
       path: '/mechanics',
       proseAt: '/rows/1/1',
     });
+    const cell = {
+      ...unlabelled,
+      value: { ...unlabelled.value, binding: { tableRowLabel: '46-55' } },
+    };
     const [applied] = applyModifierCensus([table], [cell], {
       requireCompleteCensus: true,
     });
@@ -1365,6 +1372,130 @@ describe('new value fields: endsWhen, selectionQuote, instanceQuote', () => {
     expect(Object.isFrozen(stored?.value.endsWhen?.[0])).toBe(true);
     expect(modifierEffectOf(r).endsWhen).toEqual([
       { kind: 'quoted', quote: 'the creature succeeds' },
+    ]);
+  });
+});
+
+describe('printed applicability of rule, table and activated modifiers (eshyra-o5pb.4.12)', () => {
+  const pack = loadRulesPackFromDirectory(PACK_DIR);
+  const modifiers = (key: string, at?: (data: never) => unknown) => {
+    const data = pack.records.find((r) => r.key === key)?.data as never;
+    const owner = (at === undefined ? data : at(data)) as {
+      mechanics: { effects: Record<string, unknown>[] };
+    };
+    return owner.mechanics.effects.filter((e) => e.kind === 'rollModifier');
+  };
+
+  it('names the one madness result each table modifier belongs to', () => {
+    const byResult = (key: string) =>
+      modifiers(key).map((e) => [
+        (e.binding as { tableRowLabel: string }).tableRowLabel,
+        (e.rolls as { category: string; ability?: string[] }[]).map((r) =>
+          [r.category, ...(r.ability ?? [])].join(' '),
+        ),
+      ]);
+    expect(byResult('table:long-term-madness')).toEqual([
+      ['11–20', ['abilityCheck']],
+      ['21–30', ['abilityCheck wisdom charisma']],
+      ['46–55', ['attack', 'abilityCheck', 'savingThrow']],
+      [
+        '66–75',
+        [
+          'attack strength dexterity',
+          'abilityCheck strength dexterity',
+          'savingThrow strength dexterity',
+        ],
+      ],
+    ]);
+    expect(byResult('table:short-term-madness')).toEqual([
+      ['61–70', ['abilityCheck']],
+    ]);
+  });
+
+  it('rejects a table modifier with a missing or wrong result label', () => {
+    const record = pack.records.find(
+      (r) => r.key === 'table:long-term-madness',
+    ) as RulesRecord;
+    const first = MODIFIER_CENSUS.find(
+      (r) => r.recordKey === record.key,
+    ) as ModifierCensusRow;
+    const bare = structuredClone(record) as unknown as {
+      data: { mechanics?: unknown };
+    };
+    bare.data.mechanics = undefined;
+    for (const binding of [undefined, { tableRowLabel: '21–30' }]) {
+      const { binding: _committed, ...unbound } = first.value;
+      const value = binding === undefined ? unbound : { ...unbound, binding };
+      expect(() =>
+        applyModifierCensus(
+          [bare as unknown as RulesRecord],
+          [{ ...first, value } as ModifierCensusRow],
+          { requireCompleteCensus: true },
+        ),
+      ).toThrow(/tableRowLabel/);
+    }
+  });
+
+  it('keeps the printed condition each rule attaches to its modifier', () => {
+    expect(modifiers('rule:poisons')[0]).toMatchObject({
+      rolls: [{ againstQuotes: ['ingested poison'] }],
+      activation: {
+        quote:
+          'You may decide that a partial dose has a reduced effect, such as allowing advantage on the saving throw',
+      },
+    });
+    expect(modifiers('rule:using-inspiration')[0]).toMatchObject({
+      rolls: [
+        { category: 'attack' },
+        { category: 'savingThrow' },
+        { category: 'abilityCheck' },
+      ],
+      activation: {
+        quote:
+          'you can expend it when you make an attack roll, saving throw, or ability check',
+      },
+      instanceQuote:
+        'Spending your inspiration gives you advantage on that roll',
+    });
+    const gates = (key: string) =>
+      ((modifiers(key)[0]?.gates ?? []) as { quote: string }[]).map(
+        (g) => g.quote,
+      );
+    expect(gates('rule:variant-encumbrance')).toContain(
+      'When you use this variant',
+    );
+    expect(gates('rule:working-together')).toContain(
+      'In combat, this requires the Help action',
+    );
+  });
+
+  it('starts both Countercharm grants and Holy Nimbus with their printed action', () => {
+    for (const grant of modifiers('feature:bard:countercharm')) {
+      expect(grant.activation).toEqual({
+        kind: 'elective',
+        quote: 'As an action, you can start a performance',
+      });
+    }
+    expect(
+      modifiers('feature:oath-of-devotion:holy-nimbus')[0]?.activation,
+    ).toEqual({
+      kind: 'elective',
+      quote: 'as an action, you can emanate an aura of sunlight',
+    });
+  });
+
+  it('penalizes the Engulf save only for a creature that enters the cube', () => {
+    expect(
+      modifiers(
+        'creature:gelatinous-cube',
+        (data) => (data as { traits: unknown[] }).traits[0],
+      )[0]?.gates,
+    ).toEqual([
+      {
+        kind: 'quoted',
+        quote:
+          'Other creatures can enter the space, but a creature that does so',
+      },
     ]);
   });
 });

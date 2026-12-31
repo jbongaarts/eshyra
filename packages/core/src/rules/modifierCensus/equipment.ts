@@ -22,7 +22,8 @@ export const EQUIPMENT_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       'A creature that drinks this vial of liquid gains advantage on saving throws against poison for 1 hour. It confers no benefit to undead or constructs.',
     value: {
       mode: 'advantage',
-      holder: 'self',
+      holder: 'quoted',
+      holderQuote: 'A creature that drinks this vial of liquid',
       rolls: [{ category: 'savingThrow', againstQuotes: ['poison'] }],
       exclusions: [{ quote: 'It confers no benefit to undead or constructs' }],
       window: {
@@ -31,10 +32,10 @@ export const EQUIPMENT_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         duration: { kind: 'timed', amount: 1, unit: 'hour' },
       },
     },
-    decidedBy: DECIDER,
+    decidedBy: 'claude-opus-5-6',
     ambiguity: 'low',
     notes:
-      'omitted (Sol R1 discovered equipment case): the drinker has advantage on saves against poison for one hour; undead and constructs are excluded',
+      'eshyra-o5pb.4.13 sweep: the holder is the creature that drinks the vial, not its owner. omitted (Sol R1 discovered equipment case): the drinker has advantage on saves against poison for one hour; undead and constructs are excluded',
   },
   {
     recordKey: 'equipment:crowbar',

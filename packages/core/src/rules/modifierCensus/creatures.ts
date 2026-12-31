@@ -1315,11 +1315,18 @@ export const CREATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
           againstQuotes: ['the cube’s Engulf'],
         },
       ],
+      gates: [
+        {
+          kind: 'quoted',
+          quote:
+            'Other creatures can enter the space, but a creature that does so',
+        },
+      ],
     },
-    decidedBy: 'claude-sonnet-5-5',
+    decidedBy: 'claude-opus-5-6',
     ambiguity: 'low',
     notes:
-      'eshyra-o5pb.4.3: holder target: the creature that enters the space is the one subjected to Engulf.',
+      'eshyra-o5pb.4.13 sweep: only a creature that enters the space has the disadvantage; one the cube moves onto with its Engulf action does not. eshyra-o5pb.4.3: holder target: the creature that enters the space is the one subjected to Engulf.',
   },
   {
     recordKey: 'creature:ghast',

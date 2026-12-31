@@ -9,8 +9,9 @@ import type { ModifierCensusRow } from './types.js';
  * explicit decision by claude-sonnet-5-5 from the cell's printed sentence.
  *
  * The madness durations (1d10 minutes, 1d10 x 10 hours) are printed outside
- * these cells and the result's own d100 band is the row label, so no window is
- * typed here. Kept sorted by (recordKey, path, ordinal).
+ * these cells (the table's own projection types them), so no window is typed
+ * here. Each value names its d100 result (`binding.tableRowLabel`), so one
+ * result's modifier never reads as applying to another. Kept sorted by (recordKey, path, ordinal).
  */
 
 const DECIDER = 'claude-sonnet-5-5';
@@ -22,6 +23,7 @@ function row(
   sourceText: string,
   value: RollModifierValue,
   notes: string,
+  tableRowLabel: string,
 ): ModifierCensusRow {
   return {
     recordKey,
@@ -29,7 +31,7 @@ function row(
     proseAt,
     ordinal,
     sourceText,
-    value,
+    value: { ...value, binding: { tableRowLabel } },
     decidedBy: DECIDER,
     ambiguity: 'low',
     notes,
@@ -51,6 +53,7 @@ export const TABLE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       rolls: [{ category: 'abilityCheck' }],
     },
     'omitted (Sol O86, R1): long-term madness result 11-20',
+    '11–20',
   ),
   row(
     'table:long-term-madness',
@@ -64,6 +67,7 @@ export const TABLE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       rolls: [{ category: 'abilityCheck', ability: ['wisdom', 'charisma'] }],
     },
     'omitted (Sol O87, R1): long-term madness result 21-30',
+    '21–30',
   ),
   row(
     'table:long-term-madness',
@@ -88,6 +92,7 @@ export const TABLE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       ],
     },
     'omitted (Sol O88, R1): long-term madness result 46-55; "it" is the lucky charm named in the same sentence, a person or an object',
+    '46–55',
   ),
   row(
     'table:long-term-madness',
@@ -105,6 +110,7 @@ export const TABLE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       ],
     },
     'omitted (Sol O89, R1): long-term madness result 66-75',
+    '66–75',
   ),
   row(
     'table:short-term-madness',
@@ -118,5 +124,6 @@ export const TABLE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       rolls: [{ category: 'abilityCheck' }],
     },
     'omitted (Sol O90, R1): short-term madness result 61-70',
+    '61–70',
   ),
 ];

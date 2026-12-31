@@ -319,6 +319,14 @@ describe('L1-F3: spell roll modifiers come only from the reviewed census, with t
         mode: 'disadvantage',
         holder: 'attackers-against-target',
         rolls: [{ category: 'attack' }],
+        // An attack by one chosen creature on another is not penalized.
+        gates: [
+          {
+            kind: 'quoted',
+            quote:
+              'other creatures have disadvantage on attack rolls against them',
+          },
+        ],
       },
     ]);
   });
@@ -366,6 +374,7 @@ describe('L1-F3: spell roll modifiers come only from the reviewed census, with t
     // A per-attacker gate, not a sight-dependent attack scope.
     expect(only('spell:faerie-fire')).toMatchObject({
       rolls: [{ category: 'attack' }],
+      target: { kind: 'quoted', quote: 'an affected creature or object' },
       gates: [{ kind: 'can-perceive', quote: 'if the attacker can see it' }],
     });
     expect(

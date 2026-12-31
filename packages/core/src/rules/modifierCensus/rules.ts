@@ -161,27 +161,38 @@ export const RULE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     'low',
     { notes: 'omitted (Sol O52, R1)' },
   ),
-  row(
-    'rule:poisons',
-    0,
-    'You may decide that a partial dose has a reduced effect, such as allowing advantage on the saving throw or dealing only half damage on a failed save.',
-    {
-      mode: 'advantage',
-      holder: 'target',
-      rolls: [{ category: 'savingThrow' }],
-      gates: [{ kind: 'quoted', quote: 'a partial dose' }],
-      activation: {
-        kind: 'elective',
-        quote: 'You may decide that a partial dose has a reduced effect',
+  {
+    ...row(
+      'rule:poisons',
+      0,
+      'Ingested. A creature must swallow an entire dose of ingested poison to suffer its effects. The dose can be delivered in food or a liquid. You may decide that a partial dose has a reduced effect, such as allowing advantage on the saving throw or dealing only half damage on a failed save.',
+      {
+        mode: 'advantage',
+        holder: 'target',
+        rolls: [
+          {
+            category: 'savingThrow',
+            againstQuotes: ['ingested poison'],
+            purposeQuote: 'the saving throw',
+          },
+        ],
+        gates: [{ kind: 'quoted', quote: 'a partial dose' }],
+        activation: {
+          kind: 'elective',
+          quote:
+            'You may decide that a partial dose has a reduced effect, such as allowing advantage on the saving throw',
+        },
       },
-    },
-    'high',
-    {
-      basis:
-        'The print offers advantage on the save only as one example ("such as") of a reduced partial-dose effect the deciding party may choose, beside half damage on a failed save; whether it is a standing option or an illustration is the doubt, and the row records the option as an elective gated grant.',
-      notes: 'omitted (Sol O53, R1)',
-    },
-  ),
+      'high',
+      {
+        basis:
+          'Adjudicated by gpt-6.2-sol (eshyra-o5pb.4.12): replaced. The print offers advantage as one discretionary example of a reduced partial-dose effect, for ingested poison only; choosing half damage instead gives no advantage.',
+        notes: 'omitted (Sol O53, R1)',
+      },
+    ),
+    decidedBy: 'gpt-6.2-sol',
+  },
+
   row(
     'rule:range',
     0,
@@ -380,74 +391,76 @@ export const RULE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     'low',
     { notes: 'omitted (Sol O62, R1)' },
   ),
-  row(
-    'rule:using-inspiration',
-    0,
-    'If you have inspiration, you can expend it when you make an attack roll, saving throw, or ability check. Spending your inspiration gives you advantage on that roll.',
-    {
-      mode: 'advantage',
-      holder: 'any-roller',
-      rolls: [
-        {
-          category: 'attack',
-          occurrence: { kind: 'next', quote: 'that roll' },
-        },
-        {
-          category: 'savingThrow',
-          occurrence: { kind: 'next', quote: 'that roll' },
-        },
-        {
-          category: 'abilityCheck',
-          occurrence: { kind: 'next', quote: 'that roll' },
-        },
-      ],
-      gates: [{ kind: 'quoted', quote: 'If you have inspiration' }],
-      activation: {
-        kind: 'resource',
-        quote: 'you can expend it when you make an attack roll',
-      },
-    },
-    'low',
-    {
-      notes:
-        'omitted (Sol O63, R1): the inspiration tool handles the spend; the row types the roll benefit and its one-roll limit ("that roll")',
-    },
-  ),
-  row(
-    'rule:variant-encumbrance',
-    0,
-    'If you carry weight in excess of 10 times your Strength score, up to your maximum carrying capacity, you are instead heavily encumbered, which means your speed drops by 20 feet and you have disadvantage on ability checks, attack rolls, and saving throws that use Strength, Dexterity, or Constitution.',
-    {
-      mode: 'disadvantage',
-      holder: 'any-roller',
-      rolls: [
-        {
-          category: 'abilityCheck',
-          ability: ['strength', 'dexterity', 'constitution'],
-        },
-        {
-          category: 'attack',
-          ability: ['strength', 'dexterity', 'constitution'],
-        },
-        {
-          category: 'savingThrow',
-          ability: ['strength', 'dexterity', 'constitution'],
-        },
-      ],
-      gates: [
-        {
-          kind: 'quoted',
+  {
+    ...row(
+      'rule:using-inspiration',
+      0,
+      'If you have inspiration, you can expend it when you make an attack roll, saving throw, or ability check. Spending your inspiration gives you advantage on that roll.',
+      {
+        mode: 'advantage',
+        holder: 'any-roller',
+        rolls: [
+          { category: 'attack' },
+          { category: 'savingThrow' },
+          { category: 'abilityCheck' },
+        ],
+        gates: [{ kind: 'quoted', quote: 'If you have inspiration' }],
+        activation: {
+          kind: 'resource',
           quote:
-            'If you carry weight in excess of 10 times your Strength score, up to your maximum carrying capacity',
+            'you can expend it when you make an attack roll, saving throw, or ability check',
         },
-      ],
-    },
-    'low',
-    {
-      notes:
-        'omitted (Sol O64, R1); the rule is a variant the table opts into, which the print states in an earlier sentence outside this row',
-    },
-  ),
+        instanceQuote:
+          'Spending your inspiration gives you advantage on that roll',
+      },
+      'low',
+      {
+        notes:
+          'omitted (Sol O63, R1). eshyra-o5pb.4.12 item 3: the benefit is on the very roll the inspiration is spent on (instanceQuote), not a later "next" roll, and all three printed roll types can be the spend.',
+      },
+    ),
+    decidedBy: 'claude-opus-5-6',
+  },
+
+  {
+    ...row(
+      'rule:variant-encumbrance',
+      0,
+      'When you use this variant, ignore the Strength column of the Armor table. If you carry weight in excess of 5 times your Strength score, you are encumbered, which means your speed drops by 10 feet. If you carry weight in excess of 10 times your Strength score, up to your maximum carrying capacity, you are instead heavily encumbered, which means your speed drops by 20 feet and you have disadvantage on ability checks, attack rolls, and saving throws that use Strength, Dexterity, or Constitution.',
+      {
+        mode: 'disadvantage',
+        holder: 'any-roller',
+        rolls: [
+          {
+            category: 'abilityCheck',
+            ability: ['strength', 'dexterity', 'constitution'],
+          },
+          {
+            category: 'attack',
+            ability: ['strength', 'dexterity', 'constitution'],
+          },
+          {
+            category: 'savingThrow',
+            ability: ['strength', 'dexterity', 'constitution'],
+          },
+        ],
+        gates: [
+          { kind: 'quoted', quote: 'When you use this variant' },
+          {
+            kind: 'quoted',
+            quote:
+              'If you carry weight in excess of 10 times your Strength score, up to your maximum carrying capacity',
+          },
+        ],
+      },
+      'low',
+      {
+        notes:
+          'omitted (Sol O64, R1). eshyra-o5pb.4.12 item 3: the penalty exists only when the table uses this variant',
+      },
+    ),
+    decidedBy: 'claude-opus-5-6',
+  },
   row(
     'rule:vision-and-light',
     0,
@@ -507,41 +520,48 @@ export const RULE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       notes: 'omitted (Sol O67, R1); the combat range rule repeats the clause',
     },
   ),
-  row(
-    'rule:working-together',
-    0,
-    'Sometimes two or more characters team up to attempt a task. The character who’s leading the effort—or the one with the highest ability modifier—can make an ability check with advantage, reflecting the help provided by the other characters. In combat, this requires the Help action. A character can only provide help if the task is one that he or she could attempt alone. For example, trying to open a lock requires proficiency with thieves’ tools, so a character who lacks that proficiency can’t help another character in that task. Moreover, a character can help only when two or more individuals working together would actually be productive. Some tasks, such as threading a needle, are no easier with help.',
-    {
-      mode: 'advantage',
-      holder: 'quoted',
-      holderQuote:
-        'The character who’s leading the effort—or the one with the highest ability modifier',
-      rolls: [{ category: 'abilityCheck' }],
-      gates: [
-        {
-          kind: 'quoted',
-          quote: 'two or more characters team up to attempt a task',
+  {
+    ...row(
+      'rule:working-together',
+      0,
+      'Sometimes two or more characters team up to attempt a task. The character who’s leading the effort—or the one with the highest ability modifier—can make an ability check with advantage, reflecting the help provided by the other characters. In combat, this requires the Help action. A character can only provide help if the task is one that he or she could attempt alone. For example, trying to open a lock requires proficiency with thieves’ tools, so a character who lacks that proficiency can’t help another character in that task. Moreover, a character can help only when two or more individuals working together would actually be productive. Some tasks, such as threading a needle, are no easier with help.',
+      {
+        mode: 'advantage',
+        holder: 'quoted',
+        holderQuote:
+          'The character who’s leading the effort—or the one with the highest ability modifier',
+        rolls: [{ category: 'abilityCheck' }],
+        gates: [
+          {
+            kind: 'quoted',
+            quote: 'In combat, this requires the Help action',
+          },
+          {
+            kind: 'quoted',
+            quote: 'two or more characters team up to attempt a task',
+          },
+          {
+            kind: 'quoted',
+            quote:
+              'A character can only provide help if the task is one that he or she could attempt alone',
+          },
+          {
+            kind: 'quoted',
+            quote:
+              'a character can help only when two or more individuals working together would actually be productive',
+          },
+        ],
+        activation: {
+          kind: 'elective',
+          quote: 'can make an ability check with advantage',
         },
-        {
-          kind: 'quoted',
-          quote:
-            'A character can only provide help if the task is one that he or she could attempt alone',
-        },
-        {
-          kind: 'quoted',
-          quote:
-            'a character can help only when two or more individuals working together would actually be productive',
-        },
-      ],
-      activation: {
-        kind: 'elective',
-        quote: 'can make an ability check with advantage',
       },
-    },
-    'low',
-    {
-      notes:
-        'omitted (Sol O68, R1): productive assistance by eligible helpers; combat uses the Help action, which has its own typed action modifiers',
-    },
-  ),
+      'low',
+      {
+        notes:
+          'omitted (Sol O68, R1): productive assistance by eligible helpers; combat uses the Help action, which has its own typed action modifiers',
+      },
+    ),
+    decidedBy: 'claude-opus-5-6',
+  },
 ];

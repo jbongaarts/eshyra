@@ -33194,6 +33194,12 @@
                       "the cube’s Engulf"
                     ]
                   }
+                ],
+                "gates": [
+                  {
+                    "kind": "quoted",
+                    "quote": "Other creatures can enter the space, but a creature that does so"
+                  }
                 ]
               }
             ]
@@ -69980,7 +69986,8 @@
           {
             "kind": "rollModifier",
             "mode": "advantage",
-            "holder": "self",
+            "holder": "quoted",
+            "holderQuote": "A creature that drinks this vial of liquid",
             "rolls": [
               {
                 "category": "savingThrow",
@@ -80289,6 +80296,10 @@
                 ]
               }
             ],
+            "activation": {
+              "kind": "elective",
+              "quote": "As an action, you can start a performance"
+            },
             "window": {
               "kind": "until",
               "quote": "until the end of your next turn"
@@ -80324,6 +80335,10 @@
                 ]
               }
             ],
+            "activation": {
+              "kind": "elective",
+              "quote": "As an action, you can start a performance"
+            },
             "window": {
               "kind": "until",
               "quote": "until the end of your next turn"
@@ -84597,6 +84612,10 @@
                 ]
               }
             ],
+            "activation": {
+              "kind": "elective",
+              "quote": "as an action, you can emanate an aura of sunlight"
+            },
             "window": {
               "kind": "duration",
               "quote": "for the duration",
@@ -130838,6 +130857,12 @@
               "kind": "resource",
               "quote": "you can use an action and expend 1 charge"
             },
+            "gates": [
+              {
+                "kind": "quoted",
+                "quote": "While you wear it"
+              }
+            ],
             "rolls": [
               {
                 "category": "attack"
@@ -157816,7 +157841,11 @@
             "holder": "target",
             "rolls": [
               {
-                "category": "savingThrow"
+                "category": "savingThrow",
+                "againstQuotes": [
+                  "ingested poison"
+                ],
+                "purposeQuote": "the saving throw"
               }
             ],
             "gates": [
@@ -157827,7 +157856,7 @@
             ],
             "activation": {
               "kind": "elective",
-              "quote": "You may decide that a partial dose has a reduced effect"
+              "quote": "You may decide that a partial dose has a reduced effect, such as allowing advantage on the saving throw"
             }
           }
         ]
@@ -161242,25 +161271,13 @@
             "holder": "any-roller",
             "rolls": [
               {
-                "category": "attack",
-                "occurrence": {
-                  "kind": "next",
-                  "quote": "that roll"
-                }
+                "category": "attack"
               },
               {
-                "category": "savingThrow",
-                "occurrence": {
-                  "kind": "next",
-                  "quote": "that roll"
-                }
+                "category": "savingThrow"
               },
               {
-                "category": "abilityCheck",
-                "occurrence": {
-                  "kind": "next",
-                  "quote": "that roll"
-                }
+                "category": "abilityCheck"
               }
             ],
             "gates": [
@@ -161271,8 +161288,9 @@
             ],
             "activation": {
               "kind": "resource",
-              "quote": "you can expend it when you make an attack roll"
-            }
+              "quote": "you can expend it when you make an attack roll, saving throw, or ability check"
+            },
+            "instanceQuote": "Spending your inspiration gives you advantage on that roll"
           }
         ]
       }
@@ -161339,6 +161357,10 @@
               }
             ],
             "gates": [
+              {
+                "kind": "quoted",
+                "quote": "When you use this variant"
+              },
               {
                 "kind": "quoted",
                 "quote": "If you carry weight in excess of 10 times your Strength score, up to your maximum carrying capacity"
@@ -161905,6 +161927,10 @@
               }
             ],
             "gates": [
+              {
+                "kind": "quoted",
+                "quote": "In combat, this requires the Help action"
+              },
               {
                 "kind": "quoted",
                 "quote": "two or more characters team up to attempt a task"
@@ -172333,6 +172359,10 @@
                 "category": "attack"
               }
             ],
+            "target": {
+              "kind": "quoted",
+              "quote": "an affected creature or object"
+            },
             "gates": [
               {
                 "kind": "can-perceive",
@@ -177058,7 +177088,8 @@
           {
             "kind": "rollModifier",
             "mode": "advantage",
-            "holder": "target",
+            "holder": "quoted",
+            "holderQuote": "A creature that partakes of the feast",
             "rolls": [
               {
                 "category": "savingThrow",
@@ -177615,6 +177646,12 @@
             "rolls": [
               {
                 "category": "attack"
+              }
+            ],
+            "gates": [
+              {
+                "kind": "quoted",
+                "quote": "other creatures have disadvantage on attack rolls against them"
               }
             ],
             "window": {
@@ -195914,7 +195951,10 @@
               {
                 "category": "abilityCheck"
               }
-            ]
+            ],
+            "binding": {
+              "tableRowLabel": "11–20"
+            }
           },
           {
             "kind": "rollModifier",
@@ -195929,7 +195969,10 @@
                   "charisma"
                 ]
               }
-            ]
+            ],
+            "binding": {
+              "tableRowLabel": "21–30"
+            }
           },
           {
             "kind": "rollModifier",
@@ -195953,7 +195996,10 @@
                 "feet": 30,
                 "quote": "while more than 30 feet from it"
               }
-            ]
+            ],
+            "binding": {
+              "tableRowLabel": "46–55"
+            }
           },
           {
             "kind": "rollModifier",
@@ -195982,7 +196028,10 @@
                   "dexterity"
                 ]
               }
-            ]
+            ],
+            "binding": {
+              "tableRowLabel": "66–75"
+            }
           }
         ]
       }
@@ -198389,7 +198438,10 @@
               {
                 "category": "abilityCheck"
               }
-            ]
+            ],
+            "binding": {
+              "tableRowLabel": "61–70"
+            }
           }
         ]
       }
