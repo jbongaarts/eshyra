@@ -78,11 +78,11 @@ describe('loadConfig provider selection', () => {
 
   it('defaults the model per vendor and honors ESHYRA_MODEL / ESHYRA_AUDIT_MODEL', () => {
     const claude = load({ CLAUDE_CODE_OAUTH_TOKEN: 'tok' });
-    expect(claude.model).toBe('claude-opus-4-8');
-    expect(claude.auditModel).toBe('claude-haiku-4-5-20251001');
+    expect(claude.model).toBe('claude-opus-5-5');
+    expect(claude.auditModel).toBe('claude-haiku-5-5');
 
     const codex = loadConfig({}, CODEX_PRESENT);
-    expect(codex.model).toBe('gpt-6.1-sol');
+    expect(codex.model).toBe('gpt-6.2-sol');
     expect(codex.auditModel).toBe('gpt-6-luna');
 
     const overridden = load({

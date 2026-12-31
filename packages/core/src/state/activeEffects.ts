@@ -120,9 +120,7 @@ export const EFFECT_SOURCE_KINDS = [
 export type EffectSourceKind = (typeof EFFECT_SOURCE_KINDS)[number];
 
 export type EffectParticipantKind =
-  | 'character'
-  | 'combatant'
-  | 'campaign_actor';
+  'character' | 'combatant' | 'campaign_actor';
 
 export interface EffectParticipant {
   readonly kind: EffectParticipantKind;
@@ -214,10 +212,7 @@ export interface NaturalForm {
   readonly rulesRef: string;
 }
 export type EffectTargetKind =
-  | 'character'
-  | 'combatant'
-  | 'campaign_actor'
-  | 'scope';
+  'character' | 'combatant' | 'campaign_actor' | 'scope';
 
 export interface EffectMutationContext {
   readonly provenance: string;

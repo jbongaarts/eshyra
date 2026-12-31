@@ -4,10 +4,7 @@ import type { Rng } from '../orchestrator/rng.js';
 type Obj = Record<string, unknown>;
 
 export type ItemDepletionStatus =
-  | 'destroyed'
-  | 'inert'
-  | 'nonmagical'
-  | { readonly itemRef: string };
+  'destroyed' | 'inert' | 'nonmagical' | { readonly itemRef: string };
 
 export interface ItemDepletionRoll {
   readonly purpose: 'depletion' | 'regain';

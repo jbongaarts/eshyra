@@ -3,7 +3,7 @@ import { AgentSdkModelClient } from '../src/model/agentSdkClient.js';
 import { resolveLiveModelAuth } from './support/liveModelAuth.js';
 
 // Gated on either ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN (API key wins
-// when both are set). Defaults to Opus 4.8; ESHYRA_MODEL overrides. See
+// when both are set). Defaults to Opus 5.5; ESHYRA_MODEL overrides. See
 // docs/agent-sdk-auth.md and AGENTS.md.
 const liveAuth = resolveLiveModelAuth();
 

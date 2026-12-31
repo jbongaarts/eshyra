@@ -34,20 +34,20 @@
     "schema:snapshot": "tsx scripts/generate-schema-snapshot.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.5.0",
+    "@anthropic-ai/sdk": "^1.25.0",
     "better-sqlite3": "^12.11.1",
     "zod": "^4.6.7"
   },
   "optionalDependencies": {
-    "@anthropic-ai/claude-agent-sdk": "^0.3.318",
+    "@anthropic-ai/claude-agent-sdk": "^0.3.358",
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "@openai/codex-sdk": "0.166.0"
+    "@openai/codex-sdk": "0.177.1"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.11",
     "@types/pdfkit": "^0.17.7",
-    "pdfjs-dist": "^6.4.299",
-    "pdfkit": "^0.20.2",
-    "tsx": "^4.23.15"
+    "pdfjs-dist": "^6.5.438",
+    "pdfkit": "^0.21.0",
+    "tsx": "^4.23.16"
   }
 }

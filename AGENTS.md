@@ -32,7 +32,7 @@ integration tests (`model.integration.test.ts`,
 tests when the `dolt` binary is absent. Live tests run only when
 `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN` is present, gate through
 `packages/core/test/support/liveModelAuth.ts` (which never logs token values),
-and default to `claude-opus-4-8` unless `ESHYRA_MODEL` overrides. That gate's
+and default to `claude-opus-5-5` unless `ESHYRA_MODEL` overrides. That gate's
 API-key-first precedence is test-only — released *gameplay* auth is explicit and
 fails fast on ambiguity (see `docs/agent-sdk-auth.md` and `ESHYRA_AUTH_MODE`).
 Pass/skip counts grow with the suite; the gate is that nothing outside those
@@ -47,8 +47,8 @@ check asserting that build output exists. Reset with `npm run clean` (clears
 **Native dep — `better-sqlite3`** (the only compiled dependency): Node 24 LTS,
 workspace engines pinned `>=24.22.1 <25`, `@types/node` on 24.x, and
 `better-sqlite3` 12.x (the line shipping Node 24 prebuilds). CI pins Node 24, sets
-`npm_config_build_from_source=false`, and runs the CLI install smoke on Linux,
-Windows, and macOS. **An accidental source-build fallback is a regression**
+`npm_config_build_from_source=false`, and runs the CLI install smoke on Linux
+and Windows (macOS is skipped until `eshyra-hfv4` restores it). **An accidental source-build fallback is a regression**
 unless a bead explicitly changes runtime/native policy; *deliberately* moving
 dev/workspace or release-CI to source-build-first is a different decision and is
 pre-authorized by ADR 0016 under the conditions it lists. Local fix: install a
@@ -390,6 +390,10 @@ This section establishes the obligation and authority relationship. The linked
 document is the single owner of the detailed review methodology; the surrounding
 Git/PR sections remain the owner of operational branch, handoff, merge, and Bead
 lifecycle rules.
+
+In Claude Code, `.claude/hooks/review-policy-gate.mjs` blocks review actions, and
+changes made in response to review feedback, until that document has been read
+in the current context. Other agents must read it themselves.
 
 #### Handing off a PR for review
 

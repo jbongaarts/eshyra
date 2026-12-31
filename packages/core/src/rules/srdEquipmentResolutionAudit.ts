@@ -35,8 +35,7 @@
 import type { RulesPack, RulesRecord } from './types.js';
 
 export type EquipmentResolutionSource =
-  | 'starting-equipment-filter'
-  | 'class-proficiency';
+  'starting-equipment-filter' | 'class-proficiency';
 
 export interface EquipmentResolutionResult {
   readonly source: EquipmentResolutionSource;

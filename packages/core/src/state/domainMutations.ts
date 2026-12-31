@@ -847,10 +847,7 @@ export function reacquireItem(
 }
 
 export type InventoryRemovalDisposition =
-  | 'destroyed'
-  | 'dropped'
-  | 'sold'
-  | 'lost';
+  'destroyed' | 'dropped' | 'sold' | 'lost';
 
 export interface RemoveItemInput {
   readonly itemId: string;

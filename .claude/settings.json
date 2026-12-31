@@ -28,6 +28,15 @@
           }
         ],
         "matcher": ""
+      },
+      {
+        "hooks": [
+          {
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/review-policy-gate.mjs\"",
+            "type": "command"
+          }
+        ],
+        "matcher": "compact|clear"
       }
     ],
     "Stop": [
@@ -50,6 +59,38 @@
           }
         ],
         "matcher": ""
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/review-policy-gate.mjs\"",
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/review-policy-gate.mjs\"",
+            "type": "command"
+          }
+        ],
+        "matcher": "Bash|Skill|Edit|Write|NotebookEdit"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/review-policy-gate.mjs\"",
+            "type": "command"
+          }
+        ],
+        "matcher": "Read"
       }
     ]
   }

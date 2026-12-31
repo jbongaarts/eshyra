@@ -115,6 +115,12 @@ Both installers select the Release asset by edition **prefix** + target
 `--edition`/`ESHYRA_EDITION` per leg, validating each, and attaching all to the
 tagged Release alongside `sha256sums.txt` and the installer scripts.
 
+*Update 2026-12-29 (bead `eshyra-vm3b`):* pull requests temporarily build every
+edition on Linux and Windows only, because GitHub's hosted macOS arm64 capacity
+shortage cancelled jobs on most dependency PRs. Tags and `workflow_dispatch`
+still build and smoke-test the full grid, so until bead `eshyra-hfv4` restores
+the PR legs, macOS packaging regressions surface there.
+
 ## Alternatives considered
 
 ### Option B — single lean artifact + on-demand provider fetch (rejected)
@@ -153,9 +159,9 @@ single-provider artifact as too large.
   download size and CI build minutes versus one-artifact-per-platform. This is
   documented prominently in `release.yml`, `docs/cli-distribution.md`, and is the
   motivation to coordinate with **bead `eshyra-5cd6`** (artifact-size reduction):
-  trimming each agent-SDK bundle directly reduces the multiplied total. A future
-  bead may throttle the grid (e.g. build `full`/`api` only on tags, or drop
-  rarely used edition×platform legs) if the cost proves painful.
+  trimming each agent-SDK bundle directly reduces the multiplied total. The
+  grid temporarily skips macOS on pull requests (section 5); a future bead may
+  throttle it further if the cost proves painful.
 - **Neutral:** The default edition (`claude`) is byte-for-byte the prior artifact
   plus an edition segment in its name, so existing install/update flows are
   unaffected apart from the new filename.

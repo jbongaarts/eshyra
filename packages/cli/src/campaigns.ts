@@ -59,8 +59,7 @@ export interface CampaignDeps {
 
 /** A campaign resolved for `play`, or an actionable failure message. */
 export type PlayTarget =
-  | { ok: true; entry: CampaignRegistryEntry }
-  | { ok: false; message: string };
+  { ok: true; entry: CampaignRegistryEntry } | { ok: false; message: string };
 
 /** Forge a campaign database at `dbPath`: schema + a forked module template. */
 function forkNewCampaignDb(dbPath: string, deps: CampaignDeps): void {

@@ -53,12 +53,7 @@ import {
 export const ATTUNEMENT_SLOT_LIMIT = 3;
 
 export type AttunementEndReason =
-  | 'voluntary'
-  | 'distance'
-  | 'death'
-  | 'replaced'
-  | 'item_destroyed'
-  | 'other';
+  'voluntary' | 'distance' | 'death' | 'replaced' | 'item_destroyed' | 'other';
 
 export const ATTUNEMENT_END_REASONS: readonly AttunementEndReason[] = [
   'voluntary',
@@ -136,11 +131,7 @@ export class MagicItemCustodyError extends Error {
 }
 
 export type CursedCustodyMutation =
-  | 'doff'
-  | 'dropped'
-  | 'sold'
-  | 'lost'
-  | 'transfer';
+  'doff' | 'dropped' | 'sold' | 'lost' | 'transfer';
 
 /** Gate only exact source-declared possession/doff constraints. */
 export function assertInventoryCurseCustodyReady(

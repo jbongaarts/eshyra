@@ -75,11 +75,7 @@ export interface AdventureLocation {
  * impose a strict order.
  */
 export type SceneKind =
-  | 'social'
-  | 'exploration'
-  | 'combat'
-  | 'transition'
-  | 'mixed';
+  'social' | 'exploration' | 'combat' | 'transition' | 'mixed';
 
 /**
  * A scene wires together the locations, NPCs, objectives, encounters, and

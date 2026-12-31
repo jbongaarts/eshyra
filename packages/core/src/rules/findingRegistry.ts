@@ -2,11 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 export type FindingStatus =
-  | 'accepted'
-  | 'rejected'
-  | 'narrowed'
-  | 'ambiguous'
-  | 'disclosed-dependency';
+  'accepted' | 'rejected' | 'narrowed' | 'ambiguous' | 'disclosed-dependency';
 
 /**
  * Local descriptive vocabulary for how an audit fact was evidenced. This is
@@ -22,12 +18,7 @@ export type EvidenceBasis =
   | 'known-missing-source-clause';
 
 export type FindingScopeKind =
-  | 'record'
-  | 'clause'
-  | 'field'
-  | 'path'
-  | 'relationship'
-  | 'capability';
+  'record' | 'clause' | 'field' | 'path' | 'relationship' | 'capability';
 
 export interface FindingProvenance {
   auditFinding: string;

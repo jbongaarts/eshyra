@@ -211,9 +211,7 @@ function tableEntryIds(table: TableData): string[] {
 }
 
 type InitialStateTableKind =
-  | 'table-pool'
-  | 'containment-occupant'
-  | 'table-results';
+  'table-pool' | 'containment-occupant' | 'table-results';
 
 /** Which supported table-backed initial-state kind a procedure is, if any. */
 function initialStateTableKind(

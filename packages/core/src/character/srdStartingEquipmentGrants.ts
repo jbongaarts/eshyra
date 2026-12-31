@@ -54,8 +54,7 @@ export interface StartingEquipmentFilterGrant {
 }
 
 export type StartingEquipmentGrant =
-  | StartingEquipmentItemGrant
-  | StartingEquipmentFilterGrant;
+  StartingEquipmentItemGrant | StartingEquipmentFilterGrant;
 
 /** Thrown when a starting-equipment phrase has no typed resolution. */
 export class StartingEquipmentGrantError extends Error {

@@ -1,5 +1,6 @@
 # CI: build + test on a clean Node 24 Linux runner, plus focused native
-# dependency install smoke coverage on Linux, Windows, and macOS.
+# dependency install smoke coverage on Linux and Windows (macOS temporarily
+# skipped; see install-smoke).
 #
 # WHY THIS IS PINNED THE WAY IT IS (better-sqlite3 native binary):
 #
@@ -16,8 +17,8 @@
 #
 #   STRATEGY (primary path = prebuilt binary, no compiler required):
 #   - Run the full build/test gate on Node 24 LTS.
-#   - Run focused install/smoke coverage on Node 24 LTS across Linux, Windows,
-#     and macOS because the CLI is not Linux-only.
+#   - Run focused install/smoke coverage on Node 24 LTS across platforms because
+#     the CLI is not Linux-only.
 #   - Use better-sqlite3 12.x, whose release line includes Node 24 prebuilds.
 #   - Set npm_config_build_from_source=false so prebuild-install does not
 #     intentionally skip native prebuilds.
@@ -103,7 +104,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # macos-latest is TEMPORARILY SKIPPED (eshyra-vm3b): GitHub's hosted
+        # macOS arm64 capacity shortage cancels jobs that get no machine.
+        # eshyra-hfv4 owns restoring it here and in main's required checks.
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v7
 

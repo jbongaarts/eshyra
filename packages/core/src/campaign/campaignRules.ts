@@ -68,9 +68,7 @@ export function isCampaignRuleKind(value: unknown): value is CampaignRuleKind {
   );
 }
 export type CampaignRuleOrigin =
-  | 'player-authored'
-  | 'player-approved'
-  | 'oracle-supplied';
+  'player-authored' | 'player-approved' | 'oracle-supplied';
 
 export type CampaignRuleProvenance =
   | {
@@ -505,10 +503,7 @@ function compareCodePoints(left: string, right: string): number {
 }
 
 export type CampaignPrecedence =
-  | 'canonical'
-  | 'unresolved-ambiguity'
-  | 'ruling'
-  | 'house-rule';
+  'canonical' | 'unresolved-ambiguity' | 'ruling' | 'house-rule';
 
 export function precedenceOf(value: CampaignPrecedence | CampaignRule): number {
   const name: CampaignPrecedence =

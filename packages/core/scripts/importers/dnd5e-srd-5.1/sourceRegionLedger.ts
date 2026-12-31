@@ -84,10 +84,7 @@ export type SourceRegionClassification =
  *     on any such region.
  */
 export type SourceRegionEmission =
-  | 'contained'
-  | 'sentences-contained'
-  | 'structured-equivalent'
-  | 'unemitted';
+  'contained' | 'sentences-contained' | 'structured-equivalent' | 'unemitted';
 
 export interface SourceRegionLedgerEntry {
   readonly id: string;

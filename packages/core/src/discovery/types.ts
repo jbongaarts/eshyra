@@ -250,8 +250,7 @@ export type SeamQuery =
  * `ambiguityId` and `governingRecordKeys` are read from it; none is redefined.
  */
 export type ReturnedRuleProjection =
-  | CampaignRuleProjection
-  | CampaignRulingProjection;
+  CampaignRuleProjection | CampaignRulingProjection;
 
 export interface RuleJoinTrace extends StageTrace<DiscoveryCandidate> {
   /** Canonical: the seam calls this stage made, in order. */
