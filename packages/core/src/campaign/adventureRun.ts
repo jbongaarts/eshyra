@@ -33,11 +33,7 @@ const RUN_STATUSES: readonly AdventureRunStatus[] = [
 
 /** How an encounter resolved in play. */
 export type EncounterResolution =
-  | 'defeated'
-  | 'bypassed'
-  | 'fled'
-  | 'negotiated'
-  | 'other';
+  'defeated' | 'bypassed' | 'fled' | 'negotiated' | 'other';
 
 const ENCOUNTER_RESOLUTIONS: readonly EncounterResolution[] = [
   'defeated',

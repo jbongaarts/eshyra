@@ -41,19 +41,10 @@ import {
 const jsonValueColumn = jsonColumn<unknown>('mutate_state JSON value');
 
 export type MutateStateTarget =
-  | 'character'
-  | 'inventory'
-  | 'plot_flags'
-  | 'clock'
-  | 'overlay_facts';
+  'character' | 'inventory' | 'plot_flags' | 'clock' | 'overlay_facts';
 export type MutateStateOp = 'set';
 export type MutateStateValue =
-  | string
-  | number
-  | boolean
-  | null
-  | Record<string, unknown>
-  | Array<unknown>;
+  string | number | boolean | null | Record<string, unknown> | Array<unknown>;
 
 export interface MutateStateInput {
   target: MutateStateTarget;

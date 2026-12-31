@@ -71,9 +71,7 @@ export interface AbsentRulesRecordTarget {
 }
 
 export type DiagnosticTarget =
-  | RulesRecordTarget
-  | AdventureEntityTarget
-  | AbsentRulesRecordTarget;
+  RulesRecordTarget | AdventureEntityTarget | AbsentRulesRecordTarget;
 
 export interface ExplicitNone {
   readonly kind: 'none';

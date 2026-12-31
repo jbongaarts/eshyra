@@ -35,10 +35,7 @@ export interface MagicItemDurationSpec {
  * compose into alternatives.
  */
 export type MagicItemEquipmentRequirement =
-  | 'worn'
-  | 'held'
-  | 'attuned'
-  | 'on-person';
+  'worn' | 'held' | 'attuned' | 'on-person';
 
 export interface MagicItemActivationSpec {
   /**

@@ -31,10 +31,7 @@ import type { SpellClassLevelEntry } from './parseSpells.js';
 import { normalizeSpellListName } from './parseSpells.js';
 
 export type SpellListParityFindingKind =
-  | 'missing'
-  | 'extra'
-  | 'wrong-level'
-  | 'unresolved-source-name';
+  'missing' | 'extra' | 'wrong-level' | 'unresolved-source-name';
 
 export interface SpellListParityFinding {
   readonly kind: SpellListParityFindingKind;

@@ -33,6 +33,11 @@ a {
 a:hover {
   color: #b5efb6;
 }
+summary {
+  color: var(--green);
+  cursor: pointer;
+  font: 13px / 1.6 var(--mono);
+}
 a:focus-visible,
 summary:focus-visible {
   outline: 2px solid var(--gold);
@@ -128,12 +133,6 @@ h3 {
 .site-nav a {
   padding: 9px 13px;
   text-decoration: none;
-}
-.site-nav a:hover,
-.site-nav a[aria-current="page"],
-.site-nav a[aria-current="location"] {
-  background: var(--green);
-  color: var(--bg);
 }
 .location-bar {
   display: flex;
@@ -282,14 +281,6 @@ h3 {
   color: var(--ink);
   text-decoration: none;
 }
-.essay-card :where(h3) a:hover {
-  color: var(--green);
-}
-.essay-card p:not(.eyebrow) {
-  line-height: 1.55;
-  max-width: 43rem;
-  color: #c8cfcc;
-}
 .essay-card .text-link {
   margin-top: 14px;
 }
@@ -375,11 +366,6 @@ h3 {
   border-top: 1px solid var(--line);
   padding-top: 18px;
 }
-summary {
-  color: var(--green);
-  cursor: pointer;
-  font: 13px / 1.6 var(--mono);
-}
 .provenance > div {
   padding-top: 24px;
 }
@@ -444,8 +430,10 @@ blockquote {
 .site-footer p {
   flex: 1;
 }
-.site-footer > a:last-child {
-  text-decoration: none;
+.essay-card p:not(.eyebrow) {
+  line-height: 1.55;
+  max-width: 43rem;
+  color: #c8cfcc;
 }
 .essay-index {
   max-width: 1040px;
@@ -514,10 +502,6 @@ blockquote {
   font-size: 10px;
   padding-top: 2px;
 }
-.contents-list a:hover {
-  color: var(--green);
-  text-decoration: underline;
-}
 .contents-mobile {
   display: none;
 }
@@ -551,9 +535,6 @@ blockquote {
   color: inherit;
   text-decoration: none;
 }
-.article :where(h2) a:hover {
-  color: var(--green);
-}
 .article h3 {
   margin: 32px 0 18px;
   font-size: 1.55rem;
@@ -579,6 +560,26 @@ blockquote {
   margin-bottom: 32px;
 }
 .doc-nav a {
+  text-decoration: none;
+}
+/* Link states follow every base link rule (ascending specificity). */
+.site-nav a:hover,
+.site-nav a[aria-current="page"],
+.site-nav a[aria-current="location"] {
+  background: var(--green);
+  color: var(--bg);
+}
+.essay-card :where(h3) a:hover {
+  color: var(--green);
+}
+.contents-list a:hover {
+  color: var(--green);
+  text-decoration: underline;
+}
+.article :where(h2) a:hover {
+  color: var(--green);
+}
+.site-footer > a:last-child {
   text-decoration: none;
 }
 .doc-nav-foot {
@@ -705,11 +706,6 @@ blockquote {
   }
 }
 @media (max-width: 640px) {
-  /* Anchor the aside to its paragraph on narrow screens so wrapping the
-     marker cannot send the bubble outside the reading column. */
-  .article p:has(.tip) {
-    position: relative;
-  }
   .tip {
     position: static;
   }
@@ -826,6 +822,11 @@ blockquote {
   }
   .site-footer p {
     flex-basis: 60%;
+  }
+  /* Anchor the aside to its paragraph on narrow screens so wrapping the
+     marker cannot send the bubble outside the reading column. */
+  .article p:has(.tip) {
+    position: relative;
   }
   .essay-index {
     padding: 40px 8px 0;

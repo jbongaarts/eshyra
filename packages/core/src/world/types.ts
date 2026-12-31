@@ -6,11 +6,7 @@
 
 /** License class governing how a pack may be shipped, hosted, and shared. */
 export type PackLicenseClass =
-  | 'open'
-  | 'public-domain'
-  | 'original'
-  | 'publisher-licensed'
-  | 'user-private';
+  'open' | 'public-domain' | 'original' | 'publisher-licensed' | 'user-private';
 
 export type PackType = 'adventure' | 'setting' | 'bestiary' | 'mixed';
 

@@ -65,10 +65,7 @@ export type AbilityScoreName =
  * assignment from six validated canonical dice results.
  */
 export type AbilityScoreMethod =
-  | 'point_buy'
-  | 'standard_array'
-  | 'manual'
-  | 'rolled';
+  'point_buy' | 'standard_array' | 'manual' | 'rolled';
 
 export type AbilityScores = Readonly<Record<AbilityScoreName, number>>;
 
