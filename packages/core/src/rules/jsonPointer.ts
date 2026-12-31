@@ -18,8 +18,7 @@ const ARRAY_INDEX = /^(?:0|[1-9]\d*)$/;
 const INVALID_ESCAPE = /~(?![01])/;
 
 export type JsonPointerResolution =
-  | { readonly found: true; readonly value: unknown }
-  | { readonly found: false };
+  { readonly found: true; readonly value: unknown } | { readonly found: false };
 
 export function resolveJsonPointer(
   data: unknown,

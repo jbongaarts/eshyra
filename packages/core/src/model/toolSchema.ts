@@ -22,13 +22,7 @@
 
 /** A primitive or composite JSON-Schema type tag. */
 export type JsonSchemaType =
-  | 'string'
-  | 'number'
-  | 'integer'
-  | 'boolean'
-  | 'object'
-  | 'array'
-  | 'null';
+  'string' | 'number' | 'integer' | 'boolean' | 'object' | 'array' | 'null';
 
 /**
  * A JSON-Schema-like fragment. All fields are optional so this can describe a

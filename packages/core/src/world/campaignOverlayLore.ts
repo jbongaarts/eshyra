@@ -47,11 +47,7 @@ export type OverlayLoreSource =
 
 export type OverlayLoreScope = 'scene' | 'session' | 'campaign';
 export type OverlayLoreSignificance =
-  | 'atmosphere'
-  | 'continuity'
-  | 'clue'
-  | 'hook'
-  | 'consequence';
+  'atmosphere' | 'continuity' | 'clue' | 'hook' | 'consequence';
 export type OverlayLoreVisibility = 'player_visible' | 'dm_only' | 'mixed';
 
 export interface CampaignOverlayLoreRecord {

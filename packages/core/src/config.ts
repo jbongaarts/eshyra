@@ -25,10 +25,7 @@ import {
  *                     `OpenAiNativeModelClient`.
  */
 export type GameplayProvider =
-  | 'claude-sub'
-  | 'codex-sub'
-  | 'anthropic-api'
-  | 'openai-api';
+  'claude-sub' | 'codex-sub' | 'anthropic-api' | 'openai-api';
 
 /** All gameplay providers, in a stable order (used for messages and tests). */
 export const GAMEPLAY_PROVIDERS: readonly GameplayProvider[] = [

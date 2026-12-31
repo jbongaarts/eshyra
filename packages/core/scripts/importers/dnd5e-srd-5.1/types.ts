@@ -357,13 +357,7 @@ export interface TableExtraction {
  *   - `pack`: an Equipment Pack bundle (cost + verbatim contents description).
  */
 export type EquipmentCategory =
-  | 'weapon'
-  | 'armor'
-  | 'tool'
-  | 'gear'
-  | 'mount'
-  | 'vehicle'
-  | 'pack';
+  'weapon' | 'armor' | 'tool' | 'gear' | 'mount' | 'vehicle' | 'pack';
 
 /**
  * An equipment entry as extracted from the SRD source, before conversion to a

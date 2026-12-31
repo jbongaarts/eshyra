@@ -123,11 +123,7 @@ export interface UsageOwnerInput {
 }
 
 export type UsageResetKind =
-  | 'recharge_roll'
-  | 'short_rest'
-  | 'short_or_long_rest'
-  | 'long_rest'
-  | 'dawn';
+  'recharge_roll' | 'short_rest' | 'short_or_long_rest' | 'long_rest' | 'dawn';
 
 export type UsageResetEvent = 'short_rest' | 'long_rest' | 'dawn';
 

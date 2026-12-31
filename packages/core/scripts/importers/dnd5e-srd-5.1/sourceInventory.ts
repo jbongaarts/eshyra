@@ -48,18 +48,11 @@ import type { PageText } from './types.js';
 
 /** Typography tier of an inventoried heading (see module header for bands). */
 export type SourceTier =
-  | 'chapter'
-  | 'section'
-  | 'subsection'
-  | 'leaf'
-  | 'sidebar';
+  'chapter' | 'section' | 'subsection' | 'leaf' | 'sidebar';
 
 /** Structural shape of an inventoried source item. */
 export type SourceStructure =
-  | 'heading'
-  | 'table-caption'
-  | 'stat-block'
-  | 'table-shape';
+  'heading' | 'table-caption' | 'stat-block' | 'table-shape';
 
 export interface SourceInventoryItem {
   /** Page the item starts on (PDF page number, 1-based). */

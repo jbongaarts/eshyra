@@ -33,10 +33,7 @@ export type CombatantLifeStatus =
  *  never does, so the adapter restores the natural form in the same
  *  transaction (the pure transition only keeps the creature from dying). */
 export type ZeroHpRule =
-  | 'vanish'
-  | 'vanish-bonded'
-  | 'revert-object'
-  | 'revert-form';
+  'vanish' | 'vanish-bonded' | 'revert-object' | 'revert-form';
 
 /** True when the creature leaves play (becomes absent) at 0 hit points:
  *  vanishes, or reverts to an object. It cannot be present, or admitted, at

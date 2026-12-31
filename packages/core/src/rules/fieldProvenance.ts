@@ -76,9 +76,7 @@ import {
  * fails — see `assertFieldProvenanceCoverage`.
  */
 export type FieldProvenanceClass =
-  | 'source-prose'
-  | 'source-derived'
-  | 'compiler-projection';
+  'source-prose' | 'source-derived' | 'compiler-projection';
 
 export const FIELD_PROVENANCE_CLASSES: readonly FieldProvenanceClass[] = [
   'source-prose',

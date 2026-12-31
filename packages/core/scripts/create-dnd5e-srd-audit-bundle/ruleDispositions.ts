@@ -1668,9 +1668,7 @@ export interface RuleImplementationEvidence {
 }
 
 export type RuleCoverageChannel =
-  | 'implementation'
-  | 'knownLimit'
-  | 'noRuntimeStatement';
+  'implementation' | 'knownLimit' | 'noRuntimeStatement';
 
 export interface RuleProcedureCoverage {
   readonly implementation?: RuleImplementationEvidence;

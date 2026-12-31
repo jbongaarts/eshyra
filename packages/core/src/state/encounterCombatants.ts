@@ -42,18 +42,11 @@ import { closeOpenShortRestRecoveryWindows } from './rest.js';
 import type { RollEvidence } from './rollEvidence.js';
 
 export type CombatInstanceStatus =
-  | 'active'
-  | 'completed'
-  | 'abandoned'
-  | 'fled'
-  | 'interrupted';
+  'active' | 'completed' | 'abandoned' | 'fled' | 'interrupted';
 
 export type ActorKind = 'npc' | 'creature' | 'monster' | 'companion' | 'other';
 export type ActorSourceKind =
-  | 'module_npc'
-  | 'module_creature'
-  | 'encounter_instance'
-  | 'campaign_created';
+  'module_npc' | 'module_creature' | 'encounter_instance' | 'campaign_created';
 export type ActorStatus =
   | 'alive'
   | 'dead'
@@ -69,10 +62,7 @@ export type ActorStatus =
    *  conditions and its lifecycle. Campaign actors only; engine-owned. */
   | 'pocketed';
 export type CombatantIdentityKind =
-  | 'encounter_instance'
-  | 'module_npc'
-  | 'module_creature'
-  | 'campaign_actor';
+  'encounter_instance' | 'module_npc' | 'module_creature' | 'campaign_actor';
 export type CombatantStatus =
   | 'alive'
   | 'dead'

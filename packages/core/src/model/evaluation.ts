@@ -336,11 +336,7 @@ export interface ModelTierEvaluationPhase {
 }
 
 export type ModelTierScenarioTurnKind =
-  | 'dialogue'
-  | 'travel'
-  | 'exploration'
-  | 'combat'
-  | 'save_or_check';
+  'dialogue' | 'travel' | 'exploration' | 'combat' | 'save_or_check';
 
 export interface ModelTierScenarioTurn {
   readonly id: string;

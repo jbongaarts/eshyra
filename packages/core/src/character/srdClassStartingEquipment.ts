@@ -46,8 +46,7 @@ export interface StartingEquipmentGrant {
 
 /** One starting-equipment entry: a choose-one group or a fixed grant. */
 export type StartingEquipmentEntry =
-  | StartingEquipmentChoice
-  | StartingEquipmentGrant;
+  StartingEquipmentChoice | StartingEquipmentGrant;
 
 /** The structured starting-equipment oracle for one class. */
 export interface ClassStartingEquipment {

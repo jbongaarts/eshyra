@@ -13,14 +13,10 @@ export type CharacterChronicleCategory =
   | 'other';
 
 export type CharacterChroniclePortability =
-  | 'portable'
-  | 'campaign-local'
-  | 'archived';
+  'portable' | 'campaign-local' | 'archived';
 
 export type CharacterChronicleVisibility =
-  | 'player-visible'
-  | 'dm-only'
-  | 'private';
+  'player-visible' | 'dm-only' | 'private';
 
 export type CharacterChronicleTruthStatus =
   | 'remembered'

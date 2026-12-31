@@ -37,9 +37,7 @@ import {
  * exercise the responsibility the repair actually changed, or say it cannot.
  */
 export type BlockerRepairStatus =
-  | 'repaired'
-  | 'unrepaired'
-  | 'not-discriminable';
+  'repaired' | 'unrepaired' | 'not-discriminable';
 
 export interface BlockerRepairObservation {
   readonly blockerId: 'B1' | 'B2' | 'B3' | 'B4' | 'B5';
