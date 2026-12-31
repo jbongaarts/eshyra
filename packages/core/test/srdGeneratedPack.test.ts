@@ -676,7 +676,7 @@ const EXPECTED_PARTIAL_FIELDS: ReadonlyArray<{
   {
     kind: 'equipment',
     field: 'mechanics',
-    missingCount: 218,
+    missingCount: 213,
     totalInKind: 219,
   },
   {
@@ -783,7 +783,7 @@ const EXPECTED_PARTIAL_FIELDS: ReadonlyArray<{
   // eshyra-o9bd.19.3.1.1 (O5): four option-bearing features no longer carry
   // parent mechanics derived from one option's prose (defensive-tactics,
   // hunters-prey, superior-hunters-defense, warlock pact-boon).
-  { kind: 'feature', field: 'mechanics', missingCount: 51, totalInKind: 179 },
+  { kind: 'feature', field: 'mechanics', missingCount: 50, totalInKind: 179 },
   // eshyra-o9bd.19.2.1.3.1: the end-of-chapter option-list section a feature
   // body points to, kept apart from `description` as one verbatim span. Only
   // feature:warlock:eldritch-invocations has one in SRD 5.1 (Cleric's Destroy
@@ -924,6 +924,9 @@ const EXPECTED_PARTIAL_FIELDS: ReadonlyArray<{
     missingCount: 324,
     totalInKind: 325,
   },
+  // Rules and tables whose printed advantage or disadvantage the modifier
+  // census types (eshyra-o5pb.4.11).
+  { kind: 'rule', field: 'mechanics', missingCount: 308, totalInKind: 325 },
   {
     kind: 'rule',
     field: 'skillsByAbility',
@@ -1032,6 +1035,7 @@ const EXPECTED_PARTIAL_FIELDS: ReadonlyArray<{
     missingCount: 108,
     totalInKind: 109,
   },
+  { kind: 'table', field: 'mechanics', missingCount: 107, totalInKind: 109 },
   // Semantic table projections. The first slice (eshyra-o9bd.7) projected the
   // feature-owned Destroy Undead / Beast Shapes tables and the Races Draconic
   // Ancestry table; the eshyra-o9bd.7.1–.7.4 children add price/service,
@@ -1632,7 +1636,7 @@ describe('D&D 5e SRD 5.1 committed pack', () => {
         duration: 'rest-of-turn',
         ruleRef: 'rule:opportunity-attacks',
       });
-      // Help's two advantage grants are census rows, bound to their choice option,
+      // Help's two advantage grants are census rows, bound to the use of Help that made them,
       // each limited to the one roll the print names (next check / first attack).
       expect(actionEffects('action:help')).toEqual(
         expect.arrayContaining([
@@ -1645,7 +1649,12 @@ describe('D&D 5e SRD 5.1 committed pack', () => {
                 occurrence: { kind: 'next', quote: 'the next ability check' },
               }),
             ],
-            binding: { choiceOptionId: 'aid-task' },
+            holder: 'target',
+            binding: {
+              optionQuote:
+                'When you take the Help action, the creature you aid gains advantage on the next ability check',
+            },
+            instanceQuote: 'the creature you aid gains advantage',
           }),
           expect.objectContaining({
             kind: 'rollModifier',
@@ -1656,7 +1665,16 @@ describe('D&D 5e SRD 5.1 committed pack', () => {
                 occurrence: { kind: 'first', quote: 'the first attack roll' },
               }),
             ],
-            binding: { choiceOptionId: 'aid-attack' },
+            holder: 'target',
+            // The one enemy nominated by this use of Help, not any enemy
+            // within 5 feet of the helper.
+            target: { kind: 'record-target', quote: 'the target' },
+            binding: {
+              optionQuote:
+                'Alternatively, you can aid a friendly creature in attacking a creature within 5 feet of you',
+            },
+            instanceQuote:
+              'If your ally attacks the target before your next turn',
           }),
         ]),
       );
@@ -1799,9 +1817,10 @@ describe('D&D 5e SRD 5.1 committed pack', () => {
       expect(activeLevel5Effects).toEqual(
         expect.arrayContaining([
           {
-            kind: 'abilityCheckModifier',
-            subject: 'conditioned',
+            kind: 'rollModifier',
             mode: 'disadvantage',
+            holder: 'self',
+            rolls: [{ category: 'abilityCheck' }],
           },
           {
             kind: 'speedMultiplier',
@@ -1809,15 +1828,16 @@ describe('D&D 5e SRD 5.1 committed pack', () => {
             multiplier: 0.5,
           },
           {
-            kind: 'attackRollModifier',
-            subject: 'conditioned',
+            kind: 'rollModifier',
             mode: 'disadvantage',
+            holder: 'self',
+            rolls: [{ category: 'attack' }],
           },
           {
-            kind: 'savingThrowModifier',
-            subject: 'conditioned',
+            kind: 'rollModifier',
             mode: 'disadvantage',
-            roll: 'saving-throw',
+            holder: 'self',
+            rolls: [{ category: 'savingThrow' }],
           },
           {
             kind: 'hitPointMaximumMultiplier',

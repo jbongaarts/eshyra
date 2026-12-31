@@ -70,6 +70,25 @@ function extraction(name: string, description?: string): MagicItemExtraction {
   };
 }
 
+/**
+ * The derived mechanics plus the roll modifiers the modifier census writes on
+ * the emitted record (ADR 0021): an operation may apply either.
+ */
+function emittedMechanics(name: string) {
+  const mechanics = deriveMagicItemConsumableMechanics(extraction(name));
+  const record = magicItems.find((item) => item.name === name)?.data as
+    | { mechanics?: { effects?: { id?: string; kind: string }[] } }
+    | undefined;
+  const modifiers = (record?.mechanics?.effects ?? []).filter(
+    (entry) =>
+      entry.kind === 'rollModifier' &&
+      !mechanics?.effects?.some(({ id }) => id === entry.id),
+  );
+  return mechanics === undefined || modifiers.length === 0
+    ? mechanics
+    : { ...mechanics, effects: [...(mechanics.effects ?? []), ...modifiers] };
+}
+
 describe('magic-item M1 consumables', () => {
   it('pins exact 31-record reviewed membership and accepts every source record', () => {
     expect(EXPECTED_MAGIC_ITEM_CONSUMABLE_NAMES.size).toBe(31);
@@ -112,7 +131,7 @@ describe('magic-item M1 consumables', () => {
 
   it('binds every operation to declared economies and effects', () => {
     for (const name of REVIEWED_M1_NAMES) {
-      const mechanics = deriveMagicItemConsumableMechanics(extraction(name));
+      const mechanics = emittedMechanics(name);
       const economyIds = new Set(Object.keys(mechanics?.economies ?? {}));
       const effectIds = new Set(
         mechanics?.effects?.flatMap((entry) =>
@@ -135,7 +154,7 @@ describe('magic-item M1 consumables', () => {
   it('passes the canonical magic-item mechanics schema for every member', () => {
     for (const name of REVIEWED_M1_NAMES) {
       const source = magicItems.find((item) => item.name === name);
-      const mechanics = deriveMagicItemConsumableMechanics(extraction(name));
+      const mechanics = emittedMechanics(name);
       expect(source, name).toBeDefined();
       expect(() =>
         validateRecordKindSchema(

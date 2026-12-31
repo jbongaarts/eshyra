@@ -557,6 +557,8 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         {
           category: 'savingThrow',
           ability: ['wisdom'],
+          purposeQuote:
+            'succeed on a DC 17 Wisdom saving throw or be trapped in the flask',
         },
       ],
       gates: [
@@ -566,10 +568,10 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         },
       ],
     },
-    decidedBy: 'claude-sonnet-5-5',
+    decidedBy: 'claude-opus-5-6',
     ambiguity: 'low',
     notes:
-      'Re-decided on the extended schema (eshyra-o5pb.4.5): the prior-trapping condition is a quoted gate rather than a "while" window (it is a condition, not a span). Old: roll "the DC 17 Wisdom saving throw to avoid being trapped in the flask", condition "target has been trapped by this flask before".',
+      'The roll is the item’s own trapping save, named by purposeQuote, not every save of that ability (eshyra-o5pb.4.11; restores the trapped in the flask scope). Re-decided on the extended schema (eshyra-o5pb.4.5): the prior-trapping condition is a quoted gate rather than a "while" window (it is a condition, not a span). Old: roll "the DC 17 Wisdom saving throw to avoid being trapped in the flask", condition "target has been trapped by this flask before".',
   },
   {
     recordKey: 'magic-item:mantle-of-spell-resistance',
@@ -610,6 +612,8 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         {
           category: 'savingThrow',
           ability: ['charisma'],
+          purposeQuote:
+            'succeed on a DC 15 Charisma saving throw or be trapped',
         },
       ],
       gates: [
@@ -619,10 +623,10 @@ export const ITEM_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
         },
       ],
     },
-    decidedBy: 'claude-sonnet-5-5',
+    decidedBy: 'claude-opus-5-6',
     ambiguity: 'low',
     notes:
-      'Re-decided on the extended schema (eshyra-o5pb.4.5): the knows-the-mirror condition is a quoted gate rather than a "while" window. Old: roll "the DC 15 Charisma saving throw to avoid being trapped in the mirror", condition "creature knows mirror’s nature".',
+      'The roll is the item’s own trapping save, named by purposeQuote, not every save of that ability (eshyra-o5pb.4.11; restores the trapped in the mirror scope). Re-decided on the extended schema (eshyra-o5pb.4.5): the knows-the-mirror condition is a quoted gate rather than a "while" window. Old: roll "the DC 15 Charisma saving throw to avoid being trapped in the mirror", condition "creature knows mirror’s nature".',
   },
   {
     recordKey: 'magic-item:necklace-of-adaptation',

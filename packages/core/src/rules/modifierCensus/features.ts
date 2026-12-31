@@ -885,10 +885,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       ],
       activation: { kind: 'reaction', quote: 'you can use your reaction' },
       binding: {
-        choiceRef: {
-          recordKey: 'feature:fighter:fighting-style',
-          optionId: 'fighting-style:protection',
-        },
+        choiceOptionId: 'fighting-style:protection',
       },
     },
     decidedBy: DECIDER,
@@ -896,7 +893,7 @@ export const FEATURE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
     basis:
       'Same reading as the Paladin row, which Sol adjudicated (eshyra-o5pb.4.7 A7): the attack roll belongs to the protected target, distance and other-than-self describe that target, the shield belongs to the reacting fighter and the visibility gate describes the attacker.',
     notes:
-      'omitted (Sol O36, R1): the Champion record types its own copy of the Fighter option but no modifier. The row quotes the option text at choices[0].options[4] (proseAt) and binds by choiceRef to the Fighter option the Champion inherits ("a second option from the Fighter Fighting Style class feature"); the Fighter keeps its own staged procedure and gets no row.',
+      'omitted (Sol O36, R1): the Champion record types its own copy of the Fighter option but no modifier. The row quotes the option text at choices[0].options[4] (proseAt) and binds to that option by the same id the Fighter Fighting Style feature uses; the Fighter keeps its own staged procedure and gets no row.',
   },
   {
     recordKey: 'feature:circle-of-the-land:lands-stride',

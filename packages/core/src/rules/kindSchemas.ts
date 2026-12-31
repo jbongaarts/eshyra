@@ -2639,33 +2639,17 @@ export function validateRollModifierValue(value: Obj, path: string): void {
     const bindingPath = `${path}.binding`;
     requireOnlyKeys(
       binding,
-      ['choiceOptionId', 'choiceRef', 'stateId', 'optionQuote'],
+      ['choiceOptionId', 'stateId', 'optionQuote'],
       bindingPath,
     );
     if (
       binding.choiceOptionId === undefined &&
-      binding.choiceRef === undefined &&
       binding.stateId === undefined &&
       binding.optionQuote === undefined
     ) {
       throw new RulesPackError(
         `${bindingPath} must name a choiceOptionId, a stateId or an optionQuote`,
       );
-    }
-    const choiceRef = optObjectField(binding, 'choiceRef', bindingPath);
-    if (choiceRef !== undefined) {
-      const refPath = `${bindingPath}.choiceRef`;
-      requireOnlyKeys(choiceRef, ['recordKey', 'optionId'], refPath);
-      reqTrimmedStr(choiceRef, 'recordKey', refPath);
-      reqTrimmedStr(choiceRef, 'optionId', refPath);
-      if (
-        binding.choiceOptionId !== undefined ||
-        binding.optionQuote !== undefined
-      ) {
-        throw new RulesPackError(
-          `${bindingPath}.choiceRef is exclusive with choiceOptionId and optionQuote`,
-        );
-      }
     }
     if (binding.optionQuote !== undefined) {
       if (binding.choiceOptionId !== undefined) {

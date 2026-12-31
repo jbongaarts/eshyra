@@ -59,14 +59,46 @@ describe('corrected creature accepted-prose entries (eshyra-o9bd.18.7.9)', () =>
       kind: 'recklessAttack',
       activation: { timing: 'start-of-turn', optional: true },
     };
+    // Both sides of the bargain, beside the procedure and tied to the same
+    // start-of-turn election: its own melee weapon attacks this turn, and
+    // every attack against it until its next turn starts.
+    const bargain = (name: string) => {
+      const activation = {
+        kind: 'elective',
+        quote: `At the start of its turn, the ${name} can gain advantage`,
+      };
+      return [
+        recklessAttack,
+        {
+          kind: 'rollModifier',
+          mode: 'advantage',
+          holder: 'self',
+          rolls: [{ category: 'attack', attackForm: ['melee', 'weapon'] }],
+          activation,
+          window: {
+            kind: 'duration',
+            quote: 'during that turn',
+            duration: { kind: 'special' },
+          },
+        },
+        {
+          kind: 'rollModifier',
+          mode: 'advantage',
+          holder: 'attackers-against-holder',
+          rolls: [{ category: 'attack' }],
+          activation,
+          window: { kind: 'until', quote: 'until the start of its next turn' },
+        },
+      ];
+    };
     expect(
       creatureEntry('creature:berserker', 'traits', 'Reckless').mechanics
         ?.effects,
-    ).toEqual([recklessAttack]);
+    ).toEqual(bargain('berserker'));
     expect(
       creatureEntry('creature:minotaur', 'traits', 'Reckless').mechanics
         ?.effects,
-    ).toEqual([recklessAttack]);
+    ).toEqual(bargain('minotaur'));
 
     const recklessRefs = getBundledDnd5eSrdPack().records.flatMap((record) => {
       if (record.kind !== 'creature') return [];

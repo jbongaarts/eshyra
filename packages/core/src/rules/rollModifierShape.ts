@@ -39,9 +39,7 @@
  * Round eshyra-o5pb.4.10 (Sol final review R1, R5) added:
  * 18. mode `suppress` + `suppresses` + `suppressQuote` (the print forbids
  *     advantage and/or disadvantage, e.g. Elusive).
- * 19. `binding.choiceRef` ({ recordKey, optionId }): an option owned by
- *     another record (inherited options).
- * 20. `endsWhen[]` (early termination), `selectionQuote` (holder chosen at a
+ * 19. `endsWhen[]` (early termination), `selectionQuote` (holder chosen at a
  *     printed moment) and `instanceQuote` (beneficiary and target bound to
  *     the same use). All three are walked by `rollModifierQuotes`.
  * Adding a value: if the print needs a value outside an enum, add it to the
@@ -333,15 +331,6 @@ export interface RollModifierWindow {
 export interface RollModifierBinding {
   /** Option id of a choice already typed on the record. */
   readonly choiceOptionId?: string;
-  /**
-   * An option owned by ANOTHER record (an inherited option, e.g. Champion's
-   * Additional Fighting Style naming the Fighter's fighting-style:protection).
-   * Exclusive with `choiceOptionId` and `optionQuote`.
-   */
-  readonly choiceRef?: {
-    readonly recordKey: string;
-    readonly optionId: string;
-  };
   /** Id of a state already typed on the record. */
   readonly stateId?: string;
   /** Verbatim option name when no typed choice exists; not with choiceOptionId. */

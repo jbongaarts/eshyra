@@ -813,18 +813,24 @@ describe('magic-item effect source agreement (eshyra-o9bd.19.4.5.1)', () => {
     // Review 19.4.5.13 S1: a procedure-local save modifier stays scoped to its
     // item's trapping save ("advantage on the saving throw" / "This saving
     // throw"), not every save of the same ability.
-    for (const [item, id, ability] of [
-      ['magic-item:iron-flask', 'c2-residual-iron-flask-known-save', 'wisdom'],
+    for (const [item, id, ability, purposeQuote] of [
+      [
+        'magic-item:iron-flask',
+        'c2-residual-iron-flask-known-save',
+        'wisdom',
+        'succeed on a DC 17 Wisdom saving throw or be trapped in the flask',
+      ],
       [
         'magic-item:mirror-of-life-trapping',
         'c2-residual-mirror-known-save',
         'charisma',
+        'succeed on a DC 15 Charisma saving throw or be trapped',
       ],
     ] as const) {
       const modifier = effect(item, id);
       expect(modifier.kind, id).toBe('rollModifier');
       expect(modifier.rolls, id).toEqual([
-        { category: 'savingThrow', ability: [ability] },
+        { category: 'savingThrow', ability: [ability], purposeQuote },
       ]);
     }
     // Ring of Elemental Command: each plane's dominate monster belongs only to
@@ -1409,6 +1415,82 @@ describe('magic-item effects are faithful or absent (eshyra-o9bd.19.4.5.8)', () 
     },
   );
 
+  it('magic-item:holy-avenger grants the aura to the wielder and to friendly creatures in it', () => {
+    // "You and all creatures friendly to you in the aura have advantage on
+    // saving throws against spells and other magical effects."
+    const grant = {
+      kind: 'rollModifier',
+      mode: 'advantage',
+      area: {
+        shape: 'radius',
+        feet: 10,
+        upgrades: [{ feet: 30 }],
+      },
+      rolls: [
+        {
+          category: 'savingThrow',
+          againstQuotes: ['spells and other magical effects'],
+        },
+      ],
+      window: { kind: 'while', quote: 'While you hold the drawn sword' },
+    };
+    expect(
+      parentEffect(
+        'magic-item:holy-avenger',
+        'c2-residual-holy-avenger-aura-saves',
+      ),
+    ).toMatchObject({ ...grant, holder: 'self' });
+    expect(
+      parentEffect(
+        'magic-item:holy-avenger',
+        'c2-residual-holy-avenger-aura-allies-saves',
+      ),
+    ).toMatchObject({ ...grant, holder: 'allies-of-self' });
+  });
+
+  it('magic-item:wand-of-binding keeps the printed payment of each Assisted Escape branch', () => {
+    // The save branch costs a reaction and 1 charge; the grapple branch costs
+    // 1 charge and prints no reaction.
+    expect(
+      (
+        parentEffect(
+          'magic-item:wand-of-binding',
+          'c2-residual-assisted-escape-save',
+        ) as Obj
+      ).activation,
+    ).toEqual({
+      kind: 'reaction',
+      quote: 'you can use your reaction to expend 1 charge',
+    });
+    expect(
+      (
+        parentEffect(
+          'magic-item:wand-of-binding',
+          'c2-residual-assisted-escape-check',
+        ) as Obj
+      ).activation,
+    ).toEqual({ kind: 'resource', quote: 'you can expend 1 charge' });
+  });
+
+  it('magic-item:potion-of-climbing carries its one printed advantage once, shared by the drink operation and the readiness clause', () => {
+    const potion = getBundledDnd5eSrdPack().records.find(
+      (record) => record.key === 'magic-item:potion-of-climbing',
+    );
+    const mechanics = (potion?.data as Obj | undefined)?.mechanics as {
+      effects: Obj[];
+    };
+    const grants = mechanics.effects.filter(
+      (entry) => entry.kind === 'rollModifier',
+    );
+    expect(grants.map((entry) => entry.id)).toEqual([
+      'c2-residual-potion-climb-checks',
+    ]);
+    const { effects: _effects, ...consumers } = mechanics;
+    const json = JSON.stringify(consumers);
+    expect(json).toContain('c2-residual-potion-climb-checks');
+    expect(json).not.toContain('climb-advantage');
+  });
+
   it('magic-item:oathbow types its printed ranged attack scope', () => {
     // "When you make a ranged attack roll with this weapon": the ranged
     // attack scope is typed, not left in prose.
@@ -1436,7 +1518,40 @@ describe('magic-item effects are faithful or absent (eshyra-o9bd.19.4.5.8)', () 
       'c2-blow-horn-payload',
     ) as Obj;
     expect(horn.glassOrCrystalDamageDice).toBe('10d6');
-    expect(horn.glassOrCrystalSaveMode).toBe('disadvantage');
+    expect(horn.effects).toEqual([
+      expect.objectContaining({
+        kind: 'rollModifier',
+        mode: 'disadvantage',
+        holder: 'quoted',
+        holderQuote: 'Creatures and objects made of glass or crystal',
+        rolls: [
+          expect.objectContaining({
+            category: 'savingThrow',
+            ability: ['constitution'],
+          }),
+        ],
+      }),
+    ]);
+    // Staff of Withering: a FAILED save, for 1 hour, on Strength or
+    // Constitution checks and saves.
+    const withering = parentEffect(
+      'magic-item:staff-of-withering',
+      'c2-withering-strike-payload',
+    ) as Obj;
+    expect(withering.effects).toEqual([
+      expect.objectContaining({
+        mode: 'disadvantage',
+        holder: 'target',
+        rolls: [
+          { category: 'abilityCheck', ability: ['strength', 'constitution'] },
+          { category: 'savingThrow', ability: ['strength', 'constitution'] },
+        ],
+        gates: [expect.objectContaining({ kind: 'on-failed-save' })],
+        window: expect.objectContaining({
+          duration: { kind: 'timed', amount: 1, unit: 'hour' },
+        }),
+      }),
+    ]);
     // Ring of the Ram: the push is directional ("away from you").
     expect(
       (

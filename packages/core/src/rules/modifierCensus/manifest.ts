@@ -85,6 +85,18 @@ export const MODIFIER_CENSUS_MANIFEST: readonly ModifierCensusManifestEntry[] =
     { recordKey: 'condition:blinded', path: '/mechanics', rows: 2, inputs: 2 },
     { recordKey: 'condition:charmed', path: '/mechanics', rows: 1, inputs: 1 },
     {
+      recordKey: 'condition:exhaustion',
+      path: '/mechanics/levels/0',
+      rows: 1,
+      inputs: 1,
+    },
+    {
+      recordKey: 'condition:exhaustion',
+      path: '/mechanics/levels/2',
+      rows: 2,
+      inputs: 2,
+    },
+    {
       recordKey: 'condition:frightened',
       path: '/mechanics',
       rows: 2,
@@ -193,6 +205,12 @@ export const MODIFIER_CENSUS_MANIFEST: readonly ModifierCensusManifestEntry[] =
       recordKey: 'creature:bearded-devil',
       path: '/traits/1/mechanics',
       rows: 1,
+      inputs: 0,
+    },
+    {
+      recordKey: 'creature:berserker',
+      path: '/traits/0/mechanics',
+      rows: 2,
       inputs: 0,
     },
     {
@@ -712,6 +730,12 @@ export const MODIFIER_CENSUS_MANIFEST: readonly ModifierCensusManifestEntry[] =
       inputs: 0,
     },
     {
+      recordKey: 'creature:minotaur',
+      path: '/traits/2/mechanics',
+      rows: 2,
+      inputs: 0,
+    },
+    {
       recordKey: 'creature:mule',
       path: '/traits/1/mechanics',
       rows: 1,
@@ -1083,6 +1107,26 @@ export const MODIFIER_CENSUS_MANIFEST: readonly ModifierCensusManifestEntry[] =
       rows: 1,
       inputs: 0,
     },
+    {
+      recordKey: 'equipment:antitoxin-vial',
+      path: '/mechanics',
+      rows: 1,
+      inputs: 0,
+    },
+    { recordKey: 'equipment:crowbar', path: '/mechanics', rows: 1, inputs: 0 },
+    { recordKey: 'equipment:lance', path: '/mechanics', rows: 1, inputs: 0 },
+    {
+      recordKey: 'equipment:magnifying-glass',
+      path: '/mechanics',
+      rows: 1,
+      inputs: 0,
+    },
+    {
+      recordKey: 'equipment:ram-portable',
+      path: '/mechanics',
+      rows: 1,
+      inputs: 0,
+    },
     { recordKey: 'feat:grappler', path: '/mechanics', rows: 1, inputs: 0 },
     {
       recordKey: 'feature:barbarian:danger-sense',
@@ -1112,6 +1156,12 @@ export const MODIFIER_CENSUS_MANIFEST: readonly ModifierCensusManifestEntry[] =
       recordKey: 'feature:bard:countercharm',
       path: '/mechanics',
       rows: 2,
+      inputs: 0,
+    },
+    {
+      recordKey: 'feature:champion:additional-fighting-style',
+      path: '/mechanics',
+      rows: 1,
       inputs: 0,
     },
     {
@@ -1145,7 +1195,19 @@ export const MODIFIER_CENSUS_MANIFEST: readonly ModifierCensusManifestEntry[] =
       inputs: 0,
     },
     {
+      recordKey: 'feature:ranger:feral-senses',
+      path: '/mechanics',
+      rows: 1,
+      inputs: 0,
+    },
+    {
       recordKey: 'feature:ranger:lands-stride',
+      path: '/mechanics',
+      rows: 1,
+      inputs: 0,
+    },
+    {
+      recordKey: 'feature:rogue:elusive',
       path: '/mechanics',
       rows: 1,
       inputs: 0,
@@ -1248,6 +1310,12 @@ export const MODIFIER_CENSUS_MANIFEST: readonly ModifierCensusManifestEntry[] =
       inputs: 1,
     },
     {
+      recordKey: 'magic-item:horn-of-blasting',
+      path: '/mechanics/effects/0',
+      rows: 1,
+      inputs: 0,
+    },
+    {
       recordKey: 'magic-item:iron-flask',
       path: '/mechanics',
       rows: 1,
@@ -1275,8 +1343,8 @@ export const MODIFIER_CENSUS_MANIFEST: readonly ModifierCensusManifestEntry[] =
     {
       recordKey: 'magic-item:potion-of-climbing',
       path: '/mechanics',
-      rows: 2,
-      inputs: 2,
+      rows: 1,
+      inputs: 1,
     },
     {
       recordKey: 'magic-item:ring-of-elemental-command',
@@ -1339,10 +1407,98 @@ export const MODIFIER_CENSUS_MANIFEST: readonly ModifierCensusManifestEntry[] =
       inputs: 1,
     },
     {
+      recordKey: 'magic-item:staff-of-withering',
+      path: '/mechanics/effects/0',
+      rows: 1,
+      inputs: 0,
+    },
+    {
       recordKey: 'magic-item:wand-of-binding',
       path: '/mechanics',
       rows: 2,
       inputs: 2,
+    },
+    {
+      recordKey: 'rule:armor-guidance',
+      path: '/mechanics',
+      rows: 2,
+      inputs: 0,
+    },
+    {
+      recordKey: 'rule:casting-a-spell-attack-rolls',
+      path: '/mechanics',
+      rows: 1,
+      inputs: 0,
+    },
+    { recordKey: 'rule:hiding', path: '/mechanics', rows: 1, inputs: 0 },
+    {
+      recordKey: 'rule:mounts-and-vehicles',
+      path: '/mechanics',
+      rows: 1,
+      inputs: 0,
+    },
+    { recordKey: 'rule:poisons', path: '/mechanics', rows: 1, inputs: 0 },
+    { recordKey: 'rule:range', path: '/mechanics', rows: 1, inputs: 0 },
+    {
+      recordKey: 'rule:ranged-attacks-in-close-combat',
+      path: '/mechanics',
+      rows: 1,
+      inputs: 0,
+    },
+    { recordKey: 'rule:recuperating', path: '/mechanics', rows: 1, inputs: 0 },
+    {
+      recordKey: 'rule:special-weapons',
+      path: '/mechanics',
+      rows: 1,
+      inputs: 0,
+    },
+    {
+      recordKey: 'rule:squeezing-into-a-smaller-space',
+      path: '/mechanics',
+      rows: 2,
+      inputs: 0,
+    },
+    {
+      recordKey: 'rule:underwater-combat',
+      path: '/mechanics',
+      rows: 2,
+      inputs: 0,
+    },
+    {
+      recordKey: 'rule:unseen-attackers-and-targets',
+      path: '/mechanics',
+      rows: 2,
+      inputs: 0,
+    },
+    {
+      recordKey: 'rule:using-inspiration',
+      path: '/mechanics',
+      rows: 1,
+      inputs: 0,
+    },
+    {
+      recordKey: 'rule:variant-encumbrance',
+      path: '/mechanics',
+      rows: 1,
+      inputs: 0,
+    },
+    {
+      recordKey: 'rule:vision-and-light',
+      path: '/mechanics',
+      rows: 1,
+      inputs: 0,
+    },
+    {
+      recordKey: 'rule:weapon-properties',
+      path: '/mechanics',
+      rows: 2,
+      inputs: 0,
+    },
+    {
+      recordKey: 'rule:working-together',
+      path: '/mechanics',
+      rows: 1,
+      inputs: 0,
     },
     { recordKey: 'spell:arcane-hand', path: '/mechanics', rows: 2, inputs: 0 },
     {
@@ -1468,6 +1624,18 @@ export const MODIFIER_CENSUS_MANIFEST: readonly ModifierCensusManifestEntry[] =
       inputs: 0,
     },
     { recordKey: 'spell:wish', path: '/mechanics', rows: 1, inputs: 0 },
+    {
+      recordKey: 'table:long-term-madness',
+      path: '/mechanics',
+      rows: 4,
+      inputs: 0,
+    },
+    {
+      recordKey: 'table:short-term-madness',
+      path: '/mechanics',
+      rows: 1,
+      inputs: 0,
+    },
   ];
 
 deepFreeze(MODIFIER_CENSUS_MANIFEST);

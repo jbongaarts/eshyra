@@ -6,13 +6,16 @@ import {
 } from '../src/internal.js';
 import { validateRollModifierValue } from '../src/rules/kindSchemas.js';
 import { CREATURE_MODIFIER_CENSUS } from '../src/rules/modifierCensus/creatures.js';
+import { EQUIPMENT_MODIFIER_CENSUS } from '../src/rules/modifierCensus/equipment.js';
 import { FEATURE_MODIFIER_CENSUS } from '../src/rules/modifierCensus/features.js';
 import {
   MODIFIER_CENSUS,
   MODIFIER_CENSUS_MANIFEST,
 } from '../src/rules/modifierCensus/index.js';
 import { ITEM_MODIFIER_CENSUS } from '../src/rules/modifierCensus/items.js';
+import { RULE_MODIFIER_CENSUS } from '../src/rules/modifierCensus/rules.js';
 import { SPELL_MODIFIER_CENSUS } from '../src/rules/modifierCensus/spells.js';
+import { TABLE_MODIFIER_CENSUS } from '../src/rules/modifierCensus/tables.js';
 import type { ModifierCensusRow } from '../src/rules/modifierCensus/types.js';
 import {
   applyModifierCensus,
@@ -622,6 +625,9 @@ describe('committed modifier census invariants', () => {
       SPELL_MODIFIER_CENSUS,
       ITEM_MODIFIER_CENSUS,
       FEATURE_MODIFIER_CENSUS,
+      RULE_MODIFIER_CENSUS,
+      TABLE_MODIFIER_CENSUS,
+      EQUIPMENT_MODIFIER_CENSUS,
     ]) {
       expect(census.length).toBeGreaterThan(0);
     }
@@ -866,21 +872,6 @@ describe('R1(b): mode suppress', () => {
 });
 
 describe('R1(c) and R4: bindings resolve against the owning record', () => {
-  const fighter = {
-    systemId: 'dnd5e-srd',
-    kind: 'feature',
-    key: 'feature:fighter:fighting-style',
-    name: 'Fighting Style',
-    data: {
-      description: 'Choose a style.',
-      choices: [
-        {
-          id: 'fighting-style',
-          options: [{ id: 'fighting-style:protection' }],
-        },
-      ],
-    },
-  } as unknown as RulesRecord;
   const SRC = 'You can choose a second style, such as Protection.';
   const champion = (choices: unknown, mechanics?: unknown) =>
     ({
@@ -902,53 +893,6 @@ describe('R1(c) and R4: bindings resolve against the owning record', () => {
       value: value({ target: undefined, window: undefined, binding }),
     });
   const strict = { requireCompleteCensus: true } as const;
-
-  it('validates choiceRef shape: positive, closed keys, exclusivity', () => {
-    const ref = { recordKey: 'feature:fighter:fighting-style', optionId: 'o' };
-    okValue({ binding: { choiceRef: ref } });
-    rejectValue({ binding: { choiceRef: { recordKey: 'a' } } }, /optionId/);
-    rejectValue(
-      { binding: { choiceRef: { ...ref, extra: 1 } } },
-      /unsupported key/,
-    );
-    rejectValue(
-      { binding: { choiceRef: ref, choiceOptionId: 'x' } },
-      /exclusive/,
-    );
-    rejectValue({ binding: { choiceRef: ref, optionQuote: 'x' } }, /exclusive/);
-  });
-
-  it('resolves choiceRef into another record; a missing or moved option fails', () => {
-    const r = bound({
-      choiceRef: {
-        recordKey: 'feature:fighter:fighting-style',
-        optionId: 'fighting-style:protection',
-      },
-    });
-    const ok = applyModifierCensus([fighter, champion(undefined)], [r], strict);
-    expect(ok).toHaveLength(2);
-    // The option moved out of the referenced record's choices.
-    const moved = {
-      ...fighter,
-      data: {
-        description: 'x',
-        choices: [
-          { id: 'fighting-style', options: [{ id: 'fighting-style:defense' }] },
-        ],
-      },
-    } as unknown as RulesRecord;
-    expect(() =>
-      applyModifierCensus([moved, champion(undefined)], [r], strict),
-    ).toThrow(/choiceRef .* names no typed choice option/);
-    // The referenced record is absent from the import.
-    expect(() =>
-      applyModifierCensus(
-        [champion(undefined)],
-        [bound({ choiceRef: { recordKey: 'feature:gone:x', optionId: 'o' } })],
-        strict,
-      ),
-    ).toThrow(/choiceRef/);
-  });
 
   it('resolves choiceOptionId against the owner choices; missing and moved options fail', () => {
     const choices = [{ id: 'c', options: [{ id: 'opt-a' }] }];
@@ -1020,13 +964,11 @@ describe('R1(c) and R4: bindings resolve against the owning record', () => {
     expect(
       checkRecordAgainstModifierCensus(renamed, index, {
         requireCompleteCensus: true,
-        recordLookup: (k) => byKey.get(k),
       }).map((p) => p.code),
     ).toContain('binding-unresolved');
     expect(
       checkRecordAgainstModifierCensus(boots, index, {
         requireCompleteCensus: true,
-        recordLookup: (k) => byKey.get(k),
       }),
     ).toEqual([]);
   });
@@ -1152,7 +1094,6 @@ describe('R2: the strict check scans every mechanics tree recursively', () => {
       checkRecordAgainstModifierCensus(record, index, {
         requireCompleteCensus: true,
         requireEveryModifierCovered: true,
-        recordLookup: (k) => pack.records.find((r) => r.key === k),
       }).map((p) => ({ recordKey: record.key, path: p.path })),
     );
     expect(flagged).toEqual([]);

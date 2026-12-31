@@ -259,11 +259,6 @@ export interface ModifierCensusCheckOptions {
    */
   readonly requireEveryModifierCovered?: boolean;
   /**
-   * Resolves another record by key, for `binding.choiceRef`. Absent, a
-   * `choiceRef` cannot resolve (a problem under `requireCompleteCensus`).
-   */
-  readonly recordLookup?: (key: string) => RulesRecord | undefined;
-  /**
    * Committed key manifest to prove the rows (and the emitters' input counts)
    * against. Defaults to the committed manifest when the committed census is
    * applied; absent for a custom census.
@@ -496,15 +491,14 @@ function typedStateIds(mechanics: Obj | undefined): ReadonlySet<string> {
 /**
  * Resolve a row's binding against the owning record's typed choices and
  * states (ADR 0017 section 3: curated references must resolve): the owner's
- * and the record root's `choices`, the owning `mechanics.stateMachine.states`,
- * and, for `choiceRef`, the named record's root `choices`. Returns one detail
- * per binding that does not resolve.
+ * and the record root's `choices`, and the owning
+ * `mechanics.stateMachine.states`. Returns one detail per binding that does not
+ * resolve.
  */
 function unresolvedBindings(
   row: ModifierCensusRow,
   data: unknown,
   site: ModifierSite,
-  lookup: ((key: string) => RulesRecord | undefined) | undefined,
 ): readonly string[] {
   const binding = row.value.binding;
   if (binding === undefined) return [];
@@ -525,17 +519,6 @@ function unresolvedBindings(
     if (!typedStateIds(site.mechanics).has(binding.stateId)) {
       details.push(
         `binding.stateId ${JSON.stringify(binding.stateId)} names no state of the owning mechanics (stateMachine.states or curse.stateDefinitions)`,
-      );
-    }
-  }
-  if (binding.choiceRef !== undefined) {
-    const target = lookup?.(binding.choiceRef.recordKey);
-    if (
-      target === undefined ||
-      !typedOptionIds(target.data).has(binding.choiceRef.optionId)
-    ) {
-      details.push(
-        `binding.choiceRef ${JSON.stringify(binding.choiceRef)} names no typed choice option of an emitted record`,
       );
     }
   }
@@ -602,12 +585,7 @@ export function checkRecordAgainstModifierCensus(
         });
       }
       if (options.requireCompleteCensus === true) {
-        for (const detail of unresolvedBindings(
-          row,
-          record.data,
-          resolved,
-          options.recordLookup,
-        )) {
+        for (const detail of unresolvedBindings(row, record.data, resolved)) {
           problems.push({
             code: 'binding-unresolved',
             path,
@@ -750,11 +728,6 @@ export function applyModifierCensus(
       manifest,
     );
   }
-  const byKey = new Map(records.map((record) => [record.key, record]));
-  const checkOptions: ModifierCensusCheckOptions = {
-    ...options,
-    recordLookup: options.recordLookup ?? ((key) => byKey.get(key)),
-  };
   const out: RulesRecord[] = [];
   const problems: string[] = [];
   for (const record of records) {
@@ -800,7 +773,7 @@ export function applyModifierCensus(
     for (const problem of checkRecordAgainstModifierCensus(
       next,
       index,
-      checkOptions,
+      options,
     )) {
       problems.push(`${record.key}: ${problem.detail}`);
     }

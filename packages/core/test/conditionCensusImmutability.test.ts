@@ -18,11 +18,14 @@ import * as census from '../src/rules/conditionRelationCensus.js';
 import * as check from '../src/rules/conditionRelationCensusCheck.js';
 import * as relations from '../src/rules/conditionRelations.js';
 import * as creatureModifierCensus from '../src/rules/modifierCensus/creatures.js';
+import * as equipmentModifierCensus from '../src/rules/modifierCensus/equipment.js';
 import * as featureModifierCensus from '../src/rules/modifierCensus/features.js';
 import * as modifierCensus from '../src/rules/modifierCensus/index.js';
 import * as itemModifierCensus from '../src/rules/modifierCensus/items.js';
 import * as modifierCensusManifest from '../src/rules/modifierCensus/manifest.js';
+import * as ruleModifierCensus from '../src/rules/modifierCensus/rules.js';
 import * as spellModifierCensus from '../src/rules/modifierCensus/spells.js';
+import * as tableModifierCensus from '../src/rules/modifierCensus/tables.js';
 import * as modifierCensusCheck from '../src/rules/modifierCensusCheck.js';
 import * as rollModifierShape from '../src/rules/rollModifierShape.js';
 
@@ -36,6 +39,9 @@ const MODULES = {
   spellModifierCensus,
   itemModifierCensus,
   featureModifierCensus,
+  ruleModifierCensus,
+  tableModifierCensus,
+  equipmentModifierCensus,
   modifierCensusManifest,
   modifierCensusCheck,
   rollModifierShape,

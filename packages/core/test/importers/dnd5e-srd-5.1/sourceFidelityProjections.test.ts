@@ -265,20 +265,23 @@ describe('L1-F3: spell roll modifiers come only from the reviewed census, with t
         | Json[]
         | undefined
     )?.filter((effect) => effect.kind === 'rollModifier') ?? [];
-  const descriptionOf = (key: string): string =>
-    String((byKey(key).data as Json).description);
 
   it('Guiding Bolt (SRD pp. 151-152): the next attack roll AGAINST the target has advantage; the holder is the attacker, not the caster', () => {
-    const [only, ...rest] = modifiersOf('spell:guiding-bolt');
-    expect(rest).toEqual([]);
-    expect(only).toMatchObject({
-      mode: 'advantage',
-      holder: 'attackers-against-target',
-      rolls: [{ category: 'attack' }],
-    });
-    expect(descriptionOf('spell:guiding-bolt')).toContain(
-      String(((only as Json).window as Json).quote),
-    );
+    expect(modifiersOf('spell:guiding-bolt')).toEqual([
+      {
+        kind: 'rollModifier',
+        mode: 'advantage',
+        holder: 'attackers-against-target',
+        rolls: [
+          {
+            category: 'attack',
+            occurrence: { kind: 'next', quote: 'the next attack roll' },
+          },
+        ],
+        gates: [{ kind: 'on-hit', quote: 'On a hit' }],
+        window: { kind: 'until', quote: 'before the end of your next turn' },
+      },
+    ]);
   });
 
   it('Irresistible Dance (SRD p. 158): OTHER creatures have advantage on attack rolls against the target', () => {
@@ -292,10 +295,94 @@ describe('L1-F3: spell roll modifiers come only from the reviewed census, with t
     });
   });
 
-  it('Holy Aura (SRD p. 155): "when you cast this spell" never makes the caster the holder', () => {
-    const effects = modifiersOf('spell:holy-aura');
-    expect(effects.length).toBeGreaterThan(0);
-    for (const effect of effects) expect(effect.holder).not.toBe('self');
+  it('Holy Aura (SRD p. 155): both grants belong to the creatures chosen within 30 feet at casting, never the caster by default', () => {
+    const chosen = {
+      kind: 'rollModifier',
+      area: {
+        shape: 'radius',
+        feet: 30,
+        quote: 'in a 30-foot radius around you',
+      },
+      selectionQuote:
+        'Creatures of your choice in that radius when you cast this spell',
+      window: { kind: 'until', quote: 'until the spell ends' },
+    };
+    expect(modifiersOf('spell:holy-aura')).toEqual([
+      {
+        ...chosen,
+        mode: 'advantage',
+        holder: 'creatures-in-area',
+        rolls: [{ category: 'savingThrow' }],
+      },
+      {
+        ...chosen,
+        mode: 'disadvantage',
+        holder: 'attackers-against-target',
+        rolls: [{ category: 'attack' }],
+      },
+    ]);
+  });
+
+  it.each([
+    ['spell:dominate-beast', 'advantage', 'target'],
+    ['spell:dominate-monster', 'advantage', 'target'],
+    ['spell:dominate-person', 'advantage', 'target'],
+    ['spell:blur', 'disadvantage', 'attackers-against-holder'],
+    ['spell:hunters-mark', 'advantage', 'self'],
+    ['spell:shocking-grasp', 'advantage', 'self'],
+    ['spell:haste', 'advantage', 'target'],
+    ['spell:resurrection', 'disadvantage', 'self'],
+    ['spell:vicious-mockery', 'disadvantage', 'target'],
+  ])('%s keeps its printed holder: %s for %s', (key, mode, holder) => {
+    expect(
+      modifiersOf(key).map((effect) => [effect.mode, effect.holder]),
+    ).toEqual([[mode, holder]]);
+  });
+
+  it('each modifier keeps the role, roll or branch its spell prints (eshyra-o5pb.4.9 R8)', () => {
+    const only = (key: string): Json => {
+      const found = modifiersOf(key);
+      expect(found, key).toHaveLength(1);
+      return found[0] as Json;
+    };
+    const firstRoll = (effect: Json | undefined): Json =>
+      ((effect?.rolls ?? []) as Json[])[0] ?? {};
+    // The save to resist the charm, not the later damage-triggered save.
+    for (const key of [
+      'spell:dominate-beast',
+      'spell:dominate-monster',
+      'spell:dominate-person',
+    ]) {
+      expect(firstRoll(only(key)).purposeQuote, key).toBe(
+        'succeed on a Wisdom saving throw or be charmed by you for the duration',
+      );
+    }
+    // The spell targets an object; its holder or wearer is penalized.
+    expect(only('spell:heat-metal')).toMatchObject({
+      holder: 'quoted',
+      holderQuote:
+        'a creature is holding or wearing the object and takes the damage from it',
+    });
+    // A per-attacker gate, not a sight-dependent attack scope.
+    expect(only('spell:faerie-fire')).toMatchObject({
+      rolls: [{ category: 'attack' }],
+      gates: [{ kind: 'can-perceive', quote: 'if the attacker can see it' }],
+    });
+    expect(
+      modifiersOf('spell:arcane-hand').map(
+        (effect) => firstRoll(effect).purposeQuote,
+      ),
+    ).toEqual([
+      'push a creature within 5 feet of it in a direction you choose',
+      'resolve the grapple',
+    ]);
+    expect(firstRoll(only('spell:meld-into-stone')).purposeQuote).toBe(
+      'to hear sounds outside it',
+    );
+    expect(
+      firstRoll(modifiersOf('spell:protection-from-evil-and-good')[0])
+        .purposeQuote,
+    ).toBe('new saving throw against the relevant effect');
   });
 
   it('prose derivation emits no rollModifier: the census is the sole source', () => {

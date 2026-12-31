@@ -45,8 +45,7 @@ function row(
   };
 }
 
-const RANGED_CLOSE =
-  'within 5 feet of a hostile creature';
+const RANGED_CLOSE = 'within 5 feet of a hostile creature';
 
 export const RULE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
   row(
@@ -89,7 +88,8 @@ export const RULE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       gates: [
         {
           kind: 'quoted',
-          quote: 'If the Armor table shows “Disadvantage” in the Stealth column',
+          quote:
+            'If the Armor table shows “Disadvantage” in the Stealth column',
         },
       ],
     },
@@ -503,7 +503,9 @@ export const RULE_MODIFIER_CENSUS: readonly ModifierCensusRow[] = [
       ],
     },
     'low',
-    { notes: 'omitted (Sol O67, R1); the combat range rule repeats the clause' },
+    {
+      notes: 'omitted (Sol O67, R1); the combat range rule repeats the clause',
+    },
   ),
   row(
     'rule:working-together',
